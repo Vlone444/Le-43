@@ -10,30 +10,41 @@
   backdrop-filter: blur(16px) saturate(140%);
   box-shadow: 0 1px 0 var(--line);
 }
+/* Logo à gauche, liens au centre (vraiment centrés), actions à droite */
 .inner {
   height: 100%;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: space-between;
   gap: 24px;
 }
 .brand {
   display: block;
+  justify-self: start;
 }
 .nav {
   display: flex;
-  gap: 6px;
+  align-items: center;
+  gap: 4px;
   padding: 6px;
   border-radius: 999px;
   background: rgb(255 255 255 / 0.03);
   box-shadow: inset 0 0 0 1px var(--line);
 }
 .link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   padding: 9px 16px;
+  border: 0;
   border-radius: 999px;
+  background: none;
+  font: inherit;
   font-size: 14px;
   font-weight: 600;
   color: var(--text-2);
+  white-space: nowrap;
+  cursor: pointer;
   transition: color 0.2s, background 0.2s, text-shadow 0.2s;
 }
 .link:hover {
@@ -44,10 +55,193 @@
   color: var(--text);
   background: rgb(255 255 255 / 0.06);
 }
+
+/* Menu déroulant « La carte » */
+.carte {
+  position: relative;
+}
+.chev {
+  transform: rotate(180deg);
+  transition: transform 0.45s var(--ease-spring, cubic-bezier(0.34, 1.56, 0.64, 1)), color 0.2s;
+}
+.chevOpen {
+  transform: rotate(0deg);
+  color: var(--crown);
+}
+.panel {
+  position: absolute;
+  top: calc(100% + 14px);
+  left: 50%;
+  width: 340px;
+  padding: 10px;
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: inset 0 0 0 1px var(--line-strong), 0 24px 60px rgb(0 0 0 / 0.55),
+    0 0 0 1px color-mix(in srgb, var(--crown) 18%, transparent);
+  transform: translate(-50%, -8px) scale(0.97);
+  transform-origin: 50% 0;
+  opacity: 0;
+  transition: opacity 0.22s, transform 0.35s var(--ease-out, cubic-bezier(0.2, 0.8, 0.2, 1));
+}
+/* Pont invisible : la souris peut descendre du bouton au panneau sans le fermer */
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: -16px 0 auto;
+  height: 16px;
+}
+.panelOpen {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+.panel[hidden] {
+  display: block;
+  visibility: hidden;
+  pointer-events: none;
+}
+.panel ul {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.panel li {
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.3s, transform 0.4s var(--ease-out, cubic-bezier(0.2, 0.8, 0.2, 1));
+  transition-delay: calc(var(--i) * 0.05s + 0.04s);
+}
+.panelOpen li {
+  opacity: 1;
+  transform: none;
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  transition: background 0.2s;
+}
+.item:hover,
+.item:focus-visible {
+  background: rgb(255 255 255 / 0.06);
+}
+.itemIcon {
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+.item strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.item small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--text-2);
+}
+.all {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 11px;
+  border-radius: 14px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #140c04;
+  background: var(--crown);
+  transition: filter 0.2s;
+}
+.all:hover {
+  filter: brightness(1.08) drop-shadow(0 0 12px color-mix(in srgb, var(--crown) 60%, transparent));
+}
+
+/* Panneau Open / Closed suspendu */
+.sign {
+  position: relative;
+  display: block;
+  width: 96px;
+  aspect-ratio: 360 / 190;
+  flex: none;
+  transform-origin: 50% -10px;
+}
+.sign img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.5));
+}
+.signOpen {
+  animation: sign-swing 4.5s ease-in-out infinite;
+}
+.signClosed {
+  transform: rotate(-3deg);
+}
+.signTip {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--text);
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  box-shadow: inset 0 0 0 1px var(--line-strong), 0 12px 30px rgb(0 0 0 / 0.5);
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.25s;
+}
+.signTip i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--neon-1);
+  box-shadow: 0 0 8px var(--neon-1);
+}
+.signOpen .signTip i {
+  background: #3ddc84;
+  box-shadow: 0 0 8px #3ddc84;
+}
+.sign:hover .signTip,
+.sign:focus-visible .signTip {
+  opacity: 1;
+  transform: none;
+}
+@keyframes sign-swing {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+
 .actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: flex-end;
+  gap: 12px;
 }
 .cart {
   position: relative;
@@ -159,7 +353,10 @@
   text-shadow: var(--glow-1);
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1060px) {
+  .inner {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
   .nav,
   .cta {
     display: none;
@@ -167,10 +364,46 @@
   .burger {
     display: block;
   }
+  .sign {
+    width: 78px;
+  }
 }
-@media (min-width: 901px) {
+.mobileSub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 2px 0 12px;
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.5s, transform 0.6s var(--ease-out);
+}
+.mobileOpen .mobileSub {
+  opacity: 1;
+  transform: none;
+}
+.mobile .mobileSub a {
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: var(--text-2);
+  opacity: 1;
+  transform: none;
+}
+@media (min-width: 1061px) {
   .mobile {
     display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .signOpen {
+    animation: none;
+  }
+  .chev,
+  .panel,
+  .panel li {
+    transition: none;
   }
 }
 

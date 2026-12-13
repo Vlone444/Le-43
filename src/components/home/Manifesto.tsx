@@ -33,7 +33,7 @@ export function Manifesto() {
   }, []);
 
   return (
-    <section ref={root} className={s.section} aria-labelledby="manifeste-title">
+    <section ref={root} id="notre-histoire" className={s.section} aria-labelledby="manifeste-title">
       <div className="container">
         <span data-trail="center" data-trail-offset="-40" aria-hidden="true" />
         <p className={s.text} id="manifeste-title">

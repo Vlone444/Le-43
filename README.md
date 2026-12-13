@@ -46,7 +46,8 @@ Autres commandes : `npm run build` (build de production), `npm start` (serveur d
 
 | Adresse | Contenu |
 | --- | --- |
-| `/` | Préchargement couronne → hero (PIZZA / BURGER / PANUOZZO qui glissent au scroll, « C'est royal », bouton « Voir la carte ») → bandeau → manifeste → nos signatures → avis Google (3 rangées) → où nous trouver (parking) → footer |
+| `/` | Préchargement couronne → hero (PIZZA / BURGER / PANUOZZO qui glissent au scroll, « C'est royal », bouton « Voir la carte ») → bandeau → manifeste (« Notre histoire », ancre `#notre-histoire`) → nos signatures → avis Google (3 rangées) → où nous trouver (parking) → footer |
+| `/contact` | Adresse et itinéraire, commande (sur place, Uber Eats, Deliveroo), horaires ; téléphone et réseaux affichés dès qu'ils sont renseignés dans `site.ts` |
 | `/commander` | La carte par catégories, fiche produit avec options (formule menu, boisson, suppléments, sauce), panier |
 | `/commander/paiement` | Coordonnées, heure de retrait (dès que possible ou créneau), paiement SumUp |
 | `/commande/[id]` | Suivi de la commande en direct (reçue → en préparation → prête) |
@@ -124,6 +125,7 @@ Pour un son d'alarme personnalisé, on peut passer un fichier audio à `OrderAla
 
 - Next.js 16 (App Router), React 19, TypeScript, CSS Modules.
 - Défilement avec inertie : Lenis, synchronisé avec GSAP ScrollTrigger.
+- Barre de navigation : logo à gauche ; au centre « La carte » (menu déroulant Smash burgers / Panuozzo / Pizzas, chevron qui pivote, survol, clic ou clavier, Échap pour fermer), Nous trouver, Contact, Notre histoire ; à droite le panneau Open / Closed (`public/brand/panneau-ouvert.webp`, `panneau-ferme.webp`, choisi selon les horaires à l'heure de Paris, détail en français au survol), le panier (seulement s'il contient quelque chose ou sur `/commander`) et le bouton « Se régaler ».
 - Tube néon qui suit le défilement : `src/components/neon/NeonTrail.tsx`. Points de passage `data-trail` dans les sections (`left`, `right`, `center` ou `at`), boucle avec `data-trail-loop`, dessin immédiat jusqu'à `data-trail-min` (fin du hero). Il passe derrière les textes et les cartes.
 - Grands mots du hero en Bowlby One (`--font-poster`), bandeau en Rubik Black (`--font-heavy`), titres du reste du site en Anton. Le glissement des lignes est un ScrollTrigger lissé par Lenis ; avec « mouvement réduit », rien ne glisse ni ne flotte.
 - Rangées d'avis à attraper et lancer : `src/components/home/MarqueeRow.tsx`.

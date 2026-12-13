@@ -2,26 +2,43 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/cart/CartProvider";
+import { NeonFood } from "@/components/neon/NeonIcons";
+import { categories } from "@/content/menu";
 import { lockScroll, unlockScroll } from "@/lib/smooth-scroll-store";
 import { Logo } from "./Logo";
-import { OpenStatus } from "./OpenStatus";
+import { OpenSign } from "./OpenStatus";
 import s from "./Header.module.css";
 
-const NAV = [
-  { href: "/", label: "Accueil" },
-  { href: "/commander", label: "La carte" },
-  { href: "/#avis", label: "Avis" },
+/** Catégories proposées dans le menu déroulant « La carte » */
+const CARTE = ["smash-burgers", "panuozzo", "pizzas"]
+  .map((id) => categories.find((c) => c.id === id))
+  .filter((c): c is (typeof categories)[number] => Boolean(c));
+
+const LINKS = [
   { href: "/#nous-trouver", label: "Nous trouver" },
+  { href: "/contact", label: "Contact" },
+  { href: "/#notre-histoire", label: "Notre histoire" },
 ];
+
+function Chevron({ className }: { className?: string }) {
+  return (
+    <svg className={className} width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M6 15l6-6 6 6" />
+    </svg>
+  );
+}
 
 export function Header() {
   const pathname = usePathname();
   const { count, open, lastAdded } = useCart();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [carteOpen, setCarteOpen] = useState(false);
   const [bump, setBump] = useState(false);
+  const carteRef = useRef<HTMLDivElement>(null);
+  const closeTimer = useRef<number | undefined>(undefined);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -37,7 +54,10 @@ export function Header() {
     return () => window.clearTimeout(t);
   }, [lastAdded]);
 
-  useEffect(() => setMenuOpen(false), [pathname]);
+  useEffect(() => {
+    setMenuOpen(false);
+    setCarteOpen(false);
+  }, [pathname]);
 
   const wasOpen = useRef(false);
   useEffect(() => {
@@ -46,18 +66,84 @@ export function Header() {
     wasOpen.current = menuOpen;
   }, [menuOpen]);
 
+  // Menu « La carte » : fermeture au clic dehors et avec Échap
+  useEffect(() => {
+    if (!carteOpen) return;
+    const onDown = (e: PointerEvent) => {
+      if (!carteRef.current?.contains(e.target as Node)) setCarteOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setCarteOpen(false);
+        carteRef.current?.querySelector("button")?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [carteOpen]);
+
+  // Ouverture au survol (souris uniquement), avec un petit délai à la sortie
+  const hoverOpen = useCallback((e: React.PointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    window.clearTimeout(closeTimer.current);
+    setCarteOpen(true);
+  }, []);
+  const hoverClose = useCallback((e: React.PointerEvent) => {
+    if (e.pointerType !== "mouse") return;
+    closeTimer.current = window.setTimeout(() => setCarteOpen(false), 180);
+  }, []);
+
   if (pathname.startsWith("/cuisine")) return null;
+
+  const showCart = count > 0 || pathname.startsWith("/commander");
 
   return (
     <>
-      <header className={`${s.header} ${scrolled || menuOpen ? s.scrolled : ""}`}>
+      <header className={`${s.header} ${scrolled || menuOpen || carteOpen ? s.scrolled : ""}`}>
         <div className={`container ${s.inner}`}>
           <Link href="/" className={s.brand} aria-label="Le 43 — accueil">
             <Logo />
           </Link>
 
           <nav className={s.nav} aria-label="Navigation principale">
-            {NAV.map((n) => (
+            <div ref={carteRef} className={s.carte} onPointerEnter={hoverOpen} onPointerLeave={hoverClose}>
+              <button
+                type="button"
+                className={`${s.link} ${s.carteBtn} ${carteOpen || pathname.startsWith("/commander") ? s.active : ""}`}
+                aria-expanded={carteOpen}
+                aria-controls="menu-carte"
+                onClick={() => setCarteOpen((v) => !v)}
+              >
+                La carte
+                <Chevron className={`${s.chev} ${carteOpen ? s.chevOpen : ""}`} />
+              </button>
+              <div id="menu-carte" className={`${s.panel} ${carteOpen ? s.panelOpen : ""}`} hidden={!carteOpen}>
+                <ul>
+                  {CARTE.map((c, i) => (
+                    <li key={c.id} style={{ ["--i" as string]: i }}>
+                      <Link href={`/commander#${c.id}`} className={s.item} onClick={() => setCarteOpen(false)}>
+                        <NeonFood kind={c.illustration} tone={i % 2 ? 2 : 1} className={s.itemIcon} />
+                        <span>
+                          <strong>{c.name}</strong>
+                          <small>{c.tagline}</small>
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+                <Link href="/commander" className={s.all} onClick={() => setCarteOpen(false)}>
+                  Toute la carte
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </Link>
+              </div>
+            </div>
+            {LINKS.map((n) => (
               <Link key={n.href} href={n.href} className={`${s.link} ${pathname === n.href ? s.active : ""}`}>
                 {n.label}
               </Link>
@@ -65,16 +151,18 @@ export function Header() {
           </nav>
 
           <div className={s.actions}>
-            <OpenStatus />
-            <button type="button" className={`${s.cart} ${bump ? s.bump : ""}`} onClick={open} aria-label={`Panier, ${count} article${count > 1 ? "s" : ""}`}>
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8Z" />
-                <path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
-              </svg>
-              {count > 0 && <span className={s.badge}>{count}</span>}
-            </button>
+            <OpenSign />
+            {showCart && (
+              <button type="button" className={`${s.cart} ${bump ? s.bump : ""}`} onClick={open} aria-label={`Panier, ${count} article${count > 1 ? "s" : ""}`}>
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8Z" />
+                  <path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
+                </svg>
+                {count > 0 && <span className={s.badge}>{count}</span>}
+              </button>
+            )}
             <Link href="/commander" className={`btn btn-primary btn-sm ${s.cta}`}>
-              Commander
+              Se régaler
             </Link>
             <button
               type="button"
@@ -93,14 +181,24 @@ export function Header() {
 
       <div id="menu-mobile" className={`${s.mobile} ${menuOpen ? s.mobileOpen : ""}`} aria-hidden={!menuOpen}>
         <nav aria-label="Navigation mobile">
-          {NAV.map((n, i) => (
-            <Link key={n.href} href={n.href} style={{ transitionDelay: `${0.08 + i * 0.06}s` }} onClick={() => setMenuOpen(false)} tabIndex={menuOpen ? 0 : -1}>
+          <Link href="/commander" style={{ transitionDelay: "0.08s" }} onClick={() => setMenuOpen(false)} tabIndex={menuOpen ? 0 : -1}>
+            La carte
+          </Link>
+          <div className={s.mobileSub} style={{ transitionDelay: "0.12s" }}>
+            {CARTE.map((c) => (
+              <Link key={c.id} href={`/commander#${c.id}`} onClick={() => setMenuOpen(false)} tabIndex={menuOpen ? 0 : -1}>
+                {c.name}
+              </Link>
+            ))}
+          </div>
+          {LINKS.map((n, i) => (
+            <Link key={n.href} href={n.href} style={{ transitionDelay: `${0.16 + i * 0.06}s` }} onClick={() => setMenuOpen(false)} tabIndex={menuOpen ? 0 : -1}>
               {n.label}
             </Link>
           ))}
         </nav>
         <Link href="/commander" className="btn btn-primary btn-block" onClick={() => setMenuOpen(false)} tabIndex={menuOpen ? 0 : -1}>
-          Commander maintenant
+          Se régaler
         </Link>
       </div>
     </>
