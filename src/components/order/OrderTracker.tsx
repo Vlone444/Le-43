@@ -63,7 +63,7 @@ export function OrderTracker({ id }: { id: string }) {
     <div className={s.wrap}>
       <div className={s.hero}>
         <div className="draw-now">
-          <NeonCrown className={s.crown} tone={2} />
+          <NeonCrown className={s.crown} />
         </div>
         {order.status === "pending_payment" && (
           <>

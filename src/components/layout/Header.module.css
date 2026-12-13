@@ -18,7 +18,7 @@
   gap: 24px;
 }
 .brand {
-  padding-top: 10px;
+  display: block;
 }
 .nav {
   display: flex;
@@ -171,5 +171,39 @@
 @media (min-width: 901px) {
   .mobile {
     display: none;
+  }
+}
+
+/* Statut d'ouverture (comme « Open late daily » du template) */
+.status {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  margin-right: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.status i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--neon-1);
+  box-shadow: 0 0 8px var(--neon-1);
+}
+.statusOpen i {
+  background: var(--ice);
+  box-shadow: 0 0 8px var(--ice), 0 0 16px color-mix(in srgb, var(--ice) 60%, transparent);
+  animation: status-pulse 2s ease-in-out infinite;
+}
+@keyframes status-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+@media (min-width: 1180px) {
+  .status {
+    display: inline-flex;
   }
 }

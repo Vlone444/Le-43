@@ -1,28 +1,30 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { NeonCrown } from "@/components/neon/NeonIcons";
 import { site } from "@/content/site";
 import { lockScroll, unlockScroll } from "@/lib/smooth-scroll-store";
 import s from "./Preloader.module.css";
 
 const KEY = "le43-preloaded";
-const MIN_DURATION = 2300;
+/** Si la vidéo n'a pas démarré après ce délai (mode économie d'énergie, réseau lent), on affiche le logo fixe. */
+const START_TIMEOUT = 2200;
+const STILL_DURATION = 1700;
 
 /**
- * Préchargeur : la couronne néon se dessine puis « LE 43 » s'allume.
- * Si `site.media.preloadVideo` est renseigné, la vidéo de preload est jouée à la place.
- * Affiché une seule fois par session.
+ * Préchargeur : la vidéo officielle (la couronne tombe sur le 43 et s'allume),
+ * puis un rideau dévoile le site. Une seule fois par session.
+ * Repli : logo fixe qui s'allume si la vidéo ne peut pas être lue.
  */
 export function Preloader() {
   const [state, setState] = useState<"show" | "leaving" | "done">("show");
+  const [mode, setMode] = useState<"video" | "still">(site.media.preloadVideo ? "video" : "still");
   const [progress, setProgress] = useState(0);
   const finished = useRef(false);
+  const video = useRef<HTMLVideoElement>(null);
 
   const finish = useCallback(() => {
     if (finished.current) return;
     finished.current = true;
-    setProgress(100);
     try {
       sessionStorage.setItem(KEY, "1");
     } catch {}
@@ -34,54 +36,75 @@ export function Preloader() {
     }, 1000);
   }, []);
 
+  // Verrouillage du scroll + filet de sécurité
   useEffect(() => {
     if (document.documentElement.dataset.preloaded) {
       setState("done");
       return;
     }
     lockScroll();
-    const start = performance.now();
-    let loaded = document.readyState === "complete";
-    const onLoad = () => (loaded = true);
-    window.addEventListener("load", onLoad);
-
-    let raf = 0;
-    const tick = () => {
-      const t = Math.min(1, (performance.now() - start) / MIN_DURATION);
-      const eased = 1 - Math.pow(1 - t, 3);
-      setProgress(Math.round(eased * (loaded ? 100 : 90)));
-      if (t >= 1 && loaded && !site.media.preloadVideo) finish();
-      else raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    const safety = window.setTimeout(finish, 6500);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.clearTimeout(safety);
-      window.removeEventListener("load", onLoad);
-    };
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setMode("still");
+    const safety = window.setTimeout(finish, 8000);
+    return () => window.clearTimeout(safety);
   }, [finish]);
 
+  // Lecture de la vidéo, repli sur le logo fixe si elle ne démarre pas
+  useEffect(() => {
+    if (state !== "show" || mode !== "video") return;
+    const v = video.current;
+    if (!v) return;
+    let started = false;
+    const onPlaying = () => (started = true);
+    v.addEventListener("playing", onPlaying);
+    v.play().catch(() => setMode("still"));
+    const t = window.setTimeout(() => {
+      if (!started) setMode("still");
+    }, START_TIMEOUT);
+    return () => {
+      window.clearTimeout(t);
+      v.removeEventListener("playing", onPlaying);
+    };
+  }, [mode, state]);
+
+  // Logo fixe : on laisse l'allumage se jouer puis on sort
+  useEffect(() => {
+    if (state !== "show" || mode !== "still") return;
+    const t = window.setTimeout(finish, STILL_DURATION);
+    return () => window.clearTimeout(t);
+  }, [mode, state, finish]);
+
   if (state === "done") return null;
+  const media = site.media.preloadVideo;
 
   return (
     <div className={`preloader ${s.root} ${state === "leaving" ? s.leaving : ""}`} role="status" aria-label="Chargement du site">
-      {site.media.preloadVideo ? (
-        <video className={s.video} src={site.media.preloadVideo} autoPlay muted playsInline onEnded={finish} />
-      ) : (
-        <div className={s.inner} aria-hidden="true">
-          <div className="draw-now">
-            <NeonCrown className={`${s.crown}`} tone={2} />
-          </div>
-          <div className={s.word}>
-            LE <span>43</span>
-          </div>
-          <div className={s.bar}>
-            <i style={{ transform: `scaleX(${progress / 100})` }} />
-          </div>
-          <div className={s.count}>{String(progress).padStart(3, "0")}</div>
-        </div>
-      )}
+      <div className={s.stage} aria-hidden="true">
+        {media && mode === "video" ? (
+          <video
+            ref={video}
+            className={s.video}
+            muted
+            playsInline
+            preload="auto"
+            disablePictureInPicture
+            onTimeUpdate={(e) => {
+              const el = e.currentTarget;
+              if (el.duration) setProgress(el.currentTime / el.duration);
+            }}
+            onEnded={() => window.setTimeout(finish, 280)}
+            onError={() => setMode("still")}
+          >
+            <source src={media.webm} type="video/webm" />
+            <source src={media.mp4} type="video/mp4" />
+          </video>
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img className={s.still} src={site.media.logoLarge} alt="" width={800} height={691} />
+        )}
+      </div>
+      <div className={s.bar}>
+        <i style={{ transform: `scaleX(${mode === "still" ? 1 : progress})` }} />
+      </div>
       <button type="button" className={s.skip} onClick={finish}>
         Passer
       </button>

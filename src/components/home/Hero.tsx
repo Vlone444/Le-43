@@ -6,11 +6,15 @@ import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { BurgerArt } from "@/components/neon/BurgerArt";
-import { NeonCrown } from "@/components/neon/NeonIcons";
+import { CrownPath, NeonCrown } from "@/components/neon/NeonIcons";
+import { productsById } from "@/content/menu";
+import { eur } from "@/lib/money";
 import { site } from "@/content/site";
 import s from "./Hero.module.css";
 
 gsap.registerPlugin(ScrollTrigger);
+
+const signature = productsById.get("le-43-authentique");
 
 export function Hero() {
   const root = useRef<HTMLElement>(null);
@@ -78,7 +82,7 @@ export function Hero() {
             )}
           </div>
           <div className={`${s.crownWrap} ${armed ? "draw-now" : "draw-wait"}`}>
-            <NeonCrown className={`${s.crown} ${armed ? s.crownOn : ""}`} tone={2} />
+            <NeonCrown className={`${s.crown} ${armed ? s.crownOn : ""}`} />
           </div>
           <span className={`${s.spark} ${s.spark1}`} aria-hidden="true" />
           <span className={`${s.spark} ${s.spark2}`} aria-hidden="true" />
@@ -109,8 +113,31 @@ export function Hero() {
       <ul className={s.tags} aria-label="Points forts">
         <li className={s.tag1}>100 % Halal</li>
         <li className={s.tag2}>Pâte maison</li>
-        <li className={s.tag3}>Prêt en ~{site.ordering.prepMinutes} min</li>
       </ul>
+
+      {signature && (
+        <aside className={s.card} aria-label="Le burger signature">
+          <div className={s.cardTop}>
+            <span className={s.cardBadge}>
+              <svg viewBox="586 214 510 400" fill="none" stroke="currentColor" strokeWidth="34" strokeLinejoin="round" aria-hidden="true">
+                <CrownPath />
+              </svg>
+              Signature
+            </span>
+            <span className={s.cardHalal}>100 % halal</span>
+          </div>
+          <h2>{signature.name}</h2>
+          <p>{signature.description}</p>
+          <div className={s.cardFoot}>
+            <span className={s.cardPrice}>{eur(signature.price)}</span>
+            <Link href={`/commander?produit=${signature.id}`} className={s.cardAdd} aria-label={`Commander ${signature.name}`}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+            </Link>
+          </div>
+        </aside>
+      )}
 
       <div className={s.scrollHint} aria-hidden="true">
         <span />

@@ -61,13 +61,24 @@ export const site = {
   },
 
   /**
-   * Médias de la DA. Déposez les fichiers dans /public/media puis renseignez-les ici.
-   * Tant qu'ils sont à null, le site utilise ses versions néon dessinées en SVG.
+   * Médias de la DA (fichiers dans /public). Les visuels officiels du 43 sont en place ;
+   * heroBurger reste à null tant que la vraie photo du burger détouré n'est pas fournie.
    */
   media: {
-    logo: null as string | null, // ex. "/media/logo-le43.svg"
-    preloadVideo: null as string | null, // ex. "/media/preload.mp4" (la vidéo avec la couronne)
-    heroBurger: null as string | null, // ex. "/media/hero-burger.png" (burger détouré, fond transparent)
+    /** Logo « 43 + couronne néon » (fond transparent) */
+    logo: "/brand/logo-43-sm.webp",
+    logoLarge: "/brand/logo-43.webp",
+    /** Logo rond « Le 43 · Smash burger · Pizza · Sandwich · Authentique » */
+    badge: "/brand/badge-43.webp",
+    /** Vidéo de préchargement (la couronne tombe sur le 43 et s'allume) */
+    preloadVideo: { webm: "/media/preload-43.webm", mp4: "/media/preload-43.mp4" } as { webm: string; mp4: string } | null,
+    /** Fond du footer : dégradé bleu profond → flammes */
+    footerBg: "/brand/footer-flammes.webp",
+    heroBurger: null as string | null, // ex. "/media/hero-burger.webp" (burger détouré, fond transparent)
+    /** Photo des steaks sur la plaque (section « Le smash en 4 temps ») */
+    smashPhoto: null as string | null, // ex. "/media/smash-plaque.webp"
+    /** Photo d'ambiance de l'appel final (« Une petite faim ? ») */
+    ctaPhoto: null as string | null, // ex. "/media/cta-table.webp"
   },
 
   ordering: {

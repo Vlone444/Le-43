@@ -12,39 +12,35 @@ function toneVar(tone: 1 | 2 | 3 = 1) {
   return `var(--neon-${tone})`;
 }
 
+/**
+ * Couronne officielle du logo (tracé relevé sur le fichier du logo) :
+ * contour à 4 boules + double bandeau, inclinée comme sur le « 43 ».
+ */
 export function CrownPath({ className }: { className?: string }) {
   return (
     <g className={className}>
-      {/* Corps de la couronne */}
-      <path pathLength={1} d="M30 118 L14 44 Q13 38 19 41 L66 76 L104 18 Q110 10 116 18 L154 76 L201 41 Q207 38 206 44 L190 118 Z" />
-      {/* Bandeau */}
-      <path pathLength={1} d="M28 132 L192 132" />
-      <path pathLength={1} d="M34 146 Q110 156 186 146" />
-      {/* Perles */}
-      <circle pathLength={1} cx="16" cy="34" r="7" />
-      <circle pathLength={1} cx="110" cy="9" r="7" />
-      <circle pathLength={1} cx="204" cy="34" r="7" />
-      {/* Gemmes */}
-      <path pathLength={1} d="M110 88 L120 101 L110 114 L100 101 Z" />
-      <circle pathLength={1} cx="68" cy="102" r="5" />
-      <circle pathLength={1} cx="152" cy="102" r="5" />
+      <path
+        pathLength={1}
+        d="M616 412 L645.3 308.6 A40 40 0 1 1 684.2 311.1 C676 345 690 376 730 376 C772 376 796 345 797 307.2 A43 43 0 1 1 838.5 323.4 C818 330 812 422 866 422 C905 422 927 400 927.1 374.5 A40 40 0 1 1 955.7 394.5 C930 410 918 492 960 492 C985 492 1000 490 1003 476 A37 37 0 1 1 1021.5 508 L956 574 Q774 411 616 412 Z"
+      />
+      <path pathLength={1} d="M607 446 Q789.5 455 934 597" />
     </g>
   );
 }
 
-/** Couronne néon (élément central de la DA, reprend l'idée du logo). */
-export function NeonCrown({ tone = 2, className, ...rest }: IconProps) {
-  const c = toneVar(tone);
+/** Couronne néon (élément central de la DA, reprise du logo). Orange néon par défaut. */
+export function NeonCrown({ tone, className, ...rest }: IconProps) {
+  const c = tone ? toneVar(tone) : "var(--crown)";
   return (
-    <svg viewBox="0 0 220 165" fill="none" className={className} aria-hidden="true" {...rest}>
+    <svg viewBox="586 214 510 400" fill="none" className={`neon-crown ${className ?? ""}`} aria-hidden="true" {...rest}>
       <g stroke={c} strokeLinecap="round" strokeLinejoin="round">
-        <g strokeWidth={14} opacity={0.18}>
+        <g strokeWidth={30} opacity={0.2}>
           <CrownPath className="neon-draw" />
         </g>
-        <g strokeWidth={7} opacity={0.45}>
+        <g strokeWidth={14} opacity={0.6}>
           <CrownPath className="neon-draw" />
         </g>
-        <g strokeWidth={3} stroke={`color-mix(in srgb, ${c} 35%, white)`}>
+        <g strokeWidth={6.5} stroke={`color-mix(in srgb, ${c} 62%, #fff4c8)`}>
           <CrownPath className="neon-draw" />
         </g>
       </g>

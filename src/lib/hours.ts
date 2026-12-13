@@ -83,3 +83,31 @@ export function canOrderNow(now = new Date()) {
   if (!site.ordering.enforceHours) return true;
   return isOpenAt(earliestPickup(now));
 }
+
+const hLabel = (hhmm: string) => {
+  const [h, m] = hhmm.split(":");
+  return m === "00" ? `${Number(h)}h` : `${Number(h)}h${m}`;
+};
+
+/** Statut affiché dans l'en-tête : « Ouvert · jusqu'à 23h » / « Fermé · ouvre à 19h ». */
+export function openStatus(now = new Date()) {
+  const { weekday, minutes } = parisParts(now);
+  const day = (d: number) => site.hours.find((h) => h.day === d)?.slots ?? [];
+  // Ouvert : on cherche l'heure de fermeture du créneau en cours
+  for (const [a, b] of day(weekday)) {
+    const s = toMin(a);
+    const e = toMin(b);
+    if (e > s ? minutes >= s && minutes <= e : minutes >= s) return { open: true, label: `Ouvert · jusqu'à ${hLabel(b)}` };
+  }
+  for (const [a, b] of day((weekday + 6) % 7)) {
+    if (toMin(b) < toMin(a) && minutes <= toMin(b)) return { open: true, label: `Ouvert · jusqu'à ${hLabel(b)}` };
+  }
+  // Fermé : prochaine ouverture
+  const later = day(weekday).find(([a]) => toMin(a) > minutes);
+  if (later) return { open: false, label: `Fermé · ouvre à ${hLabel(later[0])}` };
+  for (let i = 1; i <= 7; i++) {
+    const next = day((weekday + i) % 7)[0];
+    if (next) return { open: false, label: `Fermé · ouvre ${i === 1 ? "demain" : "bientôt"} à ${hLabel(next[0])}` };
+  }
+  return { open: false, label: "Fermé" };
+}

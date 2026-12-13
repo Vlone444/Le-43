@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/cart/CartProvider";
 import { lockScroll, unlockScroll } from "@/lib/smooth-scroll-store";
 import { Logo } from "./Logo";
+import { OpenStatus } from "./OpenStatus";
 import s from "./Header.module.css";
 
 const NAV = [
@@ -64,6 +65,7 @@ export function Header() {
           </nav>
 
           <div className={s.actions}>
+            <OpenStatus />
             <button type="button" className={`${s.cart} ${bump ? s.bump : ""}`} onClick={open} aria-label={`Panier, ${count} article${count > 1 ? "s" : ""}`}>
               <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8Z" />

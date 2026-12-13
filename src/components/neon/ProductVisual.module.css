@@ -2,10 +2,10 @@
   position: relative;
   overflow: hidden;
   aspect-ratio: 4 / 3;
-  background: radial-gradient(70% 70% at 50% 60%, color-mix(in srgb, var(--neon-1) 14%, transparent), transparent 70%), linear-gradient(180deg, #0f0c15, #08070b);
+  background: radial-gradient(70% 70% at 50% 60%, color-mix(in srgb, var(--neon-1) 14%, transparent), transparent 70%), linear-gradient(180deg, #0f1320, #08090c);
 }
 .visual[data-tone="2"] {
-  background: radial-gradient(70% 70% at 50% 60%, color-mix(in srgb, var(--neon-2) 13%, transparent), transparent 70%), linear-gradient(180deg, #0f0c15, #08070b);
+  background: radial-gradient(70% 70% at 50% 60%, color-mix(in srgb, var(--neon-2) 13%, transparent), transparent 70%), linear-gradient(180deg, #0f1320, #08090c);
 }
 .grid {
   position: absolute;

@@ -1,26 +1,37 @@
 /* ──────────────────────────────────────────────────────────────────────────
    LE 43 — Design tokens
-   Les couleurs néon sont provisoires (le designer marketing prépare la DA
-   finale) : tout est centralisé ici. Changer une palette = changer 3 valeurs.
+   Palette officielle « Néon glacé × chaleur des flammes » (palette.png).
+   Tout est centralisé ici : changer une couleur = changer une valeur.
    ────────────────────────────────────────────────────────────────────────── */
 
 :root {
-  /* Fond sombre (souhait du patron) */
-  --bg: #07060a;
-  --bg-2: #0c0a11;
-  --surface: #13101a;
-  --surface-2: #1a1623;
-  --surface-3: #241e30;
+  /* Fonds : noir charbon + bleu électrique profond (fonds secondaires) */
+  --bg: #08090c;
+  --bg-2: #0b0e16;
+  --surface: #10131c;
+  --surface-2: #161b28;
+  --surface-3: #1f2637;
   --line: rgb(255 255 255 / 0.08);
   --line-strong: rgb(255 255 255 / 0.16);
-  --text: #f7f2ea;
-  --text-2: #cfc6d6;
-  --muted: #8f87a0;
+  --text: #f4f2ea; /* blanc néon : logo et textes */
+  --text-2: #cdd1dc;
+  --muted: #8c93a8;
 
-  /* Palette « Braise » (défaut) : rouge-orangé + jaune */
-  --neon-1: #ff4b1f;
-  --neon-2: #ffc61a;
-  --neon-3: #ff2d55;
+  /* Couleurs de la palette */
+  --deep-blue: #09225d; /* bleu électrique profond */
+  --ice: #9be7ff; /* bleu néon givré : effets lumineux froids */
+  --crown: #ff8a00; /* orange néon : icônes et couronne */
+  --ember: #bd442e; /* rouge braise */
+  --fire: #ea7622; /* orange feu */
+
+  /* Rôles néon utilisés partout dans le site */
+  --neon-1: #ff4b32; /* rouge orangé néon : boutons principaux */
+  --neon-2: #ffc02e; /* jaune flamme : détails et surbrillances */
+  --neon-3: var(--ice);
+  --on-neon: #120a06; /* texte posé sur un bouton néon */
+
+  /* Dégradé du footer : bleu profond → rouge braise → orange feu → jaune flamme */
+  --flames: linear-gradient(180deg, var(--deep-blue) 0%, #1b1f5a 38%, var(--ember) 70%, var(--fire) 88%, var(--neon-2) 100%);
 
   --google-star: #fbbc04;
   --ok: #3ddc84;
@@ -41,18 +52,27 @@
   color-scheme: dark;
 }
 
-/* Palette « Électrique » : bleu + rouge */
+/* Palettes de secours, testables avec ?palette=braise | electrique | nuit-doree */
+[data-palette="braise"] {
+  --neon-1: #ff4b1f;
+  --neon-2: #ffc61a;
+  --neon-3: #ff2d55;
+  --crown: #ffc61a;
+  --ice: #ff2d55;
+}
 [data-palette="electrique"] {
   --neon-1: #1fb6ff;
   --neon-2: #ff3b3b;
   --neon-3: #8b5cff;
+  --crown: #ff3b3b;
+  --ice: #8b5cff;
 }
-
-/* Palette « Nuit dorée » : bleu + jaune */
 [data-palette="nuit-doree"] {
   --neon-1: #2d8cff;
   --neon-2: #ffcc33;
   --neon-3: #22e3ff;
+  --crown: #ffcc33;
+  --ice: #22e3ff;
 }
 
 /* Thème clair — prévu pour plus tard (structure prête, non activé dans l'UI) */
@@ -81,6 +101,10 @@
     inset 0 0 14px color-mix(in srgb, var(--neon-1) 25%, transparent);
   --glow-box-2: 0 0 0 1px color-mix(in srgb, var(--neon-2) 70%, transparent), 0 0 18px color-mix(in srgb, var(--neon-2) 45%, transparent),
     inset 0 0 14px color-mix(in srgb, var(--neon-2) 25%, transparent);
+  --glow-crown: 0 0 4px color-mix(in srgb, var(--crown) 85%, white), 0 0 14px color-mix(in srgb, var(--crown) 70%, transparent),
+    0 0 38px color-mix(in srgb, var(--crown) 45%, transparent);
+  --glow-ice: 0 0 4px color-mix(in srgb, var(--ice) 85%, white), 0 0 14px color-mix(in srgb, var(--ice) 60%, transparent),
+    0 0 38px color-mix(in srgb, var(--ice) 35%, transparent);
 }
 
 /* ─── Base ─────────────────────────────────────────────────────────────── */
@@ -135,8 +159,8 @@ body::before {
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(1200px 700px at 15% -10%, color-mix(in srgb, var(--neon-1) 9%, transparent), transparent 60%),
-    radial-gradient(900px 600px at 100% 30%, color-mix(in srgb, var(--neon-2) 6%, transparent), transparent 60%);
+    radial-gradient(1200px 700px at 15% -10%, color-mix(in srgb, var(--neon-1) 8%, transparent), transparent 60%),
+    radial-gradient(900px 600px at 100% 30%, color-mix(in srgb, var(--deep-blue) 22%, transparent), transparent 62%);
 }
 body::after {
   content: "";

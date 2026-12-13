@@ -1,14 +1,20 @@
 # Le 43 — site & commande en ligne
 
 Site du **Le 43**, fast-food halal à Jarville-la-Malgrange : smash burgers, panuozzo, pizzas, desserts.
-Direction artistique néon sur fond sombre, défilement avec inertie, commande à emporter payée en ligne
-via **SumUp**, et écran cuisine qui sonne à chaque nouvelle commande.
+DA officielle « néon glacé × chaleur des flammes » sur fond noir charbon, logo et couronne du 43,
+vidéo de préchargement, défilement avec inertie, commande à emporter payée en ligne via **SumUp**,
+et écran cuisine qui sonne à chaque nouvelle commande. La mise en page de l'accueil reprend celle du
+template fourni (bandeau damier, manifeste, carte en pastilles, étapes, split produit, appel final, footer).
 
 ![Accueil](docs/apercu/1-accueil-hero.jpg)
 
-| Avis (3 rangées à lancer) | Nous trouver | La carte | Écran cuisine |
+| Préchargement | Manifeste | Carte (accueil) | Le smash |
 | --- | --- | --- | --- |
-| ![](docs/apercu/2-avis.jpg) | ![](docs/apercu/3-nous-trouver.jpg) | ![](docs/apercu/4-la-carte.jpg) | ![](docs/apercu/5-ecran-cuisine.jpg) |
+| ![](docs/apercu/0-prechargement.jpg) | ![](docs/apercu/7-manifeste.jpg) | ![](docs/apercu/8-carte-accueil.jpg) | ![](docs/apercu/9-le-smash.jpg) |
+| **Signature** | **Avis (3 rangées à lancer)** | **Nous trouver** | **Une petite faim ?** |
+| ![](docs/apercu/10-signature.jpg) | ![](docs/apercu/2-avis.jpg) | ![](docs/apercu/3-nous-trouver.jpg) | ![](docs/apercu/11-petite-faim.jpg) |
+| **Footer flammes** | **La carte** | **Écran cuisine** | **Mobile** |
+| ![](docs/apercu/12-footer.jpg) | ![](docs/apercu/4-la-carte.jpg) | ![](docs/apercu/5-ecran-cuisine.jpg) | ![](docs/apercu/6-mobile-accueil.jpg) |
 
 ---
 
@@ -50,10 +56,10 @@ Autres commandes : `npm run build` (build de production), `npm start` (serveur d
 Tout est regroupé dans `src/content/` : le site se met à jour en modifiant ces fichiers, sans toucher au design.
 Les valeurs provisoires sont marquées `À CONFIRMER` ou `À COMPLÉTER` dans le code.
 
-- [ ] **Logo** et **vidéo de préchargement** : déposer dans `public/media/`, puis renseigner `site.media.logo` et `site.media.preloadVideo` dans `src/content/site.ts`. Sans vidéo, le préchargement dessine la couronne en néon.
-- [ ] **Couleurs de la DA** : trois palettes sont prêtes dans `src/app/globals.css` (`braise` rouge-orange + jaune par défaut, `electrique` bleu + rouge, `nuit-doree` bleu + jaune). Pour les comparer : ajouter `?palette=electrique` ou `?palette=nuit-doree` à l'adresse. Changer les couleurs = modifier les variables `--neon-1`, `--neon-2`, `--neon-3`.
+- [x] **Logo**, **logo rond**, **vidéo de préchargement** et **fond du footer** : intégrés depuis les fichiers envoyés (versions optimisées dans `public/brand/` et `public/media/`, réglages dans `site.media` de `src/content/site.ts`).
+- [x] **Couleurs de la DA** : palette officielle (palette.png) dans `src/app/globals.css` : noir charbon, bleu électrique profond `#09225d`, bleu néon givré `#9be7ff`, blanc néon `#f4f2ea`, rouge orangé néon `#ff4b32` (boutons), orange néon `#ff8a00` (couronne, icônes), rouge braise `#bd442e`, orange feu `#ea7622`, jaune flamme `#ffc02e` (détails). Changer une couleur = changer une variable. Les anciennes palettes restent testables avec `?palette=braise`, `?palette=electrique` ou `?palette=nuit-doree`, et `?palette=le43` revient à l'officielle.
 - [ ] **Photos des produits** (celles d'Uber Eats, fournies par le restaurant) : déposer dans `public/images/menu/<id-produit>.webp`, puis ajouter `image: "/images/menu/<id-produit>.webp"` au produit dans `src/content/menu.ts`. Sans photo, une illustration néon s'affiche.
-- [ ] **Burger du héros** (photo détourée en PNG/WebP transparent) : `site.media.heroBurger`. Sans photo, le burger dessiné est utilisé.
+- [ ] **Vraies photos de l'accueil** (dans `site.media`, fichiers dans `public/media/`) : `heroBurger` (burger détouré, fond transparent), `smashPhoto` (steaks sur la plaque, section « Le smash »), `ctaPhoto` (photo d'ambiance de « Une petite faim ? »). Sans photo, le burger dessiné et le logo rond sont utilisés.
 - [ ] **Carte** : prix, compositions et desserts réels dans `src/content/menu.ts` (les produits `toConfirm: true` sont à vérifier).
 - [ ] **Avis Google** : copier les vrais avis les plus pertinents dans `src/content/reviews.ts` (auteur, note, texte, date, photos). Les avis actuels sont des exemples, signalés par une pastille « Exemple » sur le site.
 - [ ] **Note Google** (affichée 4,8), **horaires**, **téléphone**, **réseaux sociaux** et **parking** (nom, distance) dans `src/content/site.ts`.
@@ -106,11 +112,19 @@ Pour un son d'alarme personnalisé, on peut passer un fichier audio à `OrderAla
 - Rangées d'avis à attraper et lancer : `src/components/home/MarqueeRow.tsx`.
 - Préférence « mouvement réduit » respectée (animations coupées).
 - Thème clair préparé dans `globals.css` (`[data-theme="light"]`), pas encore activé.
+- Couronne néon du site : tracé relevé sur le logo officiel (`CrownPath` dans `src/components/neon/NeonIcons.tsx`).
+- Préchargeur : la vidéo (WebM + MP4, recadrée en carré, sans son) se joue une fois par session ; si elle ne peut pas démarrer (mode économie d'énergie, réseau lent), le logo s'allume à la place.
+- Statut « Ouvert / Fermé » de l'en-tête calculé à l'heure de Paris depuis les horaires de `site.ts`.
+- Fichiers d'origine envoyés (logo, vidéo, palette, footer, template) : à la racine du dépôt, tels qu'envoyés.
 
 ```
 src/
   app/             pages et routes API (orders, sumup, kitchen)
   components/      home, order, cart, kitchen, layout, neon, legal
+public/
+  brand/           logo, logo rond, fonds du footer (optimisés)
+  media/           vidéo de préchargement (+ vos futures photos)
+  images/menu/     photos des produits
   content/         site.ts, menu.ts, reviews.ts  ← contenu à éditer
   lib/             prix, horaires (Europe/Paris), SumUp, commandes, alarme, ticket
 ```

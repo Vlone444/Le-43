@@ -1,0 +1,59 @@
+.wrap {
+  position: relative;
+  z-index: 2;
+  margin: 0 0 10px;
+}
+/* Damier rétro : jaune flamme / noir charbon */
+.checker {
+  height: 22px;
+  background-color: var(--bg);
+  background-image: linear-gradient(45deg, var(--neon-2) 25%, transparent 25%, transparent 75%, var(--neon-2) 75%),
+    linear-gradient(45deg, var(--neon-2) 25%, transparent 25%, transparent 75%, var(--neon-2) 75%);
+  background-size: 22px 22px;
+  background-position: 0 0, 11px 11px;
+  opacity: 0.95;
+}
+.checkerBottom {
+  opacity: 0.35;
+  height: 11px;
+  background-size: 22px 22px;
+  background-position: 11px 0, 0 11px;
+}
+.band {
+  overflow: hidden;
+  padding: 18px 0 14px;
+  background: var(--neon-2);
+  color: #140c04;
+  box-shadow: 0 0 60px color-mix(in srgb, var(--neon-2) 30%, transparent);
+}
+.track {
+  display: flex;
+  width: max-content;
+  animation: band-run 32s linear infinite;
+}
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: 34px;
+  padding-right: 34px;
+  font-family: var(--font-display);
+  font-size: clamp(30px, 3.6vw, 52px);
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.crown {
+  width: 1.15em;
+  height: auto;
+  color: var(--ember);
+}
+@keyframes band-run {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    animation: none;
+  }
+}

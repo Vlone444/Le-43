@@ -149,7 +149,7 @@
   aspect-ratio: 1;
   border-radius: 12px;
   overflow: hidden;
-  background: radial-gradient(70% 70% at 50% 55%, color-mix(in srgb, var(--neon-1) 16%, transparent), transparent 70%), #0b0910;
+  background: radial-gradient(70% 70% at 50% 55%, color-mix(in srgb, var(--neon-1) 16%, transparent), transparent 70%), #0b0d14;
 }
 .photoImg img {
   object-fit: cover;

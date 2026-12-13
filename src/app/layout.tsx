@@ -25,13 +25,13 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#07060a",
+  themeColor: "#08090c",
   width: "device-width",
   initialScale: 1,
 };
 
 /** Script exécuté avant l'affichage : palette mémorisée + préchargeur déjà vu. */
-const bootScript = `try{var d=document.documentElement;var q=new URLSearchParams(location.search).get('palette');var p=q||localStorage.getItem('le43-palette');if(q)localStorage.setItem('le43-palette',q);if(p&&p!=='braise')d.dataset.palette=p;if(sessionStorage.getItem('le43-preloaded')||location.pathname.indexOf('/cuisine')===0)d.dataset.preloaded='1';}catch(e){}`;
+const bootScript = `try{var d=document.documentElement;var q=new URLSearchParams(location.search).get('palette');var p=q||localStorage.getItem('le43-palette-v2');if(q)localStorage.setItem('le43-palette-v2',q);if(p&&p!=='le43')d.dataset.palette=p;if(sessionStorage.getItem('le43-preloaded')||location.pathname.indexOf('/cuisine')===0)d.dataset.preloaded='1';}catch(e){}`;
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -48,6 +48,8 @@ const jsonLd = {
   geo: { "@type": "GeoCoordinates", latitude: site.address.lat, longitude: site.address.lng },
   telephone: site.phone || undefined,
   url: baseUrl,
+  logo: `${baseUrl}${site.media.badge}`,
+  image: `${baseUrl}/opengraph-image.jpg`,
   hasMenu: `${baseUrl}/commander`,
   acceptsReservations: false,
   description: `Fast-food halal — ${fullAddress}`,
