@@ -9,9 +9,12 @@ import s from "./Hero.module.css";
 
 gsap.registerPlugin(ScrollTrigger);
 
-const ROWS = ["Pizza", "Smash", "Burger", "Panuzzo"];
+/** Les 3 lignes du titre. Chaque mot est répété 7 fois : celui du centre en plein, les autres en contour. */
+const LINES = ["Pizza", "Burger", "Panuzzo"];
+const REPEAT = 7;
+const CENTER = Math.floor(REPEAT / 2);
 
-/** Trois traits néon rouges qui « claquent » autour d'un produit (comme sur le visuel). */
+/** Trois traits néon rouges qui « claquent » autour d'un produit. */
 function Sparks({ className, d = 0 }: { className?: string; d?: number }) {
   const rays = [
     { a: 22, len: 34, d: 52 },
@@ -35,6 +38,12 @@ function Sparks({ className, d = 0 }: { className?: string; d?: number }) {
   );
 }
 
+const FOODS = [
+  { key: "pizza", src: site.media.heroPizza, w: 780, h: 579, d: 0.55, speed: -38, rot: 9 },
+  { key: "burger", src: site.media.heroBurger, w: 720, h: 611, d: 0.4, speed: -22, rot: -6 },
+  { key: "panu", src: site.media.heroPanuozzo, w: 820, h: 394, d: 0.7, speed: -55, rot: 7 },
+] as const;
+
 export function Hero() {
   const root = useRef<HTMLElement>(null);
   const [armed, setArmed] = useState(false);
@@ -54,91 +63,85 @@ export function Hero() {
     };
   }, []);
 
-  // Au scroll : les mots en contour s'écartent, les produits remontent
+  // Au scroll (lissé par Lenis) : les lignes glissent en sens alternés,
+  // les produits remontent chacun à leur vitesse (parallaxe léger).
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({
-        scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: 0.4 },
+        scrollTrigger: { trigger: root.current, start: "top top", end: "bottom top", scrub: true },
       });
-      gsap.utils.toArray<HTMLElement>(`.${s.row}`).forEach((row, i) => {
-        const dir = i % 2 ? 1 : -1;
-        tl.to(row.querySelectorAll(`.${s.ghosts}`), { xPercent: 12 * dir, ease: "none" }, 0);
+      gsap.utils.toArray<HTMLElement>(`.${s.track}`).forEach((track, i) => {
+        tl.fromTo(track, { x: 0 }, { x: () => (i % 2 ? 1 : -1) * window.innerWidth * 0.22, ease: "none" }, 0);
       });
-      tl.to(`.${s.pizza}`, { yPercent: -45, rotate: -14, ease: "none" }, 0)
-        .to(`.${s.panu}`, { yPercent: -25, rotate: 8, ease: "none" }, 0)
-        .to(`.${s.logo}`, { yPercent: -30, rotate: 6, ease: "none" }, 0);
+      FOODS.forEach((f) => {
+        tl.to(`.${s[f.key]}`, { yPercent: f.speed, rotate: f.rot, ease: "none" }, 0);
+      });
+      tl.to(`.${s.script}`, { yPercent: -60, ease: "none" }, 0);
     }, root);
     return () => ctx.revert();
   }, []);
 
   return (
     <section ref={root} className={`${s.hero} ${armed ? s.armed : ""}`} aria-labelledby="hero-title">
-      <div className={s.inner}>
-        <p className={`eyebrow ${s.eyebrow} ${s.anim}`} style={{ ["--d" as string]: 0.05 }}>
-          Fast-food halal · Jarville-la-Malgrange
-        </p>
-
-        <div className={s.board}>
-          <h1 id="hero-title" className={s.words}>
-            {ROWS.map((w, i) => (
-              <span key={w} className={s.row}>
-                <span className={`${s.ghosts} ${s.left}`} aria-hidden="true">
-                  <span className={`${s.ghostsIn} ${s.anim}`} style={{ ["--d" as string]: 0.35 + i * 0.07 }}>
-                    <span className={s.ghost}>{w}</span>
-                    <span className={s.ghost}>{w}</span>
-                  </span>
-                </span>
-                <span className={`${s.bold} ${s.anim}`} style={{ ["--d" as string]: 0.12 + i * 0.08 }}>
-                  {w}
-                </span>
-                <span className={`${s.ghosts} ${s.right}`} aria-hidden="true">
-                  <span className={`${s.ghostsIn} ${s.anim}`} style={{ ["--d" as string]: 0.35 + i * 0.07 }}>
-                    <span className={s.ghost}>{w}</span>
-                    <span className={s.ghost}>{w}</span>
-                  </span>
+      <div className={s.board}>
+        <h1 id="hero-title" className={s.title}>
+          <span className="sr-only">Pizza, burger et panuzzo : Le 43, fast-food halal à Jarville-la-Malgrange</span>
+          {LINES.map((word, i) => (
+            <span key={word} className={s.line} aria-hidden="true">
+              <span className={s.track}>
+                <span className={s.lineIn} style={{ ["--d" as string]: 0.1 + i * 0.12, ["--from" as string]: i % 2 ? "-60vw" : "60vw" }}>
+                  {Array.from({ length: REPEAT }, (_, k) => (
+                    <span key={k} className={k === CENTER ? s.main : s.outline}>
+                      {word}
+                    </span>
+                  ))}
                 </span>
               </span>
-            ))}
-          </h1>
+            </span>
+          ))}
+        </h1>
 
-          <div className={s.pizza}>
+        <p className={s.script} aria-hidden="true">
+          <span className={s.scriptIn} style={{ ["--d" as string]: 0.75 }}>
+            C&apos;est royal
+          </span>
+        </p>
+
+        {FOODS.map((f) => (
+          <div key={f.key} className={`${s.food} ${s[f.key]}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={site.media.heroPizza} alt="" className={s.food} style={{ ["--d" as string]: 0.5 }} width={269} height={229} fetchPriority="high" />
+            <img
+              src={f.src}
+              alt=""
+              width={f.w}
+              height={f.h}
+              style={{ ["--d" as string]: f.d }}
+              fetchPriority={f.key === "burger" ? "high" : "auto"}
+              decoding="async"
+            />
           </div>
-          <div className={s.panu}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={site.media.heroPanuozzo} alt="" className={s.food} style={{ ["--d" as string]: 0.62 }} width={282} height={161} />
-          </div>
-          <div className={s.logo}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={site.media.logoLarge} alt="Le 43" className={s.food} style={{ ["--d" as string]: 0.4 }} width={800} height={691} />
-          </div>
+        ))}
 
-          <Sparks className={s.sparksPizza} d={0.9} />
-          <Sparks className={s.sparksLogo} d={1.05} />
-          <Sparks className={s.sparksPanu} d={1.2} />
+        <Sparks className={s.sparksPizza} d={1.0} />
+        <Sparks className={s.sparksBurger} d={1.15} />
 
-          {/* Points de passage du néon (voir NeonTrail) */}
-          <span className={`${s.pt} ${s.pt0}`} data-trail="at" aria-hidden="true" />
-          <span className={`${s.pt} ${s.pt1}`} data-trail="at" aria-hidden="true" />
-          <span className={`${s.pt} ${s.pt2}`} data-trail="at" data-trail-loop="62" aria-hidden="true" />
-          <span className={`${s.pt} ${s.pt3}`} data-trail="at" aria-hidden="true" />
-          <span className={`${s.pt} ${s.pt4}`} data-trail="at" data-trail-loop="56" aria-hidden="true" />
-        </div>
+        {/* Points de passage du néon (voir NeonTrail) */}
+        <span className={`${s.pt} ${s.pt0}`} data-trail="at" aria-hidden="true" />
+        <span className={`${s.pt} ${s.pt1}`} data-trail="at" data-trail-loop="64" aria-hidden="true" />
+        <span className={`${s.pt} ${s.pt2}`} data-trail="at" aria-hidden="true" />
+        <span className={`${s.pt} ${s.pt3}`} data-trail="at" data-trail-loop="56" aria-hidden="true" />
+      </div>
 
-        <div className={`${s.ctas} ${s.anim}`} style={{ ["--d" as string]: 0.6 }}>
-          <Link href="/commander" className="btn btn-primary">
-            Commander
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
-              <path d="M5 12h14M13 6l6 6-6 6" />
-            </svg>
-          </Link>
-          <Link href="/commander" className="btn btn-ghost">
+      <div className={`${s.cta} ${s.anim}`} style={{ ["--d" as string]: 0.85 }}>
+        <span className={s.btnWrap}>
+          <Link href="/commander" className={s.btn}>
             Voir la carte
           </Link>
-        </div>
+        </span>
+        <p className={s.where}>Fast-food halal · Jarville-la-Malgrange</p>
       </div>
+
       <span className={s.exit} data-trail="at" data-trail-min aria-hidden="true" />
     </section>
   );

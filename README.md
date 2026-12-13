@@ -3,8 +3,9 @@
 Site du **Le 43**, fast-food halal à Jarville-la-Malgrange : smash burgers, panuozzo, pizzas, desserts.
 DA officielle « néon glacé × chaleur des flammes » sur fond noir charbon, logo et couronne du 43,
 vidéo de préchargement, défilement avec inertie, commande à emporter payée en ligne via **SumUp**,
-et écran cuisine qui sonne à chaque nouvelle commande. Le hero reprend le visuel fourni (PIZZA / SMASH /
-BURGER / PANUZZO, mots en contour, produits détourés, logo 43 + couronne), et un tube néon jaune-orangé
+et écran cuisine qui sonne à chaque nouvelle commande. Le hero (principe beevrac.fr) aligne PIZZA / BURGER /
+PANUZZO, chaque mot répété 7 fois (centre en plein, le reste en contour) ; au scroll les lignes glissent
+en sens alternés, les produits flottent en parallaxe, « C'est royal » en script orange. Un tube néon jaune-orangé
 part du hero puis se dessine au fil du scroll, avec des boucles, derrière les textes.
 
 ![Accueil](docs/apercu/1-accueil-hero.jpg)
@@ -45,7 +46,7 @@ Autres commandes : `npm run build` (build de production), `npm start` (serveur d
 
 | Adresse | Contenu |
 | --- | --- |
-| `/` | Préchargement couronne → hero (PIZZA / SMASH / BURGER / PANUZZO, logo 43) → bandeau → manifeste → nos signatures → avis Google (3 rangées) → où nous trouver (parking) → footer |
+| `/` | Préchargement couronne → hero (PIZZA / BURGER / PANUZZO qui glissent au scroll, « C'est royal », bouton « Voir la carte ») → bandeau → manifeste → nos signatures → avis Google (3 rangées) → où nous trouver (parking) → footer |
 | `/commander` | La carte par catégories, fiche produit avec options (formule menu, boisson, suppléments, sauce), panier |
 | `/commander/paiement` | Coordonnées, heure de retrait (dès que possible ou créneau), paiement SumUp |
 | `/commande/[id]` | Suivi de la commande en direct (reçue → en préparation → prête) |
@@ -60,7 +61,7 @@ Les valeurs provisoires sont marquées `À CONFIRMER` ou `À COMPLÉTER` dans le
 - [x] **Logo**, **logo rond**, **vidéo de préchargement** et **fond du footer** : intégrés depuis les fichiers envoyés (versions optimisées dans `public/brand/` et `public/media/`, réglages dans `site.media` de `src/content/site.ts`).
 - [x] **Couleurs de la DA** : palette officielle (palette.png) dans `src/app/globals.css` : noir charbon, bleu électrique profond `#09225d`, bleu néon givré `#9be7ff`, blanc néon `#f4f2ea`, rouge orangé néon `#ff4b32` (boutons), orange néon `#ff8a00` (couronne, icônes), rouge braise `#bd442e`, orange feu `#ea7622`, jaune flamme `#ffc02e` (détails). Changer une couleur = changer une variable. Les anciennes palettes restent testables avec `?palette=braise`, `?palette=electrique` ou `?palette=nuit-doree`, et `?palette=le43` revient à l'officielle.
 - [ ] **Photos des produits** (celles d'Uber Eats, fournies par le restaurant) : déposer dans `public/images/menu/<id-produit>.webp`, puis ajouter `image: "/images/menu/<id-produit>.webp"` au produit dans `src/content/menu.ts`. Sans photo, une illustration néon s'affiche.
-- [ ] **Photos du hero** : la pizza et le panuozzo sont détourés depuis le visuel de référence (`public/media/hero-pizza.webp`, `public/media/hero-panuozzo.webp`). Pour mettre les vraies photos du 43, remplacer ces fichiers par des photos détourées (fond transparent) du même nom.
+- [ ] **Photos du hero** : burger, pizza et panuozzo détourés depuis les visuels fournis (`public/media/hero-burger.webp`, `hero-pizza.webp`, `hero-panuozzo.webp`). Pour en changer, remplacer ces fichiers par des photos détourées (fond transparent) du même nom.
 - [ ] **Texte du manifeste** (« On écrase nos steaks… ») : provisoire, dans `src/components/home/Manifesto.tsx`.
 - [ ] **Nos signatures** : les 4 produits mis en avant sur l'accueil sont dans `SIGNATURE_IDS` (`src/content/menu.ts`).
 - [ ] **Carte** : prix, compositions et desserts réels dans `src/content/menu.ts` (les produits `toConfirm: true` sont à vérifier).
@@ -123,7 +124,7 @@ Pour un son d'alarme personnalisé, on peut passer un fichier audio à `OrderAla
 - Next.js 16 (App Router), React 19, TypeScript, CSS Modules.
 - Défilement avec inertie : Lenis, synchronisé avec GSAP ScrollTrigger.
 - Tube néon qui suit le défilement : `src/components/neon/NeonTrail.tsx`. Points de passage `data-trail` dans les sections (`left`, `right`, `center` ou `at`), boucle avec `data-trail-loop`, dessin immédiat jusqu'à `data-trail-min` (fin du hero). Il passe derrière les textes et les cartes.
-- Grands mots du hero en Rubik Black (`--font-heavy`), titres du reste du site en Anton.
+- Grands mots du hero en Bowlby One (`--font-poster`), bandeau en Rubik Black (`--font-heavy`), titres du reste du site en Anton. Le glissement des lignes est un ScrollTrigger lissé par Lenis ; avec « mouvement réduit », rien ne glisse ni ne flotte.
 - Rangées d'avis à attraper et lancer : `src/components/home/MarqueeRow.tsx`.
 - Préférence « mouvement réduit » respectée (animations coupées).
 - Thème clair préparé dans `globals.css` (`[data-theme="light"]`), pas encore activé.

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource/anton/400.css";
+import "@fontsource/bowlby-one/400.css";
 import "@fontsource/rubik/900.css";
 import "@fontsource/yellowtail/400.css";
 import "@fontsource-variable/inter";

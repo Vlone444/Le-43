@@ -1,119 +1,120 @@
-/* Hero d'après le visuel « PIZZA / SMASH / BURGER / PANUZZO » :
-   mots empilés au centre, mêmes mots en contour sur les côtés, produits
-   détourés avec des traits néon rouges, logo 43 + couronne à la place du burger.
-   Toutes les positions sont en em : elles suivent la taille des mots. */
+/* Hero « PIZZA / BURGER / PANUZZO » (principe beevrac.fr) :
+   3 lignes en Bowlby One, chaque mot répété 7 fois (centre en plein, le reste
+   en contour). Au scroll, les lignes glissent en sens alternés ; les produits
+   flottent avec un léger parallaxe. Les positions sont en em : elles suivent
+   la taille du titre. */
 .hero {
   position: relative;
   min-height: max(100svh, 640px);
   display: grid;
-  place-items: center;
-  padding: calc(var(--header-h) + 18px) 0 46px;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  padding: calc(var(--header-h) + 34px) 0 54px;
   overflow: clip;
   isolation: isolate;
-  background: radial-gradient(60% 55% at 50% 52%, color-mix(in srgb, var(--crown) 7%, transparent), transparent 70%);
-}
-.inner {
-  width: 100%;
-  display: grid;
-  justify-items: center;
-  gap: 22px;
-}
-.eyebrow {
-  margin: 0;
+  background: radial-gradient(60% 55% at 50% 48%, color-mix(in srgb, var(--crown) 7%, transparent), transparent 70%);
 }
 
 .board {
-  --fs: clamp(44px, min(10.4vw, calc((100svh - var(--header-h) - 230px) / 3.5)), 210px);
+  --fs: clamp(46px, min(9.2vw, calc((100svh - var(--header-h) - 250px) / 3.15)), 168px);
   position: relative;
   width: 100%;
+  min-width: 0;
   font-size: var(--fs);
 }
-.words {
+.title {
   margin: 0;
-  font-family: var(--font-heavy);
-  font-weight: 900;
+  font-family: var(--font-poster);
+  font-weight: 400;
   font-size: 1em;
-  line-height: 0.86;
-  letter-spacing: -0.008em;
+  line-height: 1.02;
+  letter-spacing: 0;
   text-transform: uppercase;
   text-shadow: none;
 }
-.row {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  column-gap: 0.3em;
+.line {
+  display: flex;
+  justify-content: center; /* le mot du centre reste au centre, le reste déborde des deux côtés */
   white-space: nowrap;
 }
-.ghosts {
+.track {
   display: flex;
-  min-width: 0;
+  flex: none;
   will-change: transform;
 }
-.left {
-  justify-content: flex-end;
+.lineIn {
+  display: flex;
+  flex: none;
+  gap: 0.24em;
 }
-.right {
-  justify-content: flex-start;
-}
-.ghostsIn {
-  display: inline-flex;
-  gap: 0.3em;
-}
-.left .ghostsIn {
-  flex-direction: row-reverse;
-}
-.ghost {
-  color: transparent;
-  -webkit-text-stroke: max(1.2px, 0.013em) color-mix(in srgb, var(--text) 88%, transparent);
-  user-select: none;
-}
-.bold {
+.main {
   position: relative;
   z-index: 1;
   color: var(--text);
 }
+.outline {
+  color: transparent;
+  -webkit-text-stroke: max(1.2px, 0.012em) color-mix(in srgb, var(--text) 86%, transparent);
+  user-select: none;
+}
 
-/* Produits et logo */
-.pizza,
-.panu,
-.logo {
+/* « C'est royal » : script orange penché (comme « Notre concept » sur beevrac) */
+.script {
+  position: absolute;
+  z-index: 4;
+  left: calc(50% - 1.62em);
+  top: -0.36em;
+  margin: 0;
+  font-family: var(--font-script);
+  font-size: 0.48em;
+  line-height: 1;
+  color: var(--crown);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.scriptIn {
+  display: inline-block;
+  transform: rotate(-9deg);
+  text-shadow: 0 0 2px color-mix(in srgb, var(--crown) 70%, white), 0 0 14px color-mix(in srgb, var(--crown) 55%, transparent),
+    0 2px 0 rgb(0 0 0 / 0.55);
+}
+
+/* Produits flottants */
+.food {
   position: absolute;
   z-index: 2;
   pointer-events: none;
+  will-change: transform;
 }
-.food {
+.food img {
   display: block;
   width: 100%;
   height: auto;
+  transform: rotate(var(--r, 0deg));
   filter: drop-shadow(0 0.08em 0.12em rgb(0 0 0 / 0.55));
 }
 .pizza {
-  left: calc(50% - 3em);
-  top: -0.04em;
+  --r: 8deg;
+  left: calc(50% + 1.22em);
+  top: -0.5em;
+  width: 1.42em;
+}
+.burger {
+  left: calc(50% - 3.62em);
+  top: 0.62em;
   width: 1.36em;
 }
-.pizza .food {
-  rotate: -4deg;
-}
 .panu {
-  left: calc(50% - 3.82em);
-  top: 2.4em;
-  width: 1.44em;
-}
-.logo {
-  left: calc(50% + 1.98em);
-  top: 0.34em;
-  width: 1.62em;
-}
-.logo .food {
-  filter: drop-shadow(0 0 0.12em color-mix(in srgb, var(--crown) 35%, transparent)) drop-shadow(0 0.08em 0.12em rgb(0 0 0 / 0.6));
+  left: calc(50% + 2.42em);
+  top: 1.86em;
+  width: 1.86em;
 }
 
 /* Traits néon rouges */
 .sparks {
   position: absolute;
   z-index: 3;
-  width: 0.5em;
+  width: 0.46em;
   height: auto;
   overflow: visible;
   pointer-events: none;
@@ -130,18 +131,12 @@
   stroke-width: 2;
 }
 .sparksPizza {
-  left: calc(50% - 2.1em);
-  top: -0.4em;
+  left: calc(50% + 2.56em);
+  top: -0.62em;
 }
-.sparksLogo {
-  left: calc(50% + 3.42em);
-  top: 0.16em;
-  width: 0.44em;
-}
-.sparksPanu {
-  left: calc(50% - 4.02em);
-  top: 2.0em;
-  width: 0.46em;
+.sparksBurger {
+  left: calc(50% - 3.92em);
+  top: 0.5em;
   transform: scaleX(-1);
 }
 
@@ -152,11 +147,10 @@
   height: 1px;
   pointer-events: none;
 }
-.pt0 { left: calc(50% - 2.06em); top: 1.06em; }
-.pt1 { left: calc(50% - 3.3em); top: 1.92em; }
-.pt2 { left: calc(50% - 2.95em); top: 3.28em; }
-.pt3 { left: calc(50% + 0.9em); top: 3.32em; }
-.pt4 { left: calc(50% + 2.86em); top: 3.5em; }
+.pt0 { left: calc(50% - 1.9em); top: -0.2em; }
+.pt1 { left: calc(50% - 4.1em); top: 1.9em; }
+.pt2 { left: calc(50% - 0.4em); top: 2.55em; }
+.pt3 { left: calc(50% + 3.75em); top: 2.75em; }
 .exit {
   position: absolute;
   left: 72%;
@@ -165,52 +159,127 @@
   height: 1px;
 }
 
-.ctas {
+/* Bouton « Voir la carte » orange, bords en dents de scie (esprit beevrac) */
+.cta {
   position: relative;
   z-index: 3;
-  --ghost-bg: rgb(12 13 18 / 0.88);
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
-  margin-top: 4px;
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  margin-top: clamp(34px, 5.5vh, 56px);
 }
-
-/* Le néon passe derrière les boutons : le bouton « contour » reçoit un fond */
-.ctas :global(.btn-ghost) {
-  background: var(--ghost-bg);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+.btn {
+  --zz: 7px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 62px;
+  padding: 10px 42px 12px;
+  font-family: var(--font-script);
+  font-size: 1.85rem;
+  line-height: 1;
+  color: #140c04;
+  background: var(--crown);
+  transform: rotate(-2.5deg);
+  -webkit-mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(var(--zz) * 2) var(--zz) repeat-x,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(var(--zz) * 2) var(--zz) repeat-x,
+    linear-gradient(#000 0 0) center / 100% calc(100% - var(--zz) * 2 + 1px) no-repeat;
+  mask:
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(var(--zz) * 2) var(--zz) repeat-x,
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / calc(var(--zz) * 2) var(--zz) repeat-x,
+    linear-gradient(#000 0 0) center / 100% calc(100% - var(--zz) * 2 + 1px) no-repeat;
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s;
+}
+.btnWrap {
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--crown) 45%, transparent));
+  transition: filter 0.3s;
+}
+.btnWrap:hover {
+  filter: drop-shadow(0 0 28px color-mix(in srgb, var(--crown) 75%, transparent));
+}
+.btn:hover {
+  transform: rotate(0deg) scale(1.05);
+}
+.btn:focus-visible {
+  outline: none;
+  background: color-mix(in srgb, var(--crown) 80%, white);
+}
+.btnWrap:has(.btn:focus-visible) {
+  outline: 2px solid var(--text);
+  outline-offset: 6px;
+  border-radius: 6px;
+}
+.where {
+  margin: 0;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--text) 62%, transparent);
 }
 
 /* Entrée en scène (après le préchargeur) */
+:global(html[data-js]) .hero:not(.armed) .lineIn,
+:global(html[data-js]) .hero:not(.armed) .scriptIn,
 :global(html[data-js]) .hero:not(.armed) .anim,
-:global(html[data-js]) .hero:not(.armed) .food,
+:global(html[data-js]) .hero:not(.armed) .food img,
 :global(html[data-js]) .hero:not(.armed) .sparks {
   opacity: 0;
+}
+.armed .lineIn {
+  animation: slide-in 1.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--d, 0) * 1s);
+}
+.armed .scriptIn {
+  animation: write 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--d, 0) * 1s);
 }
 .armed .anim {
   animation: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   animation-delay: calc(var(--d, 0) * 1s);
 }
-.armed .food {
+.armed .food img {
   animation: pop 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) both, float 6s ease-in-out infinite;
   animation-delay: calc(var(--d, 0) * 1s), calc(var(--d, 0) * 1s + 0.8s);
 }
-.armed .panu .food {
-  animation-duration: 0.8s, 7s;
+.armed .pizza img {
+  animation-duration: 0.8s, 5.2s;
 }
-.armed .logo .food {
-  animation-duration: 0.8s, 5.4s;
+.armed .panu img {
+  animation-duration: 0.8s, 7s;
 }
 .armed .sparks {
   animation: flicker-on 0.7s steps(1, end) both, buzz 5s 2s infinite;
   animation-delay: calc(var(--d, 0) * 1s), calc(var(--d, 0) * 1s + 1.5s);
 }
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from, 60vw));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes write {
+  from {
+    opacity: 0;
+    clip-path: inset(-20% 100% -20% 0);
+    transform: rotate(-9deg) translateY(0.2em);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(-20% -10% -20% -10%);
+    transform: rotate(-9deg);
+  }
+}
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(0.35em);
+    transform: translateY(18px);
   }
   to {
     opacity: 1;
@@ -220,20 +289,20 @@
 @keyframes pop {
   from {
     opacity: 0;
-    transform: scale(0.55) rotate(-10deg);
+    transform: scale(0.55) rotate(calc(var(--r, 0deg) - 12deg));
   }
   to {
     opacity: 1;
-    transform: none;
+    transform: rotate(var(--r, 0deg));
   }
 }
 @keyframes float {
   0%,
   100% {
-    transform: translateY(0);
+    transform: translateY(0) rotate(var(--r, 0deg));
   }
   50% {
-    transform: translateY(-0.07em);
+    transform: translateY(-0.07em) rotate(calc(var(--r, 0deg) + 2deg));
   }
 }
 @keyframes flicker-on {
@@ -252,82 +321,78 @@
   98% { opacity: 0.6; }
 }
 
-/* Mobile : les mots prennent la largeur, le logo passe au-dessus */
+/* Mobile */
 @media (max-width: 760px) {
   .hero {
-    min-height: max(100svh, 620px);
-    padding-bottom: 34px;
-  }
-  .inner {
-    gap: 16px;
-  }
-  .eyebrow {
-    font-size: 10px;
-    letter-spacing: 0.14em;
+    min-height: max(88svh, 600px);
+    padding: calc(var(--header-h) + 40px) 0 40px;
   }
   .board {
-    --fs: clamp(40px, 15.2vw, 76px);
-    margin-top: 1.8em;
+    --fs: clamp(40px, 13.4vw, 84px);
   }
-  .row {
-    column-gap: 0.26em;
-  }
-  .logo {
-    left: calc(50% - 0.95em);
-    top: -1.72em;
-    width: 1.9em;
-  }
-  .sparksLogo {
-    left: calc(50% + 1.12em);
-    top: -1.45em;
-    width: 0.4em;
+  .script {
+    left: calc(50% - 1.8em);
+    top: -0.78em;
+    font-size: 0.56em;
   }
   .pizza {
-    left: calc(50% - 2.55em);
+    left: calc(50% + 1.08em);
     top: -1.05em;
-    width: 1.2em;
+    width: 1.5em;
   }
-  .sparksPizza {
-    left: calc(50% - 1.6em);
-    top: -1.5em;
-    width: 0.42em;
+  .burger {
+    left: calc(50% - 3.42em);
+    top: 0.7em;
+    width: 1.12em;
   }
   .panu {
     left: auto;
-    right: calc(50% - 2.78em);
-    top: 3.1em;
-    width: 1.3em;
+    right: calc(50% - 3.32em);
+    top: 3.05em;
+    width: 2.05em;
   }
-  .sparksPanu {
+  .sparksPizza {
     left: calc(50% + 2.42em);
-    top: 2.82em;
-    transform: none;
-    width: 0.4em;
+    top: -1.12em;
+    width: 0.5em;
   }
-  .pt0 { left: calc(50% - 2.2em); top: 0.15em; }
-  .pt1 { left: calc(50% - 2.75em); top: 1.4em; }
-  .pt2 { left: calc(50% - 1.9em); top: 3.6em; }
-  .pt3 { left: calc(50% + 0.4em); top: 3.85em; }
-  .pt4 { display: none; }
+  .sparksBurger {
+    left: calc(50% - 3.6em);
+    top: 0.4em;
+    width: 0.5em;
+  }
+  .pt0 { left: calc(50% - 2.3em); top: -0.4em; }
+  .pt1 { left: calc(50% - 2.9em); top: 2.2em; }
+  .pt2 { left: calc(50% + 2.95em); top: 3.95em; }
+  .pt3 { display: none; }
   .exit {
-    left: 50%;
+    left: 88%;
   }
-  .ctas {
-    margin-top: 1.1em;
-    width: min(100% - 40px, 420px);
-    flex-wrap: nowrap;
+  .cta {
+    margin-top: 44px;
   }
-  .ctas > * {
-    flex: 1;
-    padding: 0 14px;
-    font-size: 13px;
+  .btn {
+    font-size: 1.7rem;
+    min-height: 58px;
+    padding-inline: 36px;
   }
 }
 
+/* Mouvement réduit : tout est affiché d'emblée, rien ne glisse ni ne flotte */
 @media (prefers-reduced-motion: reduce) {
+  .armed .lineIn,
+  .armed .scriptIn,
   .armed .anim,
-  .armed .food,
+  .armed .food img,
   .armed .sparks {
     animation: none;
+    opacity: 1;
+  }
+  .track,
+  .food {
+    will-change: auto;
+  }
+  .btn {
+    transition: none;
   }
 }

@@ -76,6 +76,7 @@ export const site = {
     footerBg: "/brand/footer-flammes.webp",
     /** Hero : produits détourés (fond transparent) posés autour des mots */
     heroPizza: "/media/hero-pizza.webp",
+    heroBurger: "/media/hero-burger.webp",
     heroPanuozzo: "/media/hero-panuozzo.webp",
   },
 
