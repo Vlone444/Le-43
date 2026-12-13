@@ -16,6 +16,7 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
         ],
       },
+      ...(process.env.SITE_NOINDEX === "1" ? [{ source: "/(.*)", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }] : []),
       {
         source: "/cuisine(.*)",
         headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],

@@ -93,7 +93,10 @@ const globalForStore = globalThis as unknown as { __le43Store?: OrderStore };
 
 export function getStore(): OrderStore {
   if (!globalForStore.__le43Store) {
-    globalForStore.__le43Store = new JsonFileStore(path.resolve(/*turbopackIgnore: true*/ process.cwd(), process.env.DATA_DIR || ".data"));
+    // Sur Vercel, seul /tmp est inscriptible (et non partagé entre instances) : solution
+    // provisoire pour les essais, en attendant la base de données (Supabase).
+    const dir = process.env.DATA_DIR || (process.env.VERCEL ? "/tmp/le43" : ".data");
+    globalForStore.__le43Store = new JsonFileStore(path.resolve(/*turbopackIgnore: true*/ process.cwd(), dir));
   }
   return globalForStore.__le43Store;
 }

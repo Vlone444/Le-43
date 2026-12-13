@@ -6,7 +6,11 @@ import "./globals.css";
 import "@/components/neon/neon.css";
 import { fullAddress, site } from "@/content/site";
 
-const baseUrl = process.env.PUBLIC_BASE_URL || "http://localhost:3000";
+const baseUrl =
+  process.env.PUBLIC_BASE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
+/** Version de test : SITE_NOINDEX=1 empêche Google d'indexer le site. */
+const noIndex = process.env.SITE_NOINDEX === "1";
 
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
@@ -21,7 +25,7 @@ export const metadata: Metadata = {
     locale: "fr_FR",
     siteName: "Le 43",
   },
-  robots: { index: true, follow: true },
+  robots: noIndex ? { index: false, follow: false } : { index: true, follow: true },
 };
 
 export const viewport: Viewport = {
