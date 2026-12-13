@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource/anton/400.css";
+import "@fontsource/rubik/900.css";
 import "@fontsource/yellowtail/400.css";
 import "@fontsource-variable/inter";
 import "./globals.css";
@@ -35,7 +36,7 @@ export const viewport: Viewport = {
 };
 
 /** Script exécuté avant l'affichage : palette mémorisée + préchargeur déjà vu. */
-const bootScript = `try{var d=document.documentElement;var q=new URLSearchParams(location.search).get('palette');var p=q||localStorage.getItem('le43-palette-v2');if(q)localStorage.setItem('le43-palette-v2',q);if(p&&p!=='le43')d.dataset.palette=p;if(sessionStorage.getItem('le43-preloaded')||location.pathname.indexOf('/cuisine')===0)d.dataset.preloaded='1';}catch(e){}`;
+const bootScript = `try{var d=document.documentElement;d.dataset.js='1';var q=new URLSearchParams(location.search).get('palette');var p=q||localStorage.getItem('le43-palette-v2');if(q)localStorage.setItem('le43-palette-v2',q);if(p&&p!=='le43')d.dataset.palette=p;if(sessionStorage.getItem('le43-preloaded')||location.pathname.indexOf('/cuisine')===0)d.dataset.preloaded='1';}catch(e){}`;
 
 const jsonLd = {
   "@context": "https://schema.org",

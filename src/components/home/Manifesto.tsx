@@ -1,42 +1,17 @@
 "use client";
 
-import { Fragment, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { NeonFood, NeonCrown } from "@/components/neon/NeonIcons";
-import type { Illustration } from "@/content/menu";
-import { site } from "@/content/site";
 import s from "./Manifesto.module.css";
 
 gsap.registerPlugin(ScrollTrigger);
 
-type Part = string | { pill: Illustration | "crown"; label: string };
+/** Texte provisoire : le texte définitif sera fourni par Le 43. */
+const TEXT =
+  "On écrase nos steaks sur la plaque brûlante, on étale la pâte maison de nos pizzas et panuozzo, et on sert le tout 100 % halal.";
 
-/** Phrase manifeste : les mots s'allument au fil du scroll, avec des pastilles visuelles. */
-const TEXT: Part[] = [
-  "On écrase nos steaks",
-  { pill: "burger", label: "smash burger" },
-  "sur la plaque brûlante, on étale la pâte maison",
-  { pill: "pizza", label: "pizza" },
-  "de nos pizzas et panuozzo, et on sert le tout",
-  { pill: "crown", label: "couronne" },
-  "100 % halal.",
-];
-
-const STATS = [
-  { k: "100 %", t: "Halal", d: "Viandes et produits halal, du steak au bacon de bœuf. Venez en famille l'esprit tranquille." },
-  { k: String(site.google.count), t: "Avis Google", d: `Une note de ${String(site.google.rating).replace(".", ",")} sur 5. Merci à vous, on compte bien la garder.` },
-  { k: `~${site.ordering.prepMinutes}'`, t: "Prêt à récupérer", d: "Commande et paie en ligne, choisis ton heure, passe récupérer. Zéro attente." },
-];
-
-function Pill({ kind, label }: { kind: Illustration | "crown"; label: string }) {
-  return (
-    <span className={`${s.pill} ${kind === "crown" ? s.pillCrown : kind === "pizza" ? s.pill2 : ""}`} role="img" aria-label={label}>
-      {kind === "crown" ? <NeonCrown className={s.pillIcon} /> : <NeonFood kind={kind} tone={kind === "pizza" ? 2 : 1} className={s.pillIcon} />}
-    </span>
-  );
-}
-
+/** Phrase manifeste : les mots s'allument un à un au fil du scroll. */
 export function Manifesto() {
   const root = useRef<HTMLElement>(null);
 
@@ -64,34 +39,12 @@ export function Manifesto() {
           Pourquoi Le 43
         </p>
         <p className={s.text}>
-          {TEXT.map((part, i) =>
-            typeof part === "string" ? (
-              <Fragment key={i}>
-                {part.split(" ").map((w, j) => (
-                  <span key={j} className={s.w}>
-                    {w}{" "}
-                  </span>
-                ))}
-              </Fragment>
-            ) : (
-              <Fragment key={i}>
-                <span className={s.w}>
-                  <Pill kind={part.pill} label={part.label} />
-                </span>{" "}
-              </Fragment>
-            ),
-          )}
-        </p>
-
-        <ul className={s.stats}>
-          {STATS.map((st, i) => (
-            <li key={st.t} data-reveal style={{ ["--reveal-delay" as string]: `${i * 0.1}s` }}>
-              <span className={`${s.k} ${s[`k${i}`]}`}>{st.k}</span>
-              <h3>{st.t}</h3>
-              <p>{st.d}</p>
-            </li>
+          {TEXT.split(" ").map((w, j) => (
+            <span key={j} className={s.w}>
+              {w}{" "}
+            </span>
           ))}
-        </ul>
+        </p>
       </div>
     </section>
   );

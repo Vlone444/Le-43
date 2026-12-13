@@ -2,50 +2,58 @@
   position: relative;
   z-index: 2;
   margin: 0 0 10px;
+  background: var(--bg);
 }
-/* Damier rétro : jaune flamme / noir charbon */
+/* Damier discret crème / noir charbon */
 .checker {
-  height: 22px;
+  height: 18px;
   background-color: var(--bg);
-  background-image: linear-gradient(45deg, var(--neon-2) 25%, transparent 25%, transparent 75%, var(--neon-2) 75%),
-    linear-gradient(45deg, var(--neon-2) 25%, transparent 25%, transparent 75%, var(--neon-2) 75%);
-  background-size: 22px 22px;
-  background-position: 0 0, 11px 11px;
-  opacity: 0.95;
+  background-image: linear-gradient(45deg, var(--chk) 25%, transparent 25%, transparent 75%, var(--chk) 75%),
+    linear-gradient(45deg, var(--chk) 25%, transparent 25%, transparent 75%, var(--chk) 75%);
+  background-size: 18px 18px;
+  background-position: 0 0, 9px 9px;
+  --chk: color-mix(in srgb, var(--text) 16%, transparent);
 }
 .checkerBottom {
-  opacity: 0.35;
-  height: 11px;
-  background-size: 22px 22px;
-  background-position: 11px 0, 0 11px;
+  background-position: 9px 0, 0 9px;
 }
+/* Bandeau noir bordé de deux tubes néon */
 .band {
+  position: relative;
   overflow: hidden;
-  padding: 18px 0 14px;
-  background: var(--neon-2);
-  color: #140c04;
-  box-shadow: 0 0 60px color-mix(in srgb, var(--neon-2) 30%, transparent);
+  padding: 18px 0 16px;
+  background: #0c0d12;
+  color: var(--text);
+  box-shadow: inset 0 2px 0 var(--crown), inset 0 -2px 0 var(--crown), 0 -6px 22px -6px color-mix(in srgb, var(--crown) 55%, transparent),
+    0 6px 22px -6px color-mix(in srgb, var(--crown) 55%, transparent);
 }
 .track {
   display: flex;
   width: max-content;
-  animation: band-run 32s linear infinite;
+  animation: band-run 34s linear infinite;
 }
 .item {
   display: inline-flex;
   align-items: center;
-  gap: 34px;
-  padding-right: 34px;
-  font-family: var(--font-display);
-  font-size: clamp(30px, 3.6vw, 52px);
+  gap: 30px;
+  padding-right: 30px;
+  font-family: var(--font-heavy);
+  font-weight: 900;
+  font-size: clamp(26px, 3.2vw, 46px);
   line-height: 1;
+  letter-spacing: -0.005em;
   text-transform: uppercase;
   white-space: nowrap;
 }
+.outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--text);
+}
 .crown {
-  width: 1.15em;
+  width: 1.1em;
   height: auto;
-  color: var(--ember);
+  color: var(--crown);
+  filter: drop-shadow(0 0 4px var(--crown)) drop-shadow(0 0 12px color-mix(in srgb, var(--crown) 60%, transparent));
 }
 @keyframes band-run {
   to {

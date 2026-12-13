@@ -52,7 +52,7 @@ function PhotoCard({ p, i }: { p: ReviewPhoto; i: number }) {
 export function Reviews() {
   return (
     <section id="avis" className={s.section} aria-labelledby="avis-title">
-      <div className={`container ${s.head}`} data-trail="right" data-trail-offset="40">
+      <div className={`container ${s.head}`} data-trail="right" data-trail-offset="40" data-trail-loop="80">
         <div data-reveal>
           <p className="eyebrow">Avis Google</p>
           <h2 id="avis-title" className="section-title">

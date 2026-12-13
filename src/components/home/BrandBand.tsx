@@ -11,11 +11,11 @@ function Crown() {
   );
 }
 
-/** Damier + bandeau défilant (mise en page du template), aux couleurs de la DA. */
+/** Bandeau défilant entre deux damiers, aux couleurs du hero : noir, crème, contours et néon. */
 export function BrandBand() {
-  const row = WORDS.map((w) => (
+  const row = WORDS.map((w, i) => (
     <span key={w} className={s.item}>
-      {w}
+      <span className={i % 2 ? s.outline : undefined}>{w}</span>
       <Crown />
     </span>
   ));

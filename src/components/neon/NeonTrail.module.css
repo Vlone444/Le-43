@@ -1,54 +1,59 @@
+/* Tube néon jaune-orangé, d'après le visuel du hero :
+   cœur blanc-jaune, tube jaune, halo orange. */
 .trail {
   position: absolute;
   inset: 0 0 auto 0;
   width: 100%;
-  z-index: 0;
+  z-index: -1; /* derrière les textes et les cartes (l'hôte est isolé) */
   pointer-events: none;
   overflow: visible;
+  --tube-core: #fff6cf;
+  --tube: #ffc72c;
+  --tube-glow: #ff9d1a;
+  --tube-aura: #ff7a00;
+  --tw: 1; /* épaisseur relative */
 }
 .trail path {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.c1 {
-  color: var(--neon-1);
-}
-.c2 {
-  color: var(--ice);
+.aura {
+  stroke: var(--tube-aura);
+  stroke-width: calc(44px * var(--tw));
+  opacity: 0.07;
 }
 .halo {
-  stroke: currentColor;
-  stroke-width: 16;
-  opacity: 0.1;
+  stroke: var(--tube-glow);
+  stroke-width: calc(24px * var(--tw));
+  opacity: 0.18;
 }
 .glow {
-  stroke: currentColor;
-  stroke-width: 6;
-  opacity: 0.4;
+  stroke: var(--tube-glow);
+  stroke-width: calc(13px * var(--tw));
+  opacity: 0.5;
+}
+.tube {
+  stroke: var(--tube);
+  stroke-width: calc(8px * var(--tw));
 }
 .core {
-  stroke: color-mix(in srgb, currentColor 35%, white);
-  stroke-width: 2;
-}
-.c2 .halo {
-  stroke-width: 12;
-}
-.c2 .glow {
-  stroke-width: 4.5;
-  opacity: 0.35;
-}
-.c2 .core {
-  stroke-width: 1.6;
+  stroke: var(--tube-core);
+  stroke-width: calc(3.2px * var(--tw));
 }
 .head {
   transition: opacity 0.3s;
 }
 .headHalo {
-  fill: currentColor;
-  opacity: 0.25;
+  fill: var(--tube-glow);
+  opacity: 0.3;
 }
 .headCore {
-  fill: #fff;
-  filter: drop-shadow(0 0 6px currentColor) drop-shadow(0 0 14px currentColor);
+  fill: #fffbe8;
+  filter: drop-shadow(0 0 6px var(--tube)) drop-shadow(0 0 16px var(--tube-glow));
+}
+@media (max-width: 760px) {
+  .trail {
+    --tw: 0.72;
+  }
 }

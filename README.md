@@ -3,18 +3,19 @@
 Site du **Le 43**, fast-food halal à Jarville-la-Malgrange : smash burgers, panuozzo, pizzas, desserts.
 DA officielle « néon glacé × chaleur des flammes » sur fond noir charbon, logo et couronne du 43,
 vidéo de préchargement, défilement avec inertie, commande à emporter payée en ligne via **SumUp**,
-et écran cuisine qui sonne à chaque nouvelle commande. La mise en page de l'accueil reprend celle du
-template fourni (bandeau damier, manifeste, carte en pastilles, étapes, split produit, appel final, footer).
+et écran cuisine qui sonne à chaque nouvelle commande. Le hero reprend le visuel fourni (PIZZA / SMASH /
+BURGER / PANUZZO, mots en contour, produits détourés, logo 43 + couronne), et un tube néon jaune-orangé
+part du hero puis se dessine au fil du scroll, avec des boucles, derrière les textes.
 
 ![Accueil](docs/apercu/1-accueil-hero.jpg)
 
-| Préchargement | Manifeste | Carte (accueil) | Le smash |
+| Préchargement | Bandeau | Manifeste | Nos signatures |
 | --- | --- | --- | --- |
-| ![](docs/apercu/0-prechargement.jpg) | ![](docs/apercu/7-manifeste.jpg) | ![](docs/apercu/8-carte-accueil.jpg) | ![](docs/apercu/9-le-smash.jpg) |
-| **Signature** | **Avis (3 rangées à lancer)** | **Nous trouver** | **Une petite faim ?** |
-| ![](docs/apercu/10-signature.jpg) | ![](docs/apercu/2-avis.jpg) | ![](docs/apercu/3-nous-trouver.jpg) | ![](docs/apercu/11-petite-faim.jpg) |
-| **Footer flammes** | **La carte** | **Écran cuisine** | **Mobile** |
-| ![](docs/apercu/12-footer.jpg) | ![](docs/apercu/4-la-carte.jpg) | ![](docs/apercu/5-ecran-cuisine.jpg) | ![](docs/apercu/6-mobile-accueil.jpg) |
+| ![](docs/apercu/0-prechargement.jpg) | ![](docs/apercu/9-banderole.jpg) | ![](docs/apercu/7-manifeste.jpg) | ![](docs/apercu/8-carte-accueil.jpg) |
+| **Avis (3 rangées à lancer)** | **Nous trouver** | **Footer flammes** | **Mobile** |
+| ![](docs/apercu/2-avis.jpg) | ![](docs/apercu/3-nous-trouver.jpg) | ![](docs/apercu/12-footer.jpg) | ![](docs/apercu/6-mobile-accueil.jpg) |
+| **La carte** | **Écran cuisine** | **Footer mobile** | |
+| ![](docs/apercu/4-la-carte.jpg) | ![](docs/apercu/5-ecran-cuisine.jpg) | ![](docs/apercu/13-mobile-footer.jpg) | |
 
 ---
 
@@ -44,7 +45,7 @@ Autres commandes : `npm run build` (build de production), `npm start` (serveur d
 
 | Adresse | Contenu |
 | --- | --- |
-| `/` | Préchargement couronne → héros burger + couronne néon → la carte en bref → signature → avis Google (3 rangées) → où nous trouver (parking) → appel à commander |
+| `/` | Préchargement couronne → hero (PIZZA / SMASH / BURGER / PANUZZO, logo 43) → bandeau → manifeste → nos signatures → avis Google (3 rangées) → où nous trouver (parking) → footer |
 | `/commander` | La carte par catégories, fiche produit avec options (formule menu, boisson, suppléments, sauce), panier |
 | `/commander/paiement` | Coordonnées, heure de retrait (dès que possible ou créneau), paiement SumUp |
 | `/commande/[id]` | Suivi de la commande en direct (reçue → en préparation → prête) |
@@ -59,7 +60,9 @@ Les valeurs provisoires sont marquées `À CONFIRMER` ou `À COMPLÉTER` dans le
 - [x] **Logo**, **logo rond**, **vidéo de préchargement** et **fond du footer** : intégrés depuis les fichiers envoyés (versions optimisées dans `public/brand/` et `public/media/`, réglages dans `site.media` de `src/content/site.ts`).
 - [x] **Couleurs de la DA** : palette officielle (palette.png) dans `src/app/globals.css` : noir charbon, bleu électrique profond `#09225d`, bleu néon givré `#9be7ff`, blanc néon `#f4f2ea`, rouge orangé néon `#ff4b32` (boutons), orange néon `#ff8a00` (couronne, icônes), rouge braise `#bd442e`, orange feu `#ea7622`, jaune flamme `#ffc02e` (détails). Changer une couleur = changer une variable. Les anciennes palettes restent testables avec `?palette=braise`, `?palette=electrique` ou `?palette=nuit-doree`, et `?palette=le43` revient à l'officielle.
 - [ ] **Photos des produits** (celles d'Uber Eats, fournies par le restaurant) : déposer dans `public/images/menu/<id-produit>.webp`, puis ajouter `image: "/images/menu/<id-produit>.webp"` au produit dans `src/content/menu.ts`. Sans photo, une illustration néon s'affiche.
-- [ ] **Vraies photos de l'accueil** (dans `site.media`, fichiers dans `public/media/`) : `heroBurger` (burger détouré, fond transparent), `smashPhoto` (steaks sur la plaque, section « Le smash »), `ctaPhoto` (photo d'ambiance de « Une petite faim ? »). Sans photo, le burger dessiné et le logo rond sont utilisés.
+- [ ] **Photos du hero** : la pizza et le panuozzo sont détourés depuis le visuel de référence (`public/media/hero-pizza.webp`, `public/media/hero-panuozzo.webp`). Pour mettre les vraies photos du 43, remplacer ces fichiers par des photos détourées (fond transparent) du même nom.
+- [ ] **Texte du manifeste** (« On écrase nos steaks… ») : provisoire, dans `src/components/home/Manifesto.tsx`.
+- [ ] **Nos signatures** : les 4 produits mis en avant sur l'accueil sont dans `SIGNATURE_IDS` (`src/content/menu.ts`).
 - [ ] **Carte** : prix, compositions et desserts réels dans `src/content/menu.ts` (les produits `toConfirm: true` sont à vérifier).
 - [ ] **Avis Google** : copier les vrais avis les plus pertinents dans `src/content/reviews.ts` (auteur, note, texte, date, photos). Les avis actuels sont des exemples, signalés par une pastille « Exemple » sur le site.
 - [ ] **Note Google** (affichée 4,8), **horaires**, **téléphone**, **réseaux sociaux** et **parking** (nom, distance) dans `src/content/site.ts`.
@@ -119,7 +122,8 @@ Pour un son d'alarme personnalisé, on peut passer un fichier audio à `OrderAla
 
 - Next.js 16 (App Router), React 19, TypeScript, CSS Modules.
 - Défilement avec inertie : Lenis, synchronisé avec GSAP ScrollTrigger.
-- Traits néon qui suivent le défilement : `src/components/neon/NeonTrail.tsx` (points d'ancrage `data-trail` dans les sections).
+- Tube néon qui suit le défilement : `src/components/neon/NeonTrail.tsx`. Points de passage `data-trail` dans les sections (`left`, `right`, `center` ou `at`), boucle avec `data-trail-loop`, dessin immédiat jusqu'à `data-trail-min` (fin du hero). Il passe derrière les textes et les cartes.
+- Grands mots du hero en Rubik Black (`--font-heavy`), titres du reste du site en Anton.
 - Rangées d'avis à attraper et lancer : `src/components/home/MarqueeRow.tsx`.
 - Préférence « mouvement réduit » respectée (animations coupées).
 - Thème clair préparé dans `globals.css` (`[data-theme="light"]`), pas encore activé.
@@ -134,7 +138,7 @@ src/
   components/      home, order, cart, kitchen, layout, neon, legal
 public/
   brand/           logo, logo rond, fonds du footer (optimisés)
-  media/           vidéo de préchargement (+ vos futures photos)
+  media/           vidéo de préchargement, photos détourées du hero
   images/menu/     photos des produits
   content/         site.ts, menu.ts, reviews.ts  ← contenu à éditer
   lib/             prix, horaires (Europe/Paris), SumUp, commandes, alarme, ticket

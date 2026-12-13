@@ -61,8 +61,8 @@ export const site = {
   },
 
   /**
-   * Médias de la DA (fichiers dans /public). Les visuels officiels du 43 sont en place ;
-   * heroBurger reste à null tant que la vraie photo du burger détouré n'est pas fournie.
+   * Médias de la DA (fichiers dans /public). Les photos du hero viennent du visuel de
+   * référence ; à remplacer par les vraies photos du 43 (même nom, fond transparent).
    */
   media: {
     /** Logo « 43 + couronne néon » (fond transparent) */
@@ -74,11 +74,9 @@ export const site = {
     preloadVideo: { webm: "/media/preload-43.webm", mp4: "/media/preload-43.mp4" } as { webm: string; mp4: string } | null,
     /** Fond du footer : dégradé bleu profond → flammes */
     footerBg: "/brand/footer-flammes.webp",
-    heroBurger: null as string | null, // ex. "/media/hero-burger.webp" (burger détouré, fond transparent)
-    /** Photo des steaks sur la plaque (section « Le smash en 4 temps ») */
-    smashPhoto: null as string | null, // ex. "/media/smash-plaque.webp"
-    /** Photo d'ambiance de l'appel final (« Une petite faim ? ») */
-    ctaPhoto: null as string | null, // ex. "/media/cta-table.webp"
+    /** Hero : produits détourés (fond transparent) posés autour des mots */
+    heroPizza: "/media/hero-pizza.webp",
+    heroPanuozzo: "/media/hero-panuozzo.webp",
   },
 
   ordering: {

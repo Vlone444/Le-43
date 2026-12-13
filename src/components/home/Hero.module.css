@@ -1,333 +1,320 @@
+/* Hero d'après le visuel « PIZZA / SMASH / BURGER / PANUZZO » :
+   mots empilés au centre, mêmes mots en contour sur les côtés, produits
+   détourés avec des traits néon rouges, logo 43 + couronne à la place du burger.
+   Toutes les positions sont en em : elles suivent la taille des mots. */
 .hero {
   position: relative;
-  min-height: max(100svh, 760px);
+  min-height: max(100svh, 640px);
   display: grid;
-  grid-template-rows: 1fr auto;
-  align-items: end;
-  padding: calc(var(--header-h) + 10px) 0 60px;
+  place-items: center;
+  padding: calc(var(--header-h) + 18px) 0 46px;
   overflow: clip;
   isolation: isolate;
+  background: radial-gradient(60% 55% at 50% 52%, color-mix(in srgb, var(--crown) 7%, transparent), transparent 70%);
 }
-
-/* Sol rétro en perspective */
-.floor {
-  position: absolute;
-  inset: auto -20% 0;
-  height: 46%;
-  perspective: 420px;
-  z-index: -2;
-  mask-image: linear-gradient(to top, #000 30%, transparent);
-}
-.floorGrid {
-  position: absolute;
-  inset: 0 0 -40%;
-  transform: rotateX(62deg);
-  transform-origin: 50% 0;
-  background-image: linear-gradient(color-mix(in srgb, var(--ice) 45%, transparent) 2px, transparent 2px),
-    linear-gradient(90deg, color-mix(in srgb, var(--ice) 35%, transparent) 2px, transparent 2px);
-  background-size: 70px 70px;
-  animation: floor-run 2.6s linear infinite;
-  opacity: 0.45;
-}
-@keyframes floor-run {
-  to {
-    background-position: 0 70px;
-  }
-}
-.sun {
-  position: absolute;
-  left: 50%;
-  top: 46%;
-  width: min(78vw, 760px);
-  aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  z-index: -3;
-  border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--neon-1) 30%, transparent) 0%, color-mix(in srgb, var(--deep-blue) 60%, transparent) 42%, transparent 70%);
-  filter: blur(8px);
-}
-
-.bigWord {
-  position: absolute;
-  left: 50%;
-  top: 44%;
-  transform: translate(-50%, -50%);
-  z-index: -1;
-  font-family: var(--font-display);
-  font-size: clamp(140px, 30vw, 460px);
-  line-height: 0.8;
-  letter-spacing: 0.02em;
-  color: transparent;
-  -webkit-text-stroke: 2px color-mix(in srgb, var(--neon-1) 55%, transparent);
-  text-shadow: 0 0 60px color-mix(in srgb, var(--neon-1) 25%, transparent);
-  white-space: nowrap;
-  user-select: none;
-  opacity: 0.55;
-}
-
-.stageWrap {
-  position: absolute;
-  inset: calc(var(--header-h) + 70px) 0 auto;
-  height: 56%;
-  display: grid;
-  place-items: center;
-  perspective: 1000px;
-  pointer-events: none;
-}
-.stage {
-  position: relative;
-  width: min(64vw, 540px);
-  transform-style: preserve-3d;
-}
-.burger {
-  position: relative;
-  animation: float 6s ease-in-out infinite;
-  filter: drop-shadow(0 40px 50px rgb(0 0 0 / 0.6));
-}
-.burgerImg {
+.inner {
   width: 100%;
-  height: auto;
-}
-@keyframes float {
-  0%, 100% { transform: translateY(0) rotate(-1.5deg); }
-  50% { transform: translateY(-14px) rotate(1deg); }
-}
-.crownWrap {
-  position: absolute;
-  left: 63%;
-  top: -13%;
-  width: 46%;
-  transform: translateX(-50%) rotate(-3deg) translateZ(60px);
-  --draw-duration: 2.2s;
-}
-.crown {
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-.crownOn {
-  animation: hum 3.2s 2.4s ease-in-out infinite;
-}
-.spark {
-  position: absolute;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--neon-2) 30%, white);
-  box-shadow: var(--glow-2);
-  animation: twinkle 2.8s ease-in-out infinite;
-}
-.spark1 { top: -8%; left: 18%; }
-.spark2 { top: 2%; right: 14%; animation-delay: 0.9s; }
-.spark3 { top: -18%; left: 64%; animation-delay: 1.7s; width: 5px; height: 5px; }
-@keyframes twinkle {
-  0%, 100% { opacity: 0; transform: scale(0.4); }
-  50% { opacity: 1; transform: scale(1); }
-}
-
-.content {
-  position: relative;
-  z-index: 2;
   display: grid;
-  justify-items: start;
-  gap: 18px;
+  justify-items: center;
+  gap: 22px;
 }
 .eyebrow {
-  margin-bottom: 4px;
+  margin: 0;
 }
-.title {
-  font-size: clamp(54px, 7.4vw, 114px);
-  max-width: 11ch;
-  text-shadow: 0 6px 40px rgb(0 0 0 / 0.7);
+
+.board {
+  --fs: clamp(44px, min(10.4vw, calc((100svh - var(--header-h) - 230px) / 3.5)), 210px);
+  position: relative;
+  width: 100%;
+  font-size: var(--fs);
 }
-.roi {
-  display: inline-block;
-  font-size: 1.15em;
-  line-height: 0.6;
-  padding-right: 0.1em;
-  color: color-mix(in srgb, var(--neon-2) 30%, white);
-  text-shadow: var(--glow-2);
-  transform: rotate(-6deg);
+.words {
+  margin: 0;
+  font-family: var(--font-heavy);
+  font-weight: 900;
+  font-size: 1em;
+  line-height: 0.86;
+  letter-spacing: -0.008em;
+  text-transform: uppercase;
+  text-shadow: none;
 }
-.lead {
-  max-width: 44ch;
-  color: var(--text-2);
-  font-size: 17px;
-  text-shadow: 0 2px 20px rgb(0 0 0 / 0.9);
+.row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  column-gap: 0.3em;
+  white-space: nowrap;
 }
+.ghosts {
+  display: flex;
+  min-width: 0;
+  will-change: transform;
+}
+.left {
+  justify-content: flex-end;
+}
+.right {
+  justify-content: flex-start;
+}
+.ghostsIn {
+  display: inline-flex;
+  gap: 0.3em;
+}
+.left .ghostsIn {
+  flex-direction: row-reverse;
+}
+.ghost {
+  color: transparent;
+  -webkit-text-stroke: max(1.2px, 0.013em) color-mix(in srgb, var(--text) 88%, transparent);
+  user-select: none;
+}
+.bold {
+  position: relative;
+  z-index: 1;
+  color: var(--text);
+}
+
+/* Produits et logo */
+.pizza,
+.panu,
+.logo {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+}
+.food {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0.08em 0.12em rgb(0 0 0 / 0.55));
+}
+.pizza {
+  left: calc(50% - 3em);
+  top: -0.04em;
+  width: 1.36em;
+}
+.pizza .food {
+  rotate: -4deg;
+}
+.panu {
+  left: calc(50% - 3.82em);
+  top: 2.4em;
+  width: 1.44em;
+}
+.logo {
+  left: calc(50% + 1.98em);
+  top: 0.34em;
+  width: 1.62em;
+}
+.logo .food {
+  filter: drop-shadow(0 0 0.12em color-mix(in srgb, var(--crown) 35%, transparent)) drop-shadow(0 0.08em 0.12em rgb(0 0 0 / 0.6));
+}
+
+/* Traits néon rouges */
+.sparks {
+  position: absolute;
+  z-index: 3;
+  width: 0.5em;
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 0 3px #ff2a2a) drop-shadow(0 0 10px rgb(255 30 30 / 0.7));
+}
+.sparkTube {
+  fill: none;
+  stroke: #ff2b2b;
+  stroke-width: 6.5;
+}
+.sparkCore {
+  fill: none;
+  stroke: #ffd9d4;
+  stroke-width: 2;
+}
+.sparksPizza {
+  left: calc(50% - 2.1em);
+  top: -0.4em;
+}
+.sparksLogo {
+  left: calc(50% + 3.42em);
+  top: 0.16em;
+  width: 0.44em;
+}
+.sparksPanu {
+  left: calc(50% - 4.02em);
+  top: 2.0em;
+  width: 0.46em;
+  transform: scaleX(-1);
+}
+
+/* Points de passage du néon (invisibles) */
+.pt {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+.pt0 { left: calc(50% - 2.06em); top: 1.06em; }
+.pt1 { left: calc(50% - 3.3em); top: 1.92em; }
+.pt2 { left: calc(50% - 2.95em); top: 3.28em; }
+.pt3 { left: calc(50% + 0.9em); top: 3.32em; }
+.pt4 { left: calc(50% + 2.86em); top: 3.5em; }
+.exit {
+  position: absolute;
+  left: 72%;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+}
+
 .ctas {
+  position: relative;
+  z-index: 3;
+  --ghost-bg: rgb(12 13 18 / 0.88);
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 12px;
-  margin-top: 6px;
+  margin-top: 4px;
 }
 
-.tags {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  pointer-events: none;
-  z-index: 1;
-}
-.tags li {
-  position: absolute;
-  padding: 8px 14px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  background: rgb(8 10 16 / 0.6);
+/* Le néon passe derrière les boutons : le bouton « contour » reçoit un fond */
+.ctas :global(.btn-ghost) {
+  background: var(--ghost-bg);
   backdrop-filter: blur(6px);
-  animation: float 7s ease-in-out infinite;
-}
-.tag1 {
-  top: 26%;
-  left: 7%;
-  color: color-mix(in srgb, var(--neon-2) 30%, white);
-  box-shadow: var(--glow-box-2);
-}
-.tag2 {
-  top: 20%;
-  right: 8%;
-  color: color-mix(in srgb, var(--neon-1) 30%, white);
-  box-shadow: var(--glow-box-1);
-  animation-delay: -2s !important;
-}
-/* Carte produit flottante (reprise du template) */
-.card {
-  position: absolute;
-  right: max(4vw, calc((100vw - var(--container)) / 2));
-  bottom: 13%;
-  z-index: 3;
-  width: 300px;
-  padding: 18px 18px 16px;
-  border-radius: 22px;
-  background: color-mix(in srgb, var(--surface) 82%, transparent);
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  box-shadow: inset 0 0 0 1px var(--line-strong), 0 24px 60px rgb(0 0 0 / 0.5), 0 0 40px color-mix(in srgb, var(--neon-1) 14%, transparent);
-  animation: float 7s -3s ease-in-out infinite;
-}
-.cardTop {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-.cardBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  color: color-mix(in srgb, var(--crown) 30%, white);
-  background: color-mix(in srgb, var(--crown) 18%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--crown) 45%, transparent);
-}
-.cardBadge svg {
-  width: 14px;
-  height: 14px;
-}
-.cardHalal {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--muted);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.card h2 {
-  margin-top: 12px;
-  font-size: 30px;
-}
-.card p {
-  margin-top: 6px;
-  font-size: 13px;
-  line-height: 1.45;
-  color: var(--text-2);
-}
-.cardFoot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-top: 14px;
-}
-.cardPrice {
-  font-family: var(--font-display);
-  font-size: 30px;
-  color: color-mix(in srgb, var(--neon-2) 30%, white);
-  text-shadow: var(--glow-2);
-}
-.cardAdd {
-  display: grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  background: var(--neon-1);
-  color: var(--on-neon);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--neon-1) 80%, white), 0 8px 24px color-mix(in srgb, var(--neon-1) 45%, transparent);
-  transition: transform 0.35s var(--ease-spring);
-}
-.cardAdd:hover {
-  transform: scale(1.08) rotate(90deg);
+  -webkit-backdrop-filter: blur(6px);
 }
 
-.scrollHint {
-  position: absolute;
-  right: 28px;
-  bottom: 28px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 11px;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: var(--muted);
-  writing-mode: vertical-rl;
+/* Entrée en scène (après le préchargeur) */
+:global(html[data-js]) .hero:not(.armed) .anim,
+:global(html[data-js]) .hero:not(.armed) .food,
+:global(html[data-js]) .hero:not(.armed) .sparks {
+  opacity: 0;
 }
-.scrollHint span {
-  width: 2px;
-  height: 56px;
-  background: linear-gradient(var(--neon-2), transparent);
-  animation: hint 2s ease-in-out infinite;
-  transform-origin: top;
+.armed .anim {
+  animation: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(var(--d, 0) * 1s);
 }
-@keyframes hint {
-  0% { transform: scaleY(0); }
-  50% { transform: scaleY(1); }
-  100% { transform: scaleY(1); opacity: 0; }
+.armed .food {
+  animation: pop 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) both, float 6s ease-in-out infinite;
+  animation-delay: calc(var(--d, 0) * 1s), calc(var(--d, 0) * 1s + 0.8s);
+}
+.armed .panu .food {
+  animation-duration: 0.8s, 7s;
+}
+.armed .logo .food {
+  animation-duration: 0.8s, 5.4s;
+}
+.armed .sparks {
+  animation: flicker-on 0.7s steps(1, end) both, buzz 5s 2s infinite;
+  animation-delay: calc(var(--d, 0) * 1s), calc(var(--d, 0) * 1s + 1.5s);
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.35em);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.55) rotate(-10deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-0.07em);
+  }
+}
+@keyframes flicker-on {
+  0% { opacity: 0; }
+  20% { opacity: 1; }
+  30% { opacity: 0.15; }
+  45% { opacity: 1; }
+  55% { opacity: 0.3; }
+  70%, 100% { opacity: 1; }
+}
+@keyframes buzz {
+  0%, 100% { opacity: 1; }
+  92% { opacity: 1; }
+  94% { opacity: 0.35; }
+  96% { opacity: 1; }
+  98% { opacity: 0.6; }
 }
 
-@media (max-width: 900px) {
+/* Mobile : les mots prennent la largeur, le logo passe au-dessus */
+@media (max-width: 760px) {
   .hero {
-    min-height: max(100svh, 700px);
-    padding-bottom: 40px;
+    min-height: max(100svh, 620px);
+    padding-bottom: 34px;
   }
-  .stageWrap {
-    inset: calc(var(--header-h) + 34px) 0 auto;
-    height: 36%;
-  }
-  .stage {
-    width: min(64vw, 300px);
+  .inner {
+    gap: 16px;
   }
   .eyebrow {
     font-size: 10px;
     letter-spacing: 0.14em;
   }
-  .title {
-    font-size: clamp(44px, 12.5vw, 72px);
+  .board {
+    --fs: clamp(40px, 15.2vw, 76px);
+    margin-top: 1.8em;
   }
-  .lead {
-    font-size: 15px;
+  .row {
+    column-gap: 0.26em;
+  }
+  .logo {
+    left: calc(50% - 0.95em);
+    top: -1.72em;
+    width: 1.9em;
+  }
+  .sparksLogo {
+    left: calc(50% + 1.12em);
+    top: -1.45em;
+    width: 0.4em;
+  }
+  .pizza {
+    left: calc(50% - 2.55em);
+    top: -1.05em;
+    width: 1.2em;
+  }
+  .sparksPizza {
+    left: calc(50% - 1.6em);
+    top: -1.5em;
+    width: 0.42em;
+  }
+  .panu {
+    left: auto;
+    right: calc(50% - 2.78em);
+    top: 3.1em;
+    width: 1.3em;
+  }
+  .sparksPanu {
+    left: calc(50% + 2.42em);
+    top: 2.82em;
+    transform: none;
+    width: 0.4em;
+  }
+  .pt0 { left: calc(50% - 2.2em); top: 0.15em; }
+  .pt1 { left: calc(50% - 2.75em); top: 1.4em; }
+  .pt2 { left: calc(50% - 1.9em); top: 3.6em; }
+  .pt3 { left: calc(50% + 0.4em); top: 3.85em; }
+  .pt4 { display: none; }
+  .exit {
+    left: 50%;
   }
   .ctas {
-    width: 100%;
+    margin-top: 1.1em;
+    width: min(100% - 40px, 420px);
     flex-wrap: nowrap;
   }
   .ctas > * {
@@ -335,17 +322,12 @@
     padding: 0 14px;
     font-size: 13px;
   }
-  .tags,
-  .card {
-    display: none;
-  }
-  .scrollHint {
-    display: none;
-  }
 }
-@keyframes hum {
-  0%, 100% { filter: brightness(1); }
-  45% { filter: brightness(1.15); }
-  48% { filter: brightness(0.8); }
-  50% { filter: brightness(1.2); }
+
+@media (prefers-reduced-motion: reduce) {
+  .armed .anim,
+  .armed .food,
+  .armed .sparks {
+    animation: none;
+  }
 }

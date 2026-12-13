@@ -407,3 +407,6 @@ export const BADGE_LABELS: Record<Badge, string> = {
   nouveau: "Nouveau",
   etudiant: "Étudiant",
 };
+
+/** « Nos signatures » sur l'accueil : deux smash, un panuozzo, une pizza (À CONFIRMER par Le 43). */
+export const SIGNATURE_IDS = ["le-43-authentique", "double-cheese", "panuozzo-curry", "pizza-burger"];
