@@ -77,6 +77,17 @@ export const site = {
     /** Hero : produits détourés (fond transparent) posés autour des mots */
     heroPizza: "/media/hero-pizza.webp",
     heroBurger: "/media/hero-burger.webp",
+    /**
+     * Vidéo insérée au milieu du texte « Notre histoire » : reel Instagram de MYRA (@mysiam_),
+     * affiché avec le lecteur officiel d'Instagram. Pour une vidéo hébergée sur le site à la
+     * place, vider `instagram` et renseigner `src` (MP4 dans public/media/, format vertical).
+     */
+    storyVideo: {
+      instagram: "https://www.instagram.com/reel/DfpstbHoUiv/",
+      src: "",
+      poster: "",
+      credit: "MYRA (@mysiam_)",
+    } as { instagram: string; src: string; poster: string; credit: string },
     heroPanuozzo: "/media/hero-panuozzo.webp",
   },
 

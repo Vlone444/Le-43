@@ -21,13 +21,12 @@ export function MenuPicks() {
       <div className="container">
         <div className={s.head}>
           <div data-reveal data-trail="left" data-trail-offset="10" data-trail-loop="80">
-            <HalalBadge className={s.halal} />
             <h2 id="carte-title" className={`section-title ${s.title}`}>
               Nos <span className="neon-text-1">signatures.</span>
             </h2>
           </div>
           <div className={s.side} data-reveal style={{ ["--reveal-delay" as string]: ".1s" }}>
-            <p>Ce qu&apos;on vous conseille en premier. Préparé à la commande, 100&nbsp;% halal.</p>
+            <HalalBadge className={s.halal} />
             <Link href="/commander" className={s.more}>
               Voir toute la carte
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

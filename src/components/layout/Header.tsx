@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/cart/CartProvider";
 import { NeonFood } from "@/components/neon/NeonIcons";
 import { categories } from "@/content/menu";
+import { fullAddress, hoursForDisplay } from "@/content/site";
 import { lockScroll, unlockScroll } from "@/lib/smooth-scroll-store";
 import { Logo } from "./Logo";
 import { OpenSign } from "./OpenStatus";
@@ -34,6 +35,7 @@ export function Header() {
   const pathname = usePathname();
   const { count, open, lastAdded } = useCart();
   const [scrolled, setScrolled] = useState(false);
+  const [compact, setCompact] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [carteOpen, setCarteOpen] = useState(false);
   const [bump, setBump] = useState(false);
@@ -41,7 +43,11 @@ export function Header() {
   const closeTimer = useRef<number | undefined>(undefined);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    // Sur ordinateur, passé le haut de page, la barre s'efface et laisse un bouton menu (façon beevrac)
+    const onScroll = () => {
+      setScrolled(window.scrollY > 24);
+      setCompact(window.scrollY > 160);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -100,10 +106,11 @@ export function Header() {
   if (pathname.startsWith("/cuisine")) return null;
 
   const showCart = count > 0 || pathname.startsWith("/commander");
+  const hours = hoursForDisplay();
 
   return (
     <>
-      <header className={`${s.header} ${scrolled || menuOpen || carteOpen ? s.scrolled : ""}`}>
+      <header className={`${s.header} ${scrolled || menuOpen || carteOpen ? s.scrolled : ""} ${compact ? s.compact : ""}`}>
         <div className={`container ${s.inner}`}>
           <Link href="/" className={s.brand} aria-label="Le 43 — accueil">
             <Logo />
@@ -179,7 +186,51 @@ export function Header() {
         </div>
       </header>
 
-      <div id="menu-mobile" className={`${s.mobile} ${menuOpen ? s.mobileOpen : ""}`} aria-hidden={!menuOpen}>
+      {/* Ordinateur : bouton menu flottant quand la barre s'est effacée */}
+      <div className={`${s.fabs} ${compact || menuOpen ? s.fabsOn : ""}`}>
+        <button
+          type="button"
+          className={`${s.fab} ${menuOpen ? s.fabOpen : ""}`}
+          aria-expanded={menuOpen}
+          aria-controls="menu-mobile"
+          aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"}
+          tabIndex={compact || menuOpen ? 0 : -1}
+          onClick={() => setMenuOpen((v) => !v)}
+        >
+          <span />
+          <span />
+          <span />
+        </button>
+        {showCart && !menuOpen && (
+          <button type="button" className={`${s.fab} ${s.fabCart}`} onClick={open} tabIndex={compact ? 0 : -1} aria-label={`Panier, ${count} article${count > 1 ? "s" : ""}`}>
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8Z" />
+              <path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
+            </svg>
+            {count > 0 && <span className={s.badge}>{count}</span>}
+          </button>
+        )}
+      </div>
+
+      <div id="menu-mobile" className={`${s.mobile} ${menuOpen ? s.mobileOpen : ""}`} aria-hidden={!menuOpen} inert={!menuOpen}>
+        <aside className={s.menuInfo} aria-label="Infos pratiques">
+          <OpenSign />
+          <div>
+            <h2>Horaires</h2>
+            <ul>
+              {hours.map((h) => (
+                <li key={h.day}>
+                  <span>{h.day}</span>
+                  <span>{h.label}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <h2>Adresse</h2>
+            <p>{fullAddress}</p>
+          </div>
+        </aside>
         <nav aria-label="Navigation mobile">
           <Link href="/commander" style={{ transitionDelay: "0.08s" }} onClick={() => setMenuOpen(false)} tabIndex={menuOpen ? 0 : -1}>
             La carte

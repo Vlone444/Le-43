@@ -15,14 +15,14 @@ const REPEAT = 7;
 const CENTER = Math.floor(REPEAT / 2);
 
 /** Trois traits néon rouges qui « claquent » autour d'un produit. */
-function Sparks({ className, d = 0 }: { className?: string; d?: number }) {
+function Sparks({ className, d = 0, depth = 0 }: { className?: string; d?: number; depth?: number }) {
   const rays = [
     { a: 22, len: 34, d: 52 },
     { a: 52, len: 44, d: 56 },
     { a: 84, len: 34, d: 50 },
   ];
   return (
-    <svg className={`${s.sparks} ${className ?? ""}`} style={{ ["--d" as string]: d }} viewBox="0 0 100 100" aria-hidden="true">
+    <svg className={`${s.sparks} ${className ?? ""}`} style={{ ["--d" as string]: d, ["--depth" as string]: depth }} viewBox="0 0 100 100" aria-hidden="true">
       {rays.map(({ a, len, d }) => {
         const r = (a * Math.PI) / 180;
         const x = 8 + d * Math.cos(r);
@@ -39,9 +39,9 @@ function Sparks({ className, d = 0 }: { className?: string; d?: number }) {
 }
 
 const FOODS = [
-  { key: "pizza", src: site.media.heroPizza, w: 780, h: 579, d: 0.55, speed: -38, rot: 9 },
-  { key: "burger", src: site.media.heroBurger, w: 720, h: 611, d: 0.4, speed: -22, rot: -6 },
-  { key: "panu", src: site.media.heroPanuozzo, w: 820, h: 394, d: 0.7, speed: -55, rot: 7 },
+  { key: "pizza", src: site.media.heroPizza, w: 780, h: 579, d: 0.55, speed: -38, rot: 9, depth: 22 },
+  { key: "burger", src: site.media.heroBurger, w: 720, h: 611, d: 0.4, speed: -22, rot: -6, depth: 15 },
+  { key: "panu", src: site.media.heroPanuozzo, w: 820, h: 394, d: 0.7, speed: -55, rot: 7, depth: 18 },
 ] as const;
 
 export function Hero() {
@@ -82,6 +82,48 @@ export function Hero() {
     return () => ctx.revert();
   }, []);
 
+  // Parallaxe à la souris : les produits (et leurs traits néon) suivent légèrement le curseur.
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    let tx = 0;
+    let ty = 0;
+    let x = 0;
+    let y = 0;
+    let raf = 0;
+    const tick = () => {
+      x += (tx - x) * 0.08;
+      y += (ty - y) * 0.08;
+      el.style.setProperty("--mx", x.toFixed(4));
+      el.style.setProperty("--my", y.toFixed(4));
+      raf = Math.abs(tx - x) + Math.abs(ty - y) > 0.0005 ? requestAnimationFrame(tick) : 0;
+    };
+    const kick = () => {
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      const r = el.getBoundingClientRect();
+      tx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+      ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
+      kick();
+    };
+    const onLeave = () => {
+      tx = 0;
+      ty = 0;
+      kick();
+    };
+    el.addEventListener("pointermove", onMove);
+    el.addEventListener("pointerleave", onLeave);
+    return () => {
+      el.removeEventListener("pointermove", onMove);
+      el.removeEventListener("pointerleave", onLeave);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
   return (
     <section ref={root} className={`${s.hero} ${armed ? s.armed : ""}`} aria-labelledby="hero-title">
       <div className={s.board}>
@@ -109,7 +151,7 @@ export function Hero() {
         </p>
 
         {FOODS.map((f) => (
-          <div key={f.key} className={`${s.food} ${s[f.key]}`}>
+          <div key={f.key} className={`${s.food} ${s[f.key]}`} style={{ ["--depth" as string]: f.depth }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={f.src}
@@ -123,9 +165,9 @@ export function Hero() {
           </div>
         ))}
 
-        <Sparks className={s.sparksPizza} d={1.0} />
-        <Sparks className={s.sparksBurger} d={1.15} />
-        <Sparks className={s.sparksPanu} d={1.3} />
+        <Sparks className={s.sparksPizza} d={1.0} depth={22} />
+        <Sparks className={s.sparksBurger} d={1.15} depth={15} />
+        <Sparks className={s.sparksPanu} d={1.3} depth={18} />
 
         {/* Points de passage du néon (voir NeonTrail) */}
         <span className={`${s.pt} ${s.pt0}`} data-trail="at" aria-hidden="true" />

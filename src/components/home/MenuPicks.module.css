@@ -18,7 +18,7 @@
 }
 .halal {
   display: block;
-  width: clamp(76px, 8vw, 104px);
+  width: clamp(96px, 10vw, 136px);
   height: auto;
   transform: rotate(-8deg);
   filter: drop-shadow(0 6px 18px rgb(0 0 0 / 0.5));
@@ -26,6 +26,7 @@
 .side {
   max-width: 36ch;
   display: grid;
+  justify-items: center;
   gap: 14px;
   color: var(--text-2);
   font-size: 16px;

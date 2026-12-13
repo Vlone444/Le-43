@@ -3,7 +3,7 @@
   inset: 0 0 auto;
   z-index: 80;
   height: var(--header-h);
-  transition: background 0.4s, box-shadow 0.4s, backdrop-filter 0.4s;
+  transition: background 0.4s, box-shadow 0.4s, backdrop-filter 0.4s, transform 0.6s cubic-bezier(0.76, 0, 0.24, 1), opacity 0.4s;
 }
 .scrolled {
   background: color-mix(in srgb, var(--bg) 72%, transparent);
@@ -322,13 +322,19 @@
   padding: calc(var(--header-h) + 24px) 24px 40px;
   background: color-mix(in srgb, var(--bg) 96%, transparent);
   backdrop-filter: blur(20px);
-  clip-path: circle(0% at calc(100% - 44px) 38px);
+  --ox: calc(100% - 44px);
+  --oy: 38px;
+  clip-path: circle(0% at var(--ox) var(--oy));
   transition: clip-path 0.8s cubic-bezier(0.76, 0, 0.24, 1);
   pointer-events: none;
 }
 .mobileOpen {
-  clip-path: circle(150% at calc(100% - 44px) 38px);
+  clip-path: circle(150% at var(--ox) var(--oy));
   pointer-events: auto;
+}
+/* Infos pratiques du menu plein écran : seulement sur grand écran */
+.menuInfo {
+  display: none;
 }
 .mobile nav {
   display: grid;
@@ -391,14 +397,166 @@
   opacity: 1;
   transform: none;
 }
+/* Ordinateur : la barre s'efface au scroll, un bouton menu flottant prend le relais */
+.fabs {
+  display: none;
+}
 @media (min-width: 1061px) {
+  .compact {
+    transform: translateY(-115%);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .fabs {
+    position: fixed;
+    top: 22px;
+    left: 26px;
+    z-index: 90;
+    display: flex;
+    gap: 10px;
+    pointer-events: none;
+  }
+  .fab {
+    position: relative;
+    display: grid;
+    place-content: center;
+    gap: 5px;
+    width: 54px;
+    height: 54px;
+    border: 0;
+    border-radius: 16px;
+    color: #140c04;
+    background: var(--crown);
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.45), 0 0 24px color-mix(in srgb, var(--crown) 40%, transparent);
+    cursor: pointer;
+    opacity: 0;
+    transform: scale(0.6) rotate(-12deg);
+    transition: opacity 0.3s, transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s;
+  }
+  .fabsOn .fab {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  .fabsOn .fabCart {
+    transition-delay: 0.06s;
+  }
+  .fab:hover {
+    transform: scale(1.06) rotate(-3deg);
+    box-shadow: 0 10px 30px rgb(0 0 0 / 0.45), 0 0 36px color-mix(in srgb, var(--crown) 70%, transparent);
+  }
+  .fab:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 3px;
+  }
+  .fab > span {
+    display: block;
+    width: 22px;
+    height: 2.5px;
+    border-radius: 2px;
+    background: currentColor;
+    transition: transform 0.45s cubic-bezier(0.76, 0, 0.24, 1), opacity 0.2s;
+  }
+  .fabOpen > span:nth-child(1) {
+    transform: translateY(7.5px) rotate(45deg);
+  }
+  .fabOpen > span:nth-child(2) {
+    opacity: 0;
+  }
+  .fabOpen > span:nth-child(3) {
+    transform: translateY(-7.5px) rotate(-45deg);
+  }
+  .fabCart {
+    color: var(--text);
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    box-shadow: inset 0 0 0 1px var(--line-strong), 0 10px 30px rgb(0 0 0 / 0.45);
+    backdrop-filter: blur(12px);
+  }
+
+  /* Menu plein écran sur ordinateur : liens à gauche, infos pratiques à droite */
   .mobile {
-    display: none;
+    --ox: 53px;
+    --oy: 49px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(280px, 0.8fr);
+    grid-template-rows: 1fr auto;
+    align-items: end;
+    gap: 28px 64px;
+    padding: 120px max(48px, calc((100vw - 1240px) / 2)) 56px;
+  }
+  .mobile nav {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .mobile nav a {
+    font-size: clamp(64px, 7.4vw, 112px);
+  }
+  .mobile > :global(.btn) {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+    width: auto;
+    padding-inline: 40px;
+  }
+  .menuInfo {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    display: grid;
+    align-content: end;
+    gap: 30px;
+    padding: 30px;
+    border-radius: 26px;
+    background: rgb(255 255 255 / 0.03);
+    box-shadow: inset 0 0 0 1px var(--line);
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.5s 0.25s, transform 0.7s 0.25s var(--ease-out);
+  }
+  .mobileOpen .menuInfo {
+    opacity: 1;
+    transform: none;
+  }
+  .menuInfo .sign {
+    width: 150px;
+  }
+  .menuInfo h2 {
+    margin-bottom: 12px;
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.2em;
+    color: var(--neon-2);
+  }
+  .menuInfo ul {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 14px;
+  }
+  .menuInfo li {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    color: var(--text-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .menuInfo li span:first-child {
+    color: var(--text);
+  }
+  .menuInfo p {
+    color: var(--text-2);
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .signOpen {
     animation: none;
+  }
+  .header,
+  .fab,
+  .menuInfo {
+    transition: none;
   }
   .chev,
   .panel,

@@ -79,7 +79,12 @@
     0 2px 0 rgb(0 0 0 / 0.55);
 }
 
-/* Produits flottants */
+/* Produits flottants. `translate` (parallaxe souris) se cumule avec le
+   `transform` piloté au scroll par GSAP. */
+.food,
+.sparks {
+  translate: calc(var(--mx, 0) * var(--depth, 0) * 1px) calc(var(--my, 0) * var(--depth, 0) * 0.7px);
+}
 .food {
   position: absolute;
   z-index: 2;
@@ -228,9 +233,13 @@
   animation: slide-in 1.5s cubic-bezier(0.16, 1, 0.3, 1) both;
   animation-delay: calc(var(--d, 0) * 1s);
 }
+/* « C'est royal » clignote en même temps que les traits rouges (même cycle, même départ) */
 .armed .scriptIn {
-  animation: write 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  animation-delay: calc(var(--d, 0) * 1s);
+  animation: write 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both, buzz 5s infinite;
+  animation-delay: calc(var(--d, 0) * 1s), var(--buzz-start);
+}
+.hero {
+  --buzz-start: 2.6s;
 }
 .armed .anim {
   animation: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
@@ -247,8 +256,8 @@
   animation-duration: 0.8s, 7s;
 }
 .armed .sparks {
-  animation: flicker-on 0.7s steps(1, end) both, buzz 5s 2s infinite;
-  animation-delay: calc(var(--d, 0) * 1s), calc(var(--d, 0) * 1s + 1.5s);
+  animation: flicker-on 0.7s steps(1, end) both, buzz 5s infinite;
+  animation-delay: calc(var(--d, 0) * 1s), var(--buzz-start);
 }
 @keyframes slide-in {
   from {
@@ -309,12 +318,19 @@
   55% { opacity: 0.3; }
   70%, 100% { opacity: 1; }
 }
+/* Clignotement néon : deux salves par cycle */
 @keyframes buzz {
   0%, 100% { opacity: 1; }
-  92% { opacity: 1; }
-  94% { opacity: 0.35; }
-  96% { opacity: 1; }
-  98% { opacity: 0.6; }
+  40% { opacity: 1; }
+  41% { opacity: 0.25; }
+  42.5% { opacity: 1; }
+  84% { opacity: 1; }
+  85.5% { opacity: 0.15; }
+  87% { opacity: 1; }
+  88.5% { opacity: 0.35; }
+  90% { opacity: 1; }
+  92% { opacity: 0.2; }
+  93.5% { opacity: 1; }
 }
 
 /* Mobile */

@@ -125,6 +125,9 @@ Pour un son d'alarme personnalisé, on peut passer un fichier audio à `OrderAla
 
 - Next.js 16 (App Router), React 19, TypeScript, CSS Modules.
 - Défilement avec inertie : Lenis, synchronisé avec GSAP ScrollTrigger.
+- Sur ordinateur, la barre s'efface après 160 px de scroll et laisse un bouton menu orange flottant (façon beevrac) qui ouvre un menu plein écran (liens + panneau Open/Closed, horaires, adresse).
+- Hero : produits en parallaxe à la souris (propriété CSS `translate`, cumulée avec le parallaxe au scroll de GSAP), « C'est royal » et traits rouges sur le même cycle de clignotement (`--buzz-start`).
+- « Notre histoire » : le texte est coupé en deux colonnes autour d'une vidéo centrée. Aujourd'hui le reel Instagram de MYRA (@mysiam_) via le lecteur officiel (`site.media.storyVideo.instagram`) ; pour une vidéo hébergée sur le site, vider ce champ et renseigner `src`.
 - Barre de navigation : logo à gauche ; au centre « La carte » (menu déroulant Smash burgers / Panuozzo / Pizzas, chevron qui pivote, survol, clic ou clavier, Échap pour fermer), Nous trouver, Contact, Notre histoire ; à droite le panneau Open / Closed (`public/brand/panneau-ouvert.webp`, `panneau-ferme.webp`, choisi selon les horaires à l'heure de Paris, détail en français au survol), le panier (seulement s'il contient quelque chose ou sur `/commander`) et le bouton « Se régaler ».
 - Tube néon qui suit le défilement : `src/components/neon/NeonTrail.tsx`. Points de passage `data-trail` dans les sections (`left`, `right`, `center` ou `at`), boucle avec `data-trail-loop`, dessin immédiat jusqu'à `data-trail-min` (fin du hero). Il passe derrière les textes et les cartes.
 - Grands mots du hero en Bowlby One (`--font-poster`), bandeau en Rubik Black (`--font-heavy`), titres du reste du site en Anton. Le glissement des lignes est un ScrollTrigger lissé par Lenis ; avec « mouvement réduit », rien ne glisse ni ne flotte.
