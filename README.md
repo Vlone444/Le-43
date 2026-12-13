@@ -100,6 +100,17 @@ Pour un son d'alarme personnalisé, on peut passer un fichier audio à `OrderAla
 
 ## Mise en ligne
 
+### Version de test actuelle : Vercel
+
+- Adresse : **https://le-43.vercel.app** (projet Vercel `le-43`, fonctions en région Paris `cdg1`).
+- Construite depuis la branche `claude/cool-ride-hhqme5`. Le projet ignore les autres branches (réglage « Ignored Build Step »), donc un envoi de photos sur `main` ne casse rien.
+- `SITE_NOINDEX=1` : la version de test n'est pas indexée par Google. À retirer au vrai lancement.
+- Paiement en **mode simulation** (pas de clés SumUp).
+- **Commandes et écran cuisine : provisoires.** Les commandes sont stockées dans `/tmp`, qui n'est pas partagé entre les serveurs de Vercel et s'efface. L'écran cuisine reste verrouillé tant que `KITCHEN_PIN` et `KITCHEN_SESSION_SECRET` ne sont pas définis. Tout ça sera branché avec Supabase.
+- Le plan Vercel gratuit (Hobby) est réservé aux usages non commerciaux. Pour le vrai lancement avec commandes payantes, passer en Pro ou changer d'hébergeur.
+
+### Options
+
 - **Hébergement Node avec disque** (VPS, Render, Railway, Fly.io…) : `npm run build` puis `npm start`. Les commandes sont enregistrées dans `DATA_DIR/orders.json` (conservées 60 jours).
 - **Vercel ou autre hébergement sans disque** : le fichier ne persiste pas. Remplacer le stockage par une base (Postgres, Supabase…) en implémentant l'interface `OrderStore` de `src/lib/orders/store.ts`.
 - Variables obligatoires en production : `PUBLIC_BASE_URL`, `SUMUP_API_KEY`, `SUMUP_MERCHANT_CODE`, `KITCHEN_PIN`, `KITCHEN_SESSION_SECRET` (chaîne aléatoire longue, par exemple `openssl rand -hex 32`).
