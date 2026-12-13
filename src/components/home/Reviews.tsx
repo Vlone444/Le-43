@@ -54,7 +54,6 @@ export function Reviews() {
     <section id="avis" className={s.section} aria-labelledby="avis-title">
       <div className={`container ${s.head}`} data-trail="right" data-trail-offset="40" data-trail-loop="80">
         <div data-reveal>
-          <p className="eyebrow">Avis Google</p>
           <h2 id="avis-title" className="section-title">
             Ils en parlent <br />
             <span className="script neon-text-1">mieux que nous</span>
@@ -90,9 +89,6 @@ export function Reviews() {
         </MarqueeRow>
       </div>
 
-      <p className={`container ${s.hint}`}>
-        <span aria-hidden="true">⟷</span> Attrape une rangée et lance-la
-      </p>
     </section>
   );
 }

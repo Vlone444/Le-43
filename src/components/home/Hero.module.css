@@ -1,4 +1,4 @@
-/* Hero « PIZZA / BURGER / PANUZZO » (principe beevrac.fr) :
+/* Hero « PIZZA / BURGER / PANUOZZO » (principe beevrac.fr) :
    3 lignes en Bowlby One, chaque mot répété 7 fois (centre en plein, le reste
    en contour). Au scroll, les lignes glissent en sens alternés ; les produits
    flottent avec un léger parallaxe. Les positions sont en em : elles suivent
@@ -105,8 +105,8 @@
   width: 1.36em;
 }
 .panu {
-  left: calc(50% + 2.42em);
-  top: 1.86em;
+  left: calc(50% + 3.02em);
+  top: 1.56em;
   width: 1.86em;
 }
 
@@ -139,6 +139,10 @@
   top: 0.5em;
   transform: scaleX(-1);
 }
+.sparksPanu {
+  left: calc(50% + 4.72em);
+  top: 1.22em;
+}
 
 /* Points de passage du néon (invisibles) */
 .pt {
@@ -150,7 +154,7 @@
 .pt0 { left: calc(50% - 1.9em); top: -0.2em; }
 .pt1 { left: calc(50% - 4.1em); top: 1.9em; }
 .pt2 { left: calc(50% - 0.4em); top: 2.55em; }
-.pt3 { left: calc(50% + 3.75em); top: 2.75em; }
+.pt3 { left: calc(50% + 3.85em); top: 2.8em; }
 .exit {
   position: absolute;
   left: 72%;
@@ -210,14 +214,6 @@
   outline: 2px solid var(--text);
   outline-offset: 6px;
   border-radius: 6px;
-}
-.where {
-  margin: 0;
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: color-mix(in srgb, var(--text) 62%, transparent);
 }
 
 /* Entrée en scène (après le préchargeur) */
@@ -347,13 +343,18 @@
   }
   .panu {
     left: auto;
-    right: calc(50% - 3.32em);
-    top: 3.05em;
-    width: 2.05em;
+    right: calc(50% - 3.3em);
+    top: 3.0em;
+    width: 1.8em;
   }
   .sparksPizza {
     left: calc(50% + 2.42em);
     top: -1.12em;
+    width: 0.5em;
+  }
+  .sparksPanu {
+    left: calc(50% + 2.98em);
+    top: 2.74em;
     width: 0.5em;
   }
   .sparksBurger {
@@ -369,7 +370,7 @@
     left: 88%;
   }
   .cta {
-    margin-top: 44px;
+    margin-top: 74px;
   }
   .btn {
     font-size: 1.7rem;

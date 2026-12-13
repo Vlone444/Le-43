@@ -120,6 +120,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   background: var(--bg);
+  overflow-x: clip; /* pas de défilement horizontal parasite (bandeaux, néon) */
 }
 
 /* Lenis (scroll à inertie) */

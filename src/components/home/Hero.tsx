@@ -10,7 +10,7 @@ import s from "./Hero.module.css";
 gsap.registerPlugin(ScrollTrigger);
 
 /** Les 3 lignes du titre. Chaque mot est répété 7 fois : celui du centre en plein, les autres en contour. */
-const LINES = ["Pizza", "Burger", "Panuzzo"];
+const LINES = ["Pizza", "Burger", "Panuozzo"];
 const REPEAT = 7;
 const CENTER = Math.floor(REPEAT / 2);
 
@@ -86,7 +86,7 @@ export function Hero() {
     <section ref={root} className={`${s.hero} ${armed ? s.armed : ""}`} aria-labelledby="hero-title">
       <div className={s.board}>
         <h1 id="hero-title" className={s.title}>
-          <span className="sr-only">Pizza, burger et panuzzo : Le 43, fast-food halal à Jarville-la-Malgrange</span>
+          <span className="sr-only">Pizza, burger et panuozzo : Le 43, fast-food halal à Jarville-la-Malgrange</span>
           {LINES.map((word, i) => (
             <span key={word} className={s.line} aria-hidden="true">
               <span className={s.track}>
@@ -125,6 +125,7 @@ export function Hero() {
 
         <Sparks className={s.sparksPizza} d={1.0} />
         <Sparks className={s.sparksBurger} d={1.15} />
+        <Sparks className={s.sparksPanu} d={1.3} />
 
         {/* Points de passage du néon (voir NeonTrail) */}
         <span className={`${s.pt} ${s.pt0}`} data-trail="at" aria-hidden="true" />
@@ -139,7 +140,6 @@ export function Hero() {
             Voir la carte
           </Link>
         </span>
-        <p className={s.where}>Fast-food halal · Jarville-la-Malgrange</p>
       </div>
 
       <span className={s.exit} data-trail="at" data-trail-min aria-hidden="true" />

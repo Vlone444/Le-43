@@ -4,7 +4,7 @@ Site du **Le 43**, fast-food halal à Jarville-la-Malgrange : smash burgers, pan
 DA officielle « néon glacé × chaleur des flammes » sur fond noir charbon, logo et couronne du 43,
 vidéo de préchargement, défilement avec inertie, commande à emporter payée en ligne via **SumUp**,
 et écran cuisine qui sonne à chaque nouvelle commande. Le hero (principe beevrac.fr) aligne PIZZA / BURGER /
-PANUZZO, chaque mot répété 7 fois (centre en plein, le reste en contour) ; au scroll les lignes glissent
+PANUOZZO, chaque mot répété 7 fois (centre en plein, le reste en contour) ; au scroll les lignes glissent
 en sens alternés, les produits flottent en parallaxe, « C'est royal » en script orange. Un tube néon jaune-orangé
 part du hero puis se dessine au fil du scroll, avec des boucles, derrière les textes.
 
@@ -46,7 +46,7 @@ Autres commandes : `npm run build` (build de production), `npm start` (serveur d
 
 | Adresse | Contenu |
 | --- | --- |
-| `/` | Préchargement couronne → hero (PIZZA / BURGER / PANUZZO qui glissent au scroll, « C'est royal », bouton « Voir la carte ») → bandeau → manifeste → nos signatures → avis Google (3 rangées) → où nous trouver (parking) → footer |
+| `/` | Préchargement couronne → hero (PIZZA / BURGER / PANUOZZO qui glissent au scroll, « C'est royal », bouton « Voir la carte ») → bandeau → manifeste → nos signatures → avis Google (3 rangées) → où nous trouver (parking) → footer |
 | `/commander` | La carte par catégories, fiche produit avec options (formule menu, boisson, suppléments, sauce), panier |
 | `/commander/paiement` | Coordonnées, heure de retrait (dès que possible ou créneau), paiement SumUp |
 | `/commande/[id]` | Suivi de la commande en direct (reçue → en préparation → prête) |
@@ -58,6 +58,7 @@ Autres commandes : `npm run build` (build de production), `npm start` (serveur d
 Tout est regroupé dans `src/content/` : le site se met à jour en modifiant ces fichiers, sans toucher au design.
 Les valeurs provisoires sont marquées `À CONFIRMER` ou `À COMPLÉTER` dans le code.
 
+- [ ] **Sceau « 100 % halal »** (section « Nos signatures ») : `public/brand/halal-100.webp`, détouré depuis l'image fournie. Vérifier la licence de l'image d'origine (banque d'images) ou la remplacer par un fichier du même nom.
 - [x] **Logo**, **logo rond**, **vidéo de préchargement** et **fond du footer** : intégrés depuis les fichiers envoyés (versions optimisées dans `public/brand/` et `public/media/`, réglages dans `site.media` de `src/content/site.ts`).
 - [x] **Couleurs de la DA** : palette officielle (palette.png) dans `src/app/globals.css` : noir charbon, bleu électrique profond `#09225d`, bleu néon givré `#9be7ff`, blanc néon `#f4f2ea`, rouge orangé néon `#ff4b32` (boutons), orange néon `#ff8a00` (couronne, icônes), rouge braise `#bd442e`, orange feu `#ea7622`, jaune flamme `#ffc02e` (détails). Changer une couleur = changer une variable. Les anciennes palettes restent testables avec `?palette=braise`, `?palette=electrique` ou `?palette=nuit-doree`, et `?palette=le43` revient à l'officielle.
 - [ ] **Photos des produits** (celles d'Uber Eats, fournies par le restaurant) : déposer dans `public/images/menu/<id-produit>.webp`, puis ajouter `image: "/images/menu/<id-produit>.webp"` au produit dans `src/content/menu.ts`. Sans photo, une illustration néon s'affiche.
@@ -138,7 +139,7 @@ src/
   app/             pages et routes API (orders, sumup, kitchen)
   components/      home, order, cart, kitchen, layout, neon, legal
 public/
-  brand/           logo, logo rond, fonds du footer (optimisés)
+  brand/           logo, logo rond, fonds du footer, sceau 100 % halal (optimisés)
   media/           vidéo de préchargement, photos détourées du hero
   images/menu/     photos des produits
   content/         site.ts, menu.ts, reviews.ts  ← contenu à éditer

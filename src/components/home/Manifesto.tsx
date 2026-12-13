@@ -35,10 +35,8 @@ export function Manifesto() {
   return (
     <section ref={root} className={s.section} aria-labelledby="manifeste-title">
       <div className="container">
-        <p className="eyebrow" id="manifeste-title" data-trail="center" data-trail-offset="-40">
-          Pourquoi Le 43
-        </p>
-        <p className={s.text}>
+        <span data-trail="center" data-trail-offset="-40" aria-hidden="true" />
+        <p className={s.text} id="manifeste-title">
           {TEXT.split(" ").map((w, j) => (
             <span key={j} className={s.w}>
               {w}{" "}

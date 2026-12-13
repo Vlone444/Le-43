@@ -6,7 +6,7 @@
   width: 100%;
   z-index: -1; /* derrière les textes et les cartes (l'hôte est isolé) */
   pointer-events: none;
-  overflow: visible;
+  overflow: clip; /* jamais de débordement horizontal de la page */
   --tube-core: #fff6cf;
   --tube: #ffc72c;
   --tube-glow: #ff9d1a;

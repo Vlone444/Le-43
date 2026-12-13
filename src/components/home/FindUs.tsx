@@ -7,9 +7,6 @@ export function FindUs() {
     <section id="nous-trouver" className={s.section} aria-labelledby="trouver-title">
       <div className="container">
         <div className={s.head} data-trail="left" data-trail-offset="30">
-          <p className="eyebrow" data-reveal>
-            Où nous trouver
-          </p>
           <h2 id="trouver-title" className="section-title" data-reveal>
             Le 43, <span className="neon-text-2">c&apos;est ici</span>
           </h2>

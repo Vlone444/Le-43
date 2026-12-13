@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HalalBadge } from "@/components/neon/HalalBadge";
 import { ProductVisual } from "@/components/neon/ProductVisual";
 import { BADGE_LABELS, categories, productsById, SIGNATURE_IDS, type Product } from "@/content/menu";
 import { eur } from "@/lib/money";
@@ -20,10 +21,9 @@ export function MenuPicks() {
       <div className="container">
         <div className={s.head}>
           <div data-reveal data-trail="left" data-trail-offset="10" data-trail-loop="80">
-            <p className="eyebrow">La carte</p>
-            <h2 id="carte-title" className="section-title">
-              Nos <br />
-              <span className="neon-text-1">signatures.</span>
+            <HalalBadge className={s.halal} />
+            <h2 id="carte-title" className={`section-title ${s.title}`}>
+              Nos <span className="neon-text-1">signatures.</span>
             </h2>
           </div>
           <div className={s.side} data-reveal style={{ ["--reveal-delay" as string]: ".1s" }}>
