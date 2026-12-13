@@ -1,0 +1,42 @@
+.section {
+  position: relative;
+  padding: 120px 0 0;
+}
+.box {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  padding: 80px 24px;
+  border-radius: 40px;
+  text-align: center;
+  background: radial-gradient(60% 80% at 50% 0%, color-mix(in srgb, var(--neon-1) 18%, transparent), transparent 70%), var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  overflow: hidden;
+}
+.crown {
+  width: 120px;
+  --draw-duration: 1.6s;
+}
+.title {
+  font-size: clamp(56px, 9vw, 130px);
+}
+.title :global(.script) {
+  display: inline-block;
+  font-size: 0.62em;
+  line-height: 1.1;
+  transform: rotate(-3deg);
+  padding: 0 0.1em;
+}
+.lead {
+  max-width: 44ch;
+  color: var(--text-2);
+  font-size: 17px;
+}
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 8px;
+}

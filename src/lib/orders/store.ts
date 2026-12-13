@@ -1,0 +1,99 @@
+/**
+ * Stockage des commandes — implémentation « fichier JSON ».
+ *
+ * Simple et sans dépendance : parfait pour un seul restaurant hébergé sur un
+ * serveur Node avec disque persistant (VPS, Railway, Render, o2switch…).
+ * ⚠️ Sur un hébergement « serverless » (Vercel, Netlify) le disque n'est pas
+ * persistant : remplacer cette implémentation par une base (Postgres/Supabase,
+ * Redis…) en gardant la même interface `OrderStore`.
+ */
+import { promises as fs } from "node:fs";
+import path from "node:path";
+import type { Order } from "./types";
+
+export interface OrderStore {
+  get(id: string): Promise<Order | undefined>;
+  list(): Promise<Order[]>;
+  insert(order: Order): Promise<void>;
+  /** Mise à jour atomique : `fn` reçoit la commande et renvoie la nouvelle version (ou undefined pour ne rien changer). */
+  update(id: string, fn: (o: Order, all: Order[]) => Order | undefined): Promise<Order | undefined>;
+}
+
+class JsonFileStore implements OrderStore {
+  private file: string;
+  private cache: Map<string, Order> | null = null;
+  private queue: Promise<unknown> = Promise.resolve();
+
+  constructor(dir: string) {
+    this.file = path.join(dir, "orders.json");
+  }
+
+  private async load() {
+    if (this.cache) return this.cache;
+    try {
+      const raw = await fs.readFile(this.file, "utf8");
+      const arr = JSON.parse(raw) as Order[];
+      this.cache = new Map(arr.map((o) => [o.id, o]));
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
+      this.cache = new Map();
+    }
+    return this.cache;
+  }
+
+  private async persist() {
+    const map = await this.load();
+    // On ne garde que 60 jours d'historique dans le fichier
+    const cutoff = Date.now() - 60 * 86_400_000;
+    const arr = [...map.values()].filter((o) => new Date(o.createdAt).getTime() > cutoff);
+    await fs.mkdir(path.dirname(this.file), { recursive: true });
+    const tmp = `${this.file}.${process.pid}.tmp`;
+    await fs.writeFile(tmp, JSON.stringify(arr, null, 1), "utf8");
+    await fs.rename(tmp, this.file);
+  }
+
+  /** Sérialise les écritures pour éviter les accès concurrents. */
+  private exclusive<T>(fn: () => Promise<T>): Promise<T> {
+    const run = this.queue.then(fn, fn);
+    this.queue = run.catch(() => undefined);
+    return run;
+  }
+
+  async get(id: string) {
+    return (await this.load()).get(id);
+  }
+
+  async list() {
+    return [...(await this.load()).values()];
+  }
+
+  insert(order: Order) {
+    return this.exclusive(async () => {
+      (await this.load()).set(order.id, order);
+      await this.persist();
+    });
+  }
+
+  update(id: string, fn: (o: Order, all: Order[]) => Order | undefined) {
+    return this.exclusive(async () => {
+      const map = await this.load();
+      const current = map.get(id);
+      if (!current) return undefined;
+      const next = fn(structuredClone(current), [...map.values()]);
+      if (!next) return current;
+      next.updatedAt = new Date().toISOString();
+      map.set(id, next);
+      await this.persist();
+      return next;
+    });
+  }
+}
+
+const globalForStore = globalThis as unknown as { __le43Store?: OrderStore };
+
+export function getStore(): OrderStore {
+  if (!globalForStore.__le43Store) {
+    globalForStore.__le43Store = new JsonFileStore(path.resolve(/*turbopackIgnore: true*/ process.cwd(), process.env.DATA_DIR || ".data"));
+  }
+  return globalForStore.__le43Store;
+}

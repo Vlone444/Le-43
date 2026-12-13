@@ -1,0 +1,54 @@
+.trail {
+  position: absolute;
+  inset: 0 0 auto 0;
+  width: 100%;
+  z-index: 0;
+  pointer-events: none;
+  overflow: visible;
+}
+.trail path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.c1 {
+  color: var(--neon-1);
+}
+.c2 {
+  color: var(--neon-2);
+}
+.halo {
+  stroke: currentColor;
+  stroke-width: 16;
+  opacity: 0.1;
+}
+.glow {
+  stroke: currentColor;
+  stroke-width: 6;
+  opacity: 0.4;
+}
+.core {
+  stroke: color-mix(in srgb, currentColor 35%, white);
+  stroke-width: 2;
+}
+.c2 .halo {
+  stroke-width: 12;
+}
+.c2 .glow {
+  stroke-width: 4.5;
+  opacity: 0.35;
+}
+.c2 .core {
+  stroke-width: 1.6;
+}
+.head {
+  transition: opacity 0.3s;
+}
+.headHalo {
+  fill: currentColor;
+  opacity: 0.25;
+}
+.headCore {
+  fill: #fff;
+  filter: drop-shadow(0 0 6px currentColor) drop-shadow(0 0 14px currentColor);
+}

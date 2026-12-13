@@ -1,0 +1,133 @@
+"use client";
+
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { productsById } from "@/content/menu";
+import { cleanSelections, optionLabels, unitPrice, validateSelections, type CartItemInput, type Selections } from "@/lib/pricing";
+
+export type CartItem = CartItemInput & { key: string };
+
+export type CartLine = CartItem & {
+  name: string;
+  unitPrice: number;
+  total: number;
+  options: string[];
+  illustration: NonNullable<ReturnType<typeof productsById.get>>["illustration"];
+  image?: string;
+};
+
+type CartContextValue = {
+  items: CartItem[];
+  lines: CartLine[];
+  count: number;
+  total: number;
+  ready: boolean;
+  add: (productId: string, selections: Selections, quantity: number) => void;
+  setQuantity: (key: string, quantity: number) => void;
+  remove: (key: string) => void;
+  clear: () => void;
+  isOpen: boolean;
+  open: () => void;
+  close: () => void;
+  lastAdded: number;
+};
+
+const CartContext = createContext<CartContextValue | null>(null);
+const STORAGE_KEY = "le43-cart-v1";
+
+function sameSelections(a: Selections, b: Selections) {
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+  for (const k of keys) {
+    const x = [...(a[k] ?? [])].sort().join("|");
+    const y = [...(b[k] ?? [])].sort().join("|");
+    if (x !== y) return false;
+  }
+  return true;
+}
+
+export function CartProvider({ children }: { children: React.ReactNode }) {
+  const [items, setItems] = useState<CartItem[]>([]);
+  const [ready, setReady] = useState(false);
+  const [isOpen, setOpen] = useState(false);
+  const [lastAdded, setLastAdded] = useState(0);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as CartItem[];
+        // On ne garde que les articles encore valides (la carte a pu changer)
+        setItems(
+          parsed.filter((it) => {
+            const p = productsById.get(it.productId);
+            return p && !p.unavailable && validateSelections(p, it.selections).length === 0;
+          }),
+        );
+      }
+    } catch {}
+    setReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!ready) return;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    } catch {}
+  }, [items, ready]);
+
+  const add = useCallback((productId: string, selections: Selections, quantity: number) => {
+    const product = productsById.get(productId);
+    if (!product) return;
+    const clean = cleanSelections(product, selections);
+    setItems((prev) => {
+      const existing = prev.find((i) => i.productId === productId && sameSelections(i.selections, clean));
+      if (existing) return prev.map((i) => (i === existing ? { ...i, quantity: Math.min(20, i.quantity + quantity) } : i));
+      return [...prev, { key: crypto.randomUUID(), productId, selections: clean, quantity }];
+    });
+    setLastAdded(Date.now());
+  }, []);
+
+  const setQuantity = useCallback((key: string, quantity: number) => {
+    setItems((prev) => (quantity <= 0 ? prev.filter((i) => i.key !== key) : prev.map((i) => (i.key === key ? { ...i, quantity: Math.min(20, quantity) } : i))));
+  }, []);
+
+  const remove = useCallback((key: string) => setItems((prev) => prev.filter((i) => i.key !== key)), []);
+  const clear = useCallback(() => setItems([]), []);
+
+  const lines = useMemo<CartLine[]>(
+    () =>
+      items.flatMap((it) => {
+        const p = productsById.get(it.productId);
+        if (!p) return [];
+        const unit = unitPrice(p, it.selections);
+        return [{ ...it, name: p.name, unitPrice: unit, total: unit * it.quantity, options: optionLabels(p, it.selections), illustration: p.illustration, image: p.image }];
+      }),
+    [items],
+  );
+
+  const value = useMemo<CartContextValue>(
+    () => ({
+      items,
+      lines,
+      count: lines.reduce((s, l) => s + l.quantity, 0),
+      total: lines.reduce((s, l) => s + l.total, 0),
+      ready,
+      add,
+      setQuantity,
+      remove,
+      clear,
+      isOpen,
+      open: () => setOpen(true),
+      close: () => setOpen(false),
+      lastAdded,
+    }),
+    [items, lines, ready, add, setQuantity, remove, clear, isOpen, lastAdded],
+  );
+
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
+}
+
+export function useCart() {
+  const ctx = useContext(CartContext);
+  if (!ctx) throw new Error("useCart doit être utilisé dans <CartProvider>");
+  return ctx;
+}

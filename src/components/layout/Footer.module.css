@@ -1,0 +1,118 @@
+.footer {
+  position: relative;
+  z-index: 1;
+  margin-top: 120px;
+  padding: 80px 0 32px;
+  background: linear-gradient(180deg, transparent, var(--bg-2) 30%);
+}
+.glowLine {
+  position: absolute;
+  top: 0;
+  left: 8%;
+  right: 8%;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--neon-1), var(--neon-2), transparent);
+  box-shadow: 0 0 18px var(--neon-1), 0 0 42px color-mix(in srgb, var(--neon-2) 50%, transparent);
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1.2fr 1fr;
+  gap: 40px;
+}
+.brand p {
+  margin-top: 18px;
+  max-width: 34ch;
+  color: var(--text-2);
+}
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+.h {
+  font-size: 22px;
+  margin-bottom: 14px;
+  color: var(--neon-2);
+}
+.p {
+  color: var(--text-2);
+  margin-bottom: 10px;
+}
+.a {
+  display: block;
+  padding: 4px 0;
+  color: var(--text-2);
+  transition: color 0.2s, text-shadow 0.2s;
+}
+.a:hover {
+  color: var(--text);
+  text-shadow: var(--glow-1);
+}
+.hours {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+}
+.hours li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--text-2);
+  border-bottom: 1px dashed var(--line);
+  padding-bottom: 6px;
+}
+.hours li span:first-child {
+  color: var(--text);
+  font-weight: 600;
+}
+.bottom {
+  margin-top: 64px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.bottom nav {
+  display: flex;
+  gap: 18px;
+}
+.bottom nav a:hover {
+  color: var(--text);
+}
+.palette {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.palette button {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  padding: 0;
+  outline-offset: 2px;
+}
+.palette .paletteOn {
+  border-color: #fff;
+  box-shadow: 0 0 10px rgb(255 255 255 / 0.5);
+}
+@media (max-width: 960px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

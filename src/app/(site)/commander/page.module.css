@@ -1,0 +1,42 @@
+.page {
+  position: relative;
+  padding-top: calc(var(--header-h) + 50px);
+}
+.head {
+  position: relative;
+  padding-bottom: 40px;
+}
+.title {
+  margin-top: 14px;
+  font-size: clamp(72px, 13vw, 180px);
+}
+.title :global(.script) {
+  font-size: 0.8em;
+  display: inline-block;
+  transform: rotate(-5deg);
+  padding: 0 0.1em;
+}
+.lead {
+  max-width: 50ch;
+  margin-top: 10px;
+  color: var(--text-2);
+  font-size: 17px;
+}
+.infos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.delivery {
+  margin-top: 18px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.delivery a {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

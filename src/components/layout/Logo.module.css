@@ -1,0 +1,39 @@
+.logo {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 6px;
+  font-family: var(--font-display);
+  line-height: 0.85;
+  user-select: none;
+}
+.md {
+  font-size: 34px;
+}
+.lg {
+  font-size: 64px;
+}
+.le {
+  font-size: 0.5em;
+  color: var(--text);
+  letter-spacing: 0.06em;
+  padding-bottom: 0.08em;
+}
+.num {
+  position: relative;
+  color: color-mix(in srgb, var(--neon-1) 30%, white);
+  text-shadow: var(--glow-1);
+}
+.crown {
+  position: absolute;
+  left: 50%;
+  top: -0.52em;
+  width: 0.78em;
+  transform: translateX(-50%) rotate(-8deg);
+}
+.img {
+  height: 44px;
+  width: auto;
+}
+.img.lg {
+  height: 80px;
+}

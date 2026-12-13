@@ -1,0 +1,113 @@
+.section {
+  position: relative;
+  padding: 120px 0;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  align-items: center;
+  gap: 60px;
+}
+.visual {
+  position: relative;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+.ring {
+  position: absolute;
+  inset: 4%;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--neon-1) 70%, transparent);
+  box-shadow: 0 0 30px color-mix(in srgb, var(--neon-1) 45%, transparent), inset 0 0 40px color-mix(in srgb, var(--neon-1) 25%, transparent);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--neon-1) 12%, transparent), transparent);
+}
+.ring::after {
+  content: "";
+  position: absolute;
+  inset: 7%;
+  border-radius: 50%;
+  border: 1.5px dashed color-mix(in srgb, var(--neon-2) 60%, transparent);
+  animation: spin 40s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.burger {
+  position: relative;
+  width: 82%;
+  filter: drop-shadow(0 30px 40px rgb(0 0 0 / 0.6));
+}
+.crown {
+  position: absolute;
+  top: 6%;
+  left: 50%;
+  width: 34%;
+  transform: translateX(-50%) rotate(12deg);
+  --draw-delay: 0.4s;
+}
+.title {
+  margin-top: 14px;
+  font-size: clamp(54px, 7vw, 108px);
+}
+.title :global(.script) {
+  display: block;
+  font-size: 0.78em;
+  line-height: 1;
+  transform: rotate(-4deg);
+  transform-origin: left;
+  margin-top: 4px;
+}
+.lead {
+  margin-top: 22px;
+  max-width: 46ch;
+  color: var(--text-2);
+  font-size: 17px;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 26px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tags li {
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--bg-2);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.tags li:nth-child(3n + 1) {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--neon-1) 60%, transparent);
+}
+.tags li:nth-child(3n + 2) {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--neon-2) 60%, transparent);
+}
+.buy {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-top: 34px;
+}
+.price {
+  font-family: var(--font-display);
+  font-size: 54px;
+  line-height: 1;
+  color: color-mix(in srgb, var(--neon-2) 30%, white);
+  text-shadow: var(--glow-2);
+}
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .visual {
+    max-width: 480px;
+    margin: 0 auto;
+    width: 100%;
+  }
+}

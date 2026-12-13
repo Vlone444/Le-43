@@ -1,0 +1,66 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { createOrder, OrderError } from "@/lib/orders/service";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
+import { SumUpError } from "@/lib/sumup";
+
+export const dynamic = "force-dynamic";
+
+const id = z.string().min(1).max(64);
+
+const schema = z.object({
+  items: z
+    .array(
+      z.object({
+        productId: id,
+        quantity: z.number().int().min(1).max(20),
+        selections: z.record(id, z.array(id).max(12)),
+      }),
+    )
+    .min(1)
+    .max(40),
+  customer: z.object({
+    name: z.string().trim().min(2, "Indiquez votre nom.").max(60),
+    phone: z
+      .string()
+      .trim()
+      .regex(/^(?:\+33[\s.]?|0)[1-9](?:[\s.-]?\d{2}){4}$/, "Numéro de téléphone invalide."),
+    email: z.union([z.literal(""), z.email("E-mail invalide.").max(120)]).optional(),
+  }),
+  pickup: z.object({ mode: z.enum(["asap", "slot"]), at: z.iso.datetime().optional() }),
+  note: z.string().trim().max(300).optional(),
+  acceptTerms: z.literal(true, { error: "Merci d'accepter les conditions de vente." }),
+});
+
+export async function POST(req: Request) {
+  if (!rateLimit(`order:${clientIp(req)}`, 8, 60_000)) {
+    return NextResponse.json({ error: "Trop de tentatives, réessayez dans une minute." }, { status: 429 });
+  }
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Requête invalide." }, { status: 400 });
+  }
+  const parsed = schema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Données invalides." }, { status: 400 });
+  }
+  const baseUrl = (process.env.PUBLIC_BASE_URL || new URL(req.url).origin).replace(/\/$/, "");
+  try {
+    const order = await createOrder(parsed.data, baseUrl);
+    return NextResponse.json({
+      orderId: order.id,
+      total: order.total,
+      payment: { provider: order.payment.provider, checkoutId: order.payment.checkoutId },
+    });
+  } catch (e) {
+    if (e instanceof OrderError) return NextResponse.json({ error: e.message }, { status: e.status });
+    if (e instanceof SumUpError) {
+      console.error("[orders] SumUp:", e.message);
+      return NextResponse.json({ error: "Le paiement en ligne est momentanément indisponible. Réessayez ou appelez le restaurant." }, { status: 502 });
+    }
+    console.error("[orders]", e);
+    return NextResponse.json({ error: "Erreur inattendue, réessayez." }, { status: 500 });
+  }
+}

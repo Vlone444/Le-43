@@ -1,0 +1,438 @@
+.brand {
+  font-family: var(--font-display);
+  font-size: 28px;
+  letter-spacing: 0.04em;
+}
+.brand span {
+  color: color-mix(in srgb, var(--neon-1) 30%, white);
+  text-shadow: var(--glow-1);
+}
+
+/* PIN */
+.pinWrap {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+.pinBox {
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+  width: min(380px, 100%);
+}
+.pinDots {
+  display: flex;
+  gap: 14px;
+  min-height: 18px;
+}
+.pinDots span {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--line-strong);
+}
+.pinDots .dotOn {
+  background: var(--neon-2);
+  box-shadow: 0 0 12px var(--neon-2);
+}
+.pinError {
+  color: var(--danger);
+  font-weight: 700;
+}
+.keys {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  width: 100%;
+}
+.keys button {
+  aspect-ratio: 1.3;
+  border: 0;
+  border-radius: 20px;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  font-size: 30px;
+  font-weight: 700;
+}
+.keys button:active {
+  background: var(--surface-3);
+}
+.keys .ok {
+  background: var(--neon-1);
+  color: #000;
+}
+.keys button:disabled {
+  opacity: 0.4;
+}
+
+/* Tableau */
+.board {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  gap: 14px;
+}
+.alert {
+  animation: alert-border 1.2s ease-in-out infinite;
+}
+@keyframes alert-border {
+  0%,
+  100% {
+    box-shadow: inset 0 0 0 0 transparent;
+  }
+  50% {
+    box-shadow: inset 0 0 0 6px var(--neon-1), inset 0 0 80px color-mix(in srgb, var(--neon-1) 40%, transparent);
+  }
+}
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 16px;
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.mock {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #000;
+  background: var(--neon-2);
+}
+.net {
+  font-size: 13px;
+  font-weight: 700;
+}
+.net::before {
+  content: "";
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+}
+.netOn {
+  color: var(--ok);
+}
+.netOff {
+  color: var(--danger);
+}
+.clock {
+  font-family: var(--font-display);
+  font-size: 28px;
+  margin-left: auto;
+}
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tools button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+  font-weight: 700;
+  font-size: 14px;
+}
+.tools .toolOn {
+  box-shadow: inset 0 0 0 2px var(--ok);
+}
+.cols {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  min-height: 0;
+}
+.col {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 12px;
+  border-radius: 20px;
+  background: var(--bg-2);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.col h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px 12px;
+  font-size: 30px;
+}
+.col h2 span {
+  min-width: 40px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-family: var(--font-body);
+  font-size: 18px;
+  font-weight: 800;
+  text-align: center;
+  background: var(--surface-3);
+}
+.col_paid h2 {
+  color: color-mix(in srgb, var(--neon-1) 40%, white);
+}
+.col_preparing h2 {
+  color: color-mix(in srgb, var(--neon-2) 40%, white);
+}
+.col_ready h2 {
+  color: var(--ok);
+}
+.list {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  overflow-y: auto;
+}
+.none {
+  padding: 30px;
+  text-align: center;
+  color: var(--muted);
+}
+.ticket {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.ticketNew {
+  animation: ticket-glow 1.2s ease-in-out infinite;
+}
+@keyframes ticket-glow {
+  50% {
+    box-shadow: inset 0 0 0 2px var(--neon-1), 0 0 30px color-mix(in srgb, var(--neon-1) 50%, transparent);
+  }
+}
+.tHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+.num {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 44px;
+  line-height: 1;
+}
+.when {
+  display: grid;
+  justify-items: end;
+  text-align: right;
+}
+.when span {
+  font-size: 18px;
+  font-weight: 800;
+}
+.when small {
+  font-size: 12px;
+  color: var(--muted);
+}
+.soon {
+  color: var(--neon-2);
+}
+.late {
+  color: var(--danger);
+}
+.cust {
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.cust a {
+  color: var(--text-2);
+  text-decoration: underline;
+}
+.items {
+  margin: 10px 0 0;
+  padding: 10px 0 0;
+  list-style: none;
+  border-top: 1px dashed var(--line-strong);
+  display: grid;
+  gap: 8px;
+}
+.items li {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  font-size: 17px;
+  font-weight: 600;
+}
+.items b {
+  color: var(--neon-2);
+}
+.items small {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+.note {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--neon-2) 16%, transparent);
+  color: color-mix(in srgb, var(--neon-2) 30%, white);
+  font-weight: 700;
+}
+.tFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+}
+.paid {
+  font-size: 13px;
+  color: var(--muted);
+}
+.actions {
+  display: flex;
+  gap: 8px;
+}
+.actions button {
+  min-height: 52px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 14px;
+  font-weight: 800;
+  font-size: 16px;
+}
+.primary {
+  background: var(--neon-1);
+  color: #000;
+}
+.col_preparing .primary {
+  background: var(--ok);
+}
+.ghost {
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.doneBar button {
+  border: 0;
+  background: none;
+  color: var(--muted);
+  text-decoration: underline;
+  padding: 6px;
+}
+.doneList {
+  display: grid;
+  gap: 6px;
+  margin-top: 8px;
+}
+.doneItem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 14px;
+  color: var(--text-2);
+}
+.doneItem button {
+  margin-left: auto;
+}
+.unlock {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: 24px;
+  border: 0;
+  background: rgb(4 3 8 / 0.92);
+  backdrop-filter: blur(8px);
+  text-align: center;
+}
+.unlockIcon {
+  font-size: 80px;
+  animation: ring 1s ease-in-out infinite;
+}
+@keyframes ring {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: rotate(-14deg);
+  }
+  75% {
+    transform: rotate(14deg);
+  }
+}
+.unlock strong {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(32px, 5vw, 56px);
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--neon-2) 30%, white);
+  text-shadow: var(--glow-2);
+}
+.unlock small {
+  color: var(--text-2);
+  font-size: 15px;
+}
+.flash {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 60;
+  display: grid;
+  justify-items: center;
+  padding: 30px 60px;
+  border-radius: 30px;
+  background: var(--bg);
+  box-shadow: 0 0 0 3px var(--neon-1), 0 0 80px var(--neon-1), 0 30px 100px rgb(0 0 0 / 0.8);
+  transform: translate(-50%, -50%);
+  animation: flash-in 0.5s var(--ease-spring) both;
+  cursor: pointer;
+}
+@keyframes flash-in {
+  from {
+    transform: translate(-50%, -50%) scale(0.6);
+    opacity: 0;
+  }
+}
+.flash span {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--neon-2);
+}
+.flash strong {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 120px;
+  line-height: 1;
+  color: color-mix(in srgb, var(--neon-1) 30%, white);
+  text-shadow: var(--glow-1);
+}
+.flash em {
+  font-style: normal;
+  font-size: 20px;
+  font-weight: 700;
+}
+@media (max-width: 1000px) {
+  .cols {
+    grid-template-columns: 1fr;
+  }
+}

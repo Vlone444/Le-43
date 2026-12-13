@@ -1,0 +1,27 @@
+import type { Metadata } from "next";
+import { LegalPage } from "@/components/legal/LegalPage";
+
+export const metadata: Metadata = { title: "Politique de confidentialité" };
+
+export default function Page() {
+  return (
+    <LegalPage title="Confidentialité">
+      <h2>Données collectées</h2>
+      <p>
+        Pour traiter une commande, nous collectons votre nom, votre numéro de téléphone et, si vous le souhaitez, votre e-mail. Ces données servent
+        uniquement à préparer votre commande et à vous contacter en cas de besoin.
+      </p>
+      <h2>Durée de conservation</h2>
+      <p>Les commandes sont conservées 60 jours, puis supprimées automatiquement (hors obligations comptables).</p>
+      <h2>Paiement</h2>
+      <p>Les données bancaires sont saisies directement chez SumUp et ne sont jamais stockées par Le 43.</p>
+      <h2>Cookies</h2>
+      <p>
+        Le site n&apos;utilise pas de cookie publicitaire. Votre panier est enregistré localement dans votre navigateur. La carte Google Maps intégrée
+        peut déposer ses propres cookies.
+      </p>
+      <h2>Vos droits</h2>
+      <p>Vous pouvez demander l&apos;accès, la rectification ou la suppression de vos données en contactant le restaurant : [e-mail].</p>
+    </LegalPage>
+  );
+}
