@@ -1,0 +1,59 @@
+/* ==========================================================
+   LE 43 — Design tokens (palette)
+   DA : sombre, rétro 80s, effet néon.
+   Sources : logo (noir / blanc / or #F0B020), néon de la salle,
+   bandes rétro et palette de référence.
+   Contrastes mesurés sur --bg (#0B0908) :
+     texte 19.4 | texte-2 9.2 | or 11.5 | corail 5.5
+     turquoise 12.6 | fuchsia 5.4 | brique 3.7 (gros texte seulement)
+   ========================================================== */
+:root {
+  /* Fonds */
+  --bg:        #0B0908;  /* noir chaud, fond de page */
+  --surface:   #16120F;  /* cartes, panneaux */
+  --surface-2: #211A15;  /* survol, champs de formulaire */
+  --line:      #3A2F26;  /* bordures discrètes */
+
+  /* Texte */
+  --text:      #FCFCFC;  /* blanc du logo */
+  --text-2:    #B8AFA3;  /* secondaire */
+
+  /* Accents */
+  --gold:      #FFB81C;  /* or du logo : CTA, prix, titres néon */
+  --coral:     #EC5133;  /* promos, alertes, 2e accent chaud */
+  --brick:     #C43531;  /* gros éléments / bandes (pas de petit texte) */
+  --cyan:      #2EE6C8;  /* contrepoint néon : liens, survol, badges */
+  --teal:      #37767D;  /* bandes rétro, déco (pas de texte) */
+  --pink:      #FF168A;  /* pop néon, à doser */
+  --lime:      #B7FF00;  /* pop néon, à doser */
+
+  /* Texte posé SUR un fond coloré */
+  --on-gold:   #0B0908;  /* 11.5:1 */
+  --on-coral:  #0B0908;  /* 5.5:1 (le blanc ne ferait que 3.5:1) */
+  --on-cyan:   #0B0908;
+
+  /* Bandes rétro (ordre des bandes de la référence) */
+  --stripe-1: #C43531;
+  --stripe-2: #EC5133;
+  --stripe-3: #D4903F;
+  --stripe-4: #37767D;
+  --stripe-5: #8B6E32;
+  --stripe-6: #B59D53;
+
+  /* Effets néon (halos à plusieurs couches) */
+  --glow-gold:
+    0 0 4px #FFB81C, 0 0 14px rgba(255,184,28,.65), 0 0 36px rgba(236,81,51,.40);
+  --glow-cyan:
+    0 0 4px #2EE6C8, 0 0 14px rgba(46,230,200,.60), 0 0 36px rgba(46,230,200,.30);
+  --glow-pink:
+    0 0 4px #FF168A, 0 0 14px rgba(255,22,138,.60), 0 0 36px rgba(255,22,138,.30);
+  --glow-box-gold:
+    0 0 0 1px #FFB81C, 0 0 12px rgba(255,184,28,.55), 0 0 32px rgba(236,81,51,.30);
+  --glow-box-cyan:
+    0 0 0 1px #2EE6C8, 0 0 12px rgba(46,230,200,.50), 0 0 32px rgba(46,230,200,.25);
+
+  /* Dégradé des bandes rétro */
+  --stripes: linear-gradient(90deg,
+    var(--stripe-1) 0 16.66%, var(--stripe-2) 0 33.33%, var(--stripe-3) 0 50%,
+    var(--stripe-4) 0 66.66%, var(--stripe-5) 0 83.33%, var(--stripe-6) 0);
+}
