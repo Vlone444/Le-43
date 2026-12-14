@@ -38,6 +38,7 @@ export const site = {
   /** Parking — À CONFIRMER : nom exact, distance, gratuit ou non. */
   parking: {
     title: "Parking à deux pas",
+    address: "3 Rue de la République, 54140 Jarville-la-Malgrange",
     details: "Stationnement gratuit à moins de 2 minutes à pied du restaurant.",
     walk: "2 min à pied",
   },
@@ -82,6 +83,8 @@ export const site = {
      * affiché avec le lecteur officiel d'Instagram. Pour une vidéo hébergée sur le site à la
      * place, vider `instagram` et renseigner `src` (MP4 dans public/media/, format vertical).
      */
+    /** Photo de la devanture (section « Le 43, c'est ici ») */
+    storefront: "/media/devanture.webp",
     storyVideo: {
       instagram: "https://www.instagram.com/reel/DfpstbHoUiv/",
       src: "",
@@ -113,7 +116,12 @@ export const wazeUrl = `https://waze.com/ul?ll=${site.address.lat}%2C${site.addr
 
 export const mapsEmbedUrl = `https://www.google.com/maps?q=${encodeURIComponent(
   `Le 43, ${fullAddress}`,
-)}&z=16&output=embed`;
+)}&z=18&output=embed`;
+
+/** Itinéraire Google Maps vers le parking */
+export const parkingDirectionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+  site.parking.address,
+)}`;
 
 const DAY_LABELS = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
 

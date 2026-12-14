@@ -46,7 +46,7 @@ Autres commandes : `npm run build` (build de production), `npm start` (serveur d
 
 | Adresse | Contenu |
 | --- | --- |
-| `/` | Préchargement couronne → hero (PIZZA / BURGER / PANUOZZO qui glissent au scroll, « C'est royal », bouton « Voir la carte ») → bandeau → manifeste (« Notre histoire », ancre `#notre-histoire`) → nos signatures → avis Google (3 rangées) → où nous trouver (parking) → footer |
+| `/` | Préchargement couronne → hero (PIZZA / BURGER / PANUOZZO qui glissent au scroll, « C'est royal », bouton « Voir la carte ») → bandeau → manifeste (« Notre histoire », ancre `#notre-histoire`) → nos signatures → avis Google (3 rangées) → « Le 43, c'est ici » (carte zoomée sur le restaurant et le parking, photo de la devanture avec « S'y rendre », bulle parking avec son adresse et Google Maps) → footer |
 | `/contact` | Adresse et itinéraire, commande (sur place, Uber Eats, Deliveroo), horaires ; téléphone et réseaux affichés dès qu'ils sont renseignés dans `site.ts` |
 | `/commander` | La carte par catégories, fiche produit avec options (formule menu, boisson, suppléments, sauce), panier |
 | `/commander/paiement` | Coordonnées, heure de retrait (dès que possible ou créneau), paiement SumUp |
@@ -127,7 +127,9 @@ Pour un son d'alarme personnalisé, on peut passer un fichier audio à `OrderAla
 - Défilement avec inertie : Lenis, synchronisé avec GSAP ScrollTrigger.
 - Sur ordinateur, la barre s'efface après 160 px de scroll et laisse un bouton menu orange flottant (façon beevrac) qui ouvre un menu plein écran (liens + panneau Open/Closed, horaires, adresse).
 - Hero : produits en parallaxe à la souris (propriété CSS `translate`, cumulée avec le parallaxe au scroll de GSAP), « C'est royal » et traits rouges sur le même cycle de clignotement (`--buzz-start`).
-- « Notre histoire » : le texte est coupé en deux colonnes autour d'une vidéo centrée. Aujourd'hui le reel Instagram de MYRA (@mysiam_) via le lecteur officiel (`site.media.storyVideo.instagram`) ; pour une vidéo hébergée sur le site, vider ce champ et renseigner `src`.
+- « Notre histoire » : chaque ligne du texte est coupée en son milieu par la vidéo (on lit la moitié gauche puis la moitié droite, ligne après ligne ; calcul automatique selon la largeur, empilé sur mobile).
+- Vidéo : déposer le MP4 dans `public/media/` et renseigner `site.media.storyVideo.src` (ex. `/media/histoire.mp4`) → lecture automatique, muette, en boucle permanente, bouton son. Tant que `src` est vide, le reel Instagram de MYRA (@mysiam_) est affiché recadré dans le même cadre néon (Instagram n'autorise pas la lecture automatique : lecture au clic).
+- Section « Le 43, c'est ici » : photo de la devanture `public/media/devanture.webp` (`site.media.storefront`), parking `site.parking.address`, zoom de la carte dans `mapsEmbedUrl` (`z=18`).
 - Barre de navigation : logo à gauche ; au centre « La carte » (menu déroulant Smash burgers / Panuozzo / Pizzas, chevron qui pivote, survol, clic ou clavier, Échap pour fermer), Nous trouver, Contact, Notre histoire ; à droite le panneau Open / Closed (`public/brand/panneau-ouvert.webp`, `panneau-ferme.webp`, choisi selon les horaires à l'heure de Paris, détail en français au survol), le panier (seulement s'il contient quelque chose ou sur `/commander`) et le bouton « Se régaler ».
 - Tube néon qui suit le défilement : `src/components/neon/NeonTrail.tsx`. Points de passage `data-trail` dans les sections (`left`, `right`, `center` ou `at`), boucle avec `data-trail-loop`, dessin immédiat jusqu'à `data-trail-min` (fin du hero). Il passe derrière les textes et les cartes.
 - Grands mots du hero en Bowlby One (`--font-poster`), bandeau en Rubik Black (`--font-heavy`), titres du reste du site en Anton. Le glissement des lignes est un ScrollTrigger lissé par Lenis ; avec « mouvement réduit », rien ne glisse ni ne flotte.
