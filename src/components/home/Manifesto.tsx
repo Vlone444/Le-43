@@ -85,7 +85,8 @@ function StoryVideo() {
       started = true;
       v.play().catch(() => {});
     };
-    // Chargement à l'approche de la section, puis lecture muette en boucle, sans arrêt
+    // Rien n'est téléchargé avant l'approche de la section (preload="none") ;
+    // ensuite, lecture muette en boucle, sans arrêt
     const io = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting) {
@@ -93,7 +94,7 @@ function StoryVideo() {
           io.disconnect();
         }
       },
-      { rootMargin: "800px 0px" },
+      { rootMargin: "200px 0px" },
     );
     io.observe(v);
     // Relance si le navigateur l'a mise en pause (onglet masqué, économie d'énergie…)
@@ -136,7 +137,7 @@ function StoryVideo() {
             muted={muted}
             loop
             playsInline
-            preload="metadata"
+            preload="none"
             controls={reduce}
             aria-label={credit ? `Vidéo de ${credit} au 43` : "Vidéo au 43"}
           />

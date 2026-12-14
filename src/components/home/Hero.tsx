@@ -177,10 +177,22 @@ export function Hero() {
       </div>
 
       <div className={`${s.cta} ${s.anim}`} style={{ ["--d" as string]: 0.85 }}>
-        <span className={s.btnWrap}>
-          <Link href="/commander" className={s.btn}>
-            Voir la carte
-          </Link>
+        <span className={s.ctaRow}>
+          {/* Macaron « 100 % halal » en néon : s'allume puis grésille avec les autres néons du hero */}
+          <img
+            className={s.halal}
+            src="/brand/halal-neon.webp"
+            alt="100 % halal"
+            width={360}
+            height={360}
+            decoding="async"
+            style={{ ["--depth" as string]: 10 }}
+          />
+          <span className={s.btnWrap}>
+            <Link href="/commander" className={s.btn}>
+              Voir la carte
+            </Link>
+          </span>
         </span>
       </div>
 
