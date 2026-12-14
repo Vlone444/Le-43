@@ -87,8 +87,8 @@ export const site = {
     storefront: "/media/devanture.webp",
     storyVideo: {
       instagram: "https://www.instagram.com/reel/DfpstbHoUiv/",
-      src: "",
-      poster: "",
+      src: "/media/histoire-myra.mp4",
+      poster: "/media/histoire-myra-poster.webp",
       credit: "MYRA (@mysiam_)",
     } as { instagram: string; src: string; poster: string; credit: string },
     heroPanuozzo: "/media/hero-panuozzo.webp",

@@ -80,14 +80,30 @@ function StoryVideo() {
     setReduce(rm);
     if (rm) return;
     v.muted = true;
-    v.play().catch(() => {});
+    let started = false;
+    const start = () => {
+      started = true;
+      v.play().catch(() => {});
+    };
+    // Chargement à l'approche de la section, puis lecture muette en boucle, sans arrêt
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          start();
+          io.disconnect();
+        }
+      },
+      { rootMargin: "800px 0px" },
+    );
+    io.observe(v);
     // Relance si le navigateur l'a mise en pause (onglet masqué, économie d'énergie…)
     const resume = () => {
-      if (document.visibilityState === "visible" && v.paused) v.play().catch(() => {});
+      if (started && document.visibilityState === "visible" && v.paused) v.play().catch(() => {});
     };
     document.addEventListener("visibilitychange", resume);
     v.addEventListener("pause", resume);
     return () => {
+      io.disconnect();
       document.removeEventListener("visibilitychange", resume);
       v.removeEventListener("pause", resume);
     };
@@ -118,10 +134,9 @@ function StoryVideo() {
             src={src}
             poster={poster || undefined}
             muted={muted}
-            autoPlay={!reduce}
             loop
             playsInline
-            preload="auto"
+            preload="metadata"
             controls={reduce}
             aria-label={credit ? `Vidéo de ${credit} au 43` : "Vidéo au 43"}
           />
