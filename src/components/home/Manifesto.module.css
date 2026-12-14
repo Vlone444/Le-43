@@ -152,24 +152,57 @@ a.credit:hover {
   background: var(--crown);
 }
 
+/* Bouton son, dans le cadre de la vidéo (la vidéo démarre toujours sans le son) */
 .sound {
   position: absolute;
-  top: 12px;
-  right: 12px;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
+  left: 50%;
+  bottom: 14px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 15px 9px 12px;
   border: 0;
-  border-radius: 50%;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0;
+  white-space: nowrap;
   color: var(--text);
-  background: rgb(8 9 12 / 0.65);
+  background: rgb(8 9 12 / 0.7);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.16);
   backdrop-filter: blur(8px);
+  transform: translateX(-50%);
   cursor: pointer;
-  transition: background 0.2s;
+  transition: background 0.2s, color 0.2s;
+}
+.sound svg {
+  flex: none;
+}
+.isMuted {
+  color: #140c04;
+  background: var(--crown);
+  box-shadow: 0 0 22px color-mix(in srgb, var(--crown) 55%, transparent);
+  animation: nudge 2.6s ease-in-out infinite;
 }
 .sound:hover {
-  background: color-mix(in srgb, var(--crown) 80%, black);
+  color: #140c04;
+  background: color-mix(in srgb, var(--crown) 85%, white);
+}
+.sound:focus-visible {
+  outline: 2px solid var(--neon-2);
+  outline-offset: 3px;
+}
+@keyframes nudge {
+  0%, 70%, 100% { transform: translateX(-50%) scale(1); }
+  80% { transform: translateX(-50%) scale(1.07); }
+  90% { transform: translateX(-50%) scale(0.98); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .isMuted {
+    animation: none;
+  }
 }
 .placeholder {
   display: grid;

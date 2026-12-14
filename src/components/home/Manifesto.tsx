@@ -128,8 +128,14 @@ function StoryVideo() {
           {!reduce && (
             <button
               type="button"
-              className={s.sound}
-              onClick={() => setMuted((m) => !m)}
+              className={`${s.sound} ${muted ? s.isMuted : ""}`}
+              onClick={() => {
+                const v = ref.current;
+                if (!v) return;
+                v.muted = !v.muted;
+                setMuted(v.muted);
+                v.play().catch(() => {});
+              }}
               aria-pressed={!muted}
               aria-label={muted ? "Activer le son" : "Couper le son"}
             >
@@ -144,6 +150,7 @@ function StoryVideo() {
                   <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />
                 </svg>
               )}
+              <span aria-hidden="true">{muted ? "Activer le son" : "Couper le son"}</span>
             </button>
           )}
         </div>
