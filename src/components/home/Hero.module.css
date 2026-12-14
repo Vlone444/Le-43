@@ -62,11 +62,11 @@
 .script {
   position: absolute;
   z-index: 4;
-  left: calc(50% - 1.62em);
-  top: -0.36em;
+  left: calc(50% - 1.3em);
+  top: -0.49em;
   margin: 0;
   font-family: var(--font-script);
-  font-size: 0.48em;
+  font-size: 0.6em;
   line-height: 1;
   color: var(--crown);
   white-space: nowrap;
@@ -101,7 +101,7 @@
 }
 .pizza {
   --r: 8deg;
-  left: calc(50% + 1.22em);
+  left: calc(50% + 1.44em);
   top: -0.5em;
   width: 1.42em;
 }
@@ -137,7 +137,7 @@
   stroke-width: 2;
 }
 .sparksPizza {
-  left: calc(50% + 2.56em);
+  left: calc(50% + 2.78em);
   top: -0.62em;
 }
 .sparksBurger {
@@ -254,13 +254,19 @@
   animation: slide-in 1.5s cubic-bezier(0.16, 1, 0.3, 1) both;
   animation-delay: calc(var(--d, 0) * 1s);
 }
-/* « C'est royal » clignote en même temps que les traits rouges (même cycle, même départ) */
+/* « C'est royal » grésille seul, décalé des traits rouges */
 .armed .scriptIn {
   animation: write 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both, buzz 5s infinite;
-  animation-delay: calc(var(--d, 0) * 1s), var(--buzz-start);
+  animation-delay: calc(var(--d, 0) * 1s), var(--buzz-script);
 }
+/*
+ * Même cycle de 5 s, salves décalées pour qu'aucun néon ne grésille en même temps :
+ * traits rouges ensemble, puis « C'est royal » seul, puis le macaron halal seul.
+ */
 .hero {
   --buzz-start: 2.6s;
+  --buzz-script: 3.4s;
+  --buzz-halal: 4s;
 }
 .armed .anim {
   animation: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
@@ -280,10 +286,10 @@
   animation: flicker-on 0.7s steps(1, end) both, buzz 5s infinite;
   animation-delay: calc(var(--d, 0) * 1s), var(--buzz-start);
 }
-/* Le macaron halal s'allume avec le bouton puis grésille au même rythme */
+/* Le macaron halal s'allume avec le bouton puis grésille seul */
 .armed .halal {
   animation: flicker-on 0.7s steps(1, end) both, buzz 5s infinite;
-  animation-delay: 1.45s, var(--buzz-start);
+  animation-delay: 1.45s, var(--buzz-halal);
 }
 @keyframes slide-in {
   from {
@@ -369,12 +375,12 @@
     --fs: clamp(40px, 13.4vw, 84px);
   }
   .script {
-    left: calc(50% - 1.8em);
-    top: -0.78em;
-    font-size: 0.56em;
+    left: calc(50% - 1.62em);
+    top: -0.8em;
+    font-size: 0.62em;
   }
   .pizza {
-    left: calc(50% + 1.08em);
+    left: calc(50% + 1.32em);
     top: -1.05em;
     width: 1.5em;
   }
@@ -390,7 +396,7 @@
     width: 1.8em;
   }
   .sparksPizza {
-    left: calc(50% + 2.42em);
+    left: calc(50% + 2.66em);
     top: -1.12em;
     width: 0.5em;
   }
