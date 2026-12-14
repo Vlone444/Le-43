@@ -1,7 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { openStatus } from "@/lib/hours";
 import s from "./Header.module.css";
 
@@ -18,21 +17,45 @@ function useOpenStatus() {
 
 /**
  * Panneau « Open / Closed » suspendu (images fournies), choisi à l'heure de Paris.
- * Au survol : l'info en français (ex. « Fermé · ouvre demain à 19h »).
+ * Ce n'est pas un lien : au survol, au clic ou au toucher, il affiche seulement
+ * l'info en français (ex. « Fermé · ouvre demain à 19h »).
  * Rendu après montage pour éviter tout décalage d'hydratation.
  */
 export function OpenSign() {
   const status = useOpenStatus();
+  const [shown, setShown] = useState(false);
+  const ref = useRef<HTMLButtonElement>(null);
+
+  // Sur mobile (pas de survol) : l'info reste 3 s, ou jusqu'au toucher suivant ailleurs
+  useEffect(() => {
+    if (!shown) return;
+    const t = window.setTimeout(() => setShown(false), 3000);
+    const away = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setShown(false);
+    };
+    document.addEventListener("pointerdown", away);
+    return () => {
+      window.clearTimeout(t);
+      document.removeEventListener("pointerdown", away);
+    };
+  }, [shown]);
+
   if (!status) return <span className={s.sign} aria-hidden="true" />;
   return (
-    <Link href="/#nous-trouver" className={`${s.sign} ${status.open ? s.signOpen : s.signClosed}`} aria-label={status.label}>
+    <button
+      ref={ref}
+      type="button"
+      className={`${s.sign} ${status.open ? s.signOpen : s.signClosed} ${shown ? s.signShown : ""}`}
+      aria-label={status.label}
+      onClick={() => setShown((v) => !v)}
+    >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={status.open ? "/brand/panneau-ouvert.webp" : "/brand/panneau-ferme.webp"} alt="" width={360} height={190} />
       <span className={s.signTip} aria-hidden="true">
         <i />
         {status.label}
       </span>
-    </Link>
+    </button>
   );
 }
 

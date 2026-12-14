@@ -8,9 +8,8 @@ import s from "./Manifesto.module.css";
 
 gsap.registerPlugin(ScrollTrigger);
 
-/** Texte provisoire : le texte définitif sera fourni par Le 43. */
 const TEXT =
-  "On écrase nos steaks sur la plaque brûlante, on étale la pâte maison de nos pizzas et panuozzo, et on sert le tout 100 % halal.";
+  "Au 43, on propose des plats faits maison, avec des produits locaux de qualité et surtout faits avec beaucoup d\u2019amour\u00a0!";
 
 /** « 100 % » ne doit jamais être séparé de son nombre. */
 const WORDS = TEXT.replace(/ %/g, " %").split(" ");
