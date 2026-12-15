@@ -200,7 +200,7 @@ const pizza = (section: "Base tomate" | "Base crème fraîche", id: string, name
 
 const side = (p: Omit<Product, "category">): Product => ({ ...p, category: "accompagnements-desserts" });
 
-export const products: Product[] = [
+const baseProducts: Product[] = [
   // Smash burgers — le menu (frites maison + boisson 33 cl) est une option de chaque burger
   burger({ id: "le-43-authentique", name: "Le 43 burger", description: "2 steaks smashés, Cheddar, bacon fumé, œuf au plat, oignons, cornichons et sauces Le 43.", price: 1500, badges: ["signature"] }, 250),
   burger({ id: "double-cheese", name: "Double cheeseburger", description: "2 steaks smashés, Cheddar, oignons rouges, ketchup et mayonnaise.", price: 1150, badges: ["populaire"] }, 350),
@@ -324,6 +324,35 @@ export const products: Product[] = [
     ],
   },
 ];
+
+/** Photos produits : /public/images/menu/<id>.webp (id du produit). Sans photo → illustration néon. */
+const PHOTOS = new Set([
+  "le-43-authentique",
+  "double-cheese",
+  "montagnard",
+  "le-bacon",
+  "le-spicy",
+  "le-crispy",
+  "le-kiri",
+  "chevre-miel",
+  "petit-cheese",
+  "panuozzo-poulet",
+  "panuozzo-kefta",
+  "panuozzo-merguez",
+  "panuozzo-noix-de-veau",
+  "pizza-napolitaine",
+  "pizza-regina",
+  "pizza-kebab",
+  "pizza-flamme",
+  "pizza-saumon",
+  "fondant",
+  "tarte-citron",
+  "frites",
+]);
+
+export const products: Product[] = baseProducts.map((p) =>
+  p.image || !PHOTOS.has(p.id) ? p : { ...p, image: `/images/menu/${p.id}.webp` },
+);
 
 export const productsById = new Map(products.map((p) => [p.id, p]));
 
