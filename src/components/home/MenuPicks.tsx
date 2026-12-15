@@ -40,12 +40,13 @@ export function MenuPicks() {
         <div className={s.grid}>
           {picks.map((p, i) => {
             const photo = p.image ?? CUTOUTS[p.illustration];
+            const real = Boolean(p.image);
             return (
               <article key={p.id} className={s.card} data-reveal style={{ ["--reveal-delay" as string]: `${i * 0.07}s` }}>
                 <Link href={productHref(p.id)} className={s.cardLink}>
                   <h3 className={s.name}>{p.name}</h3>
                   <p className={s.sub}>{p.description}</p>
-                  <span className={s.photo}>
+                  <span className={`${s.photo} ${real ? s.real : ""}`}>
                     {photo ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={photo} alt={p.name} loading="lazy" decoding="async" />

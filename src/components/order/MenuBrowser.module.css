@@ -298,6 +298,22 @@
 .card:hover .img {
   transform: scale(1.06) rotate(-2deg);
 }
+/* Vraies photos (avec fond) : elles remplissent le cadre, coins arrondis */
+.photo:has(.real),
+.featPhoto:has(.real),
+.tabImg:has(.real) {
+  overflow: hidden;
+  border-radius: 16px;
+}
+.img.real {
+  padding: 0;
+  object-fit: cover;
+  filter: none;
+}
+.card:hover .img.real,
+.feat:hover .img.real {
+  transform: scale(1.05);
+}
 /* Sans photo : pictogramme néon posé sur une assiette sombre */
 .plate {
   position: absolute;

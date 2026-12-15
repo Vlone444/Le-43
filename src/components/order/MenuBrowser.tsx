@@ -33,7 +33,7 @@ const CUTOUTS: Partial<Record<Illustration, string>> = {
 
 /** Visuel « façon fast-food » : le produit détouré, posé sur fond clair. */
 function Visual({ image, illustration, alt, sizes }: { image?: string; illustration: Illustration; alt: string; sizes: string }) {
-  if (image) return <Image src={image} alt={alt} fill sizes={sizes} className={s.img} />;
+  if (image) return <Image src={image} alt={alt} fill sizes={sizes} className={`${s.img} ${s.real}`} />;
   const cut = CUTOUTS[illustration];
   // eslint-disable-next-line @next/next/no-img-element
   if (cut) return <img src={cut} alt="" className={s.img} loading="lazy" decoding="async" />;

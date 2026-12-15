@@ -114,6 +114,16 @@
 .card:hover .photo img {
   transform: scale(1.06) rotate(-2deg);
 }
+/* Vraie photo (avec fond) : elle remplit le cadre */
+.real img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: none;
+}
+.card:hover .real img {
+  transform: scale(1.05);
+}
 .icon {
   width: 46%;
   height: auto;
