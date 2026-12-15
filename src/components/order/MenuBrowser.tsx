@@ -1,15 +1,37 @@
 "use client";
 
+import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/cart/CartProvider";
-import { ProductVisual } from "@/components/neon/ProductVisual";
-import { BADGE_LABELS, categories, productsByCategory, productsById, type Product } from "@/content/menu";
+import { NeonFood } from "@/components/neon/NeonIcons";
+import { BADGE_LABELS, categories, productsByCategory, productsById, type Illustration, type Product } from "@/content/menu";
+import { site } from "@/content/site";
 import { eur } from "@/lib/money";
 import { defaultSelections, validateSelections } from "@/lib/pricing";
 import { scrollToTarget } from "@/lib/smooth-scroll-store";
 import { ProductModal } from "./ProductModal";
 import s from "./MenuBrowser.module.css";
+
+/** Photos détourées utilisées tant qu'un produit n'a pas sa propre photo (`image`). */
+const CUTOUTS: Partial<Record<Illustration, string>> = {
+  burger: site.media.heroBurger,
+  pizza: site.media.heroPizza,
+  panuozzo: site.media.heroPanuozzo,
+};
+
+/** Visuel « façon fast-food » : le produit détouré, posé sur fond clair. */
+function Visual({ image, illustration, alt, sizes }: { image?: string; illustration: Illustration; alt: string; sizes: string }) {
+  if (image) return <Image src={image} alt={alt} fill sizes={sizes} className={s.img} />;
+  const cut = CUTOUTS[illustration];
+  // eslint-disable-next-line @next/next/no-img-element
+  if (cut) return <img src={cut} alt="" className={s.img} loading="lazy" decoding="async" />;
+  return (
+    <span className={s.plate}>
+      <NeonFood kind={illustration} tone={1} />
+    </span>
+  );
+}
 
 export function MenuBrowser() {
   const cart = useCart();
@@ -34,7 +56,7 @@ export function MenuBrowser() {
         const vis = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
         if (vis) setActive(vis.target.id);
       },
-      { rootMargin: "-160px 0px -55% 0px" },
+      { rootMargin: "-220px 0px -55% 0px" },
     );
     categories.forEach((c) => {
       const el = document.getElementById(c.id);
@@ -69,6 +91,7 @@ export function MenuBrowser() {
 
   return (
     <>
+      {/* Catégories en vignettes (photo + nom), collées sous l'en-tête */}
       <div className={s.tabsBar}>
         <div ref={tabsRef} className={`container ${s.tabs}`} role="tablist" aria-label="Catégories">
           {categories.map((c) => (
@@ -79,9 +102,12 @@ export function MenuBrowser() {
               aria-selected={active === c.id}
               data-cat={c.id}
               className={`${s.tab} ${active === c.id ? s.tabOn : ""}`}
-              onClick={() => scrollToTarget(`#${c.id}`, -150)}
+              onClick={() => scrollToTarget(`#${c.id}`, 0)}
             >
-              {c.name}
+              <span className={s.tabImg} aria-hidden="true">
+                <Visual illustration={c.illustration} alt="" sizes="72px" />
+              </span>
+              <span className={s.tabLabel}>{c.name}</span>
             </button>
           ))}
         </div>
@@ -101,26 +127,29 @@ export function MenuBrowser() {
               </header>
               <div className={s.grid}>
                 {items.map((p, i) => (
-                  <article key={p.id} className={s.card} data-reveal style={{ ["--reveal-delay" as string]: `${(i % 3) * 0.06}s` }}>
+                  <article key={p.id} className={s.card} data-reveal style={{ ["--reveal-delay" as string]: `${(i % 4) * 0.05}s` }}>
                     <button type="button" className={s.cardBtn} onClick={() => setOpen(p)} aria-label={`Voir ${p.name}`}>
-                      <ProductVisual image={p.image} illustration={p.illustration} alt={p.name} tone={ci % 2 ? 2 : 1} className={s.visual} />
-                      <div className={s.badges}>
-                        {p.badges?.map((b) => (
-                          <span key={b} className={`chip ${b === "signature" || b === "epice" ? "chip-neon-1" : "chip-neon-2"}`}>
-                            {BADGE_LABELS[b]}
-                          </span>
-                        ))}
-                        {p.toConfirm && <span className="chip chip-sample">À confirmer</span>}
-                      </div>
-                      <div className={s.body}>
-                        <h3>{p.name}</h3>
-                        <p>{p.description}</p>
-                      </div>
+                      <span className={s.photo}>
+                        <Visual image={p.image} illustration={p.illustration} alt={p.name} sizes="(max-width: 600px) 50vw, 280px" />
+                      </span>
+                      {(p.badges?.length || p.toConfirm) && (
+                        <span className={s.badges}>
+                          {p.badges?.map((b) => (
+                            <span key={b} className={`${s.badge} ${b === "signature" || b === "epice" ? s.badgeHot : ""}`}>
+                              {BADGE_LABELS[b]}
+                            </span>
+                          ))}
+                          {p.toConfirm && <span className={`${s.badge} ${s.badgeMuted}`}>À confirmer</span>}
+                        </span>
+                      )}
+                      <h3 className={s.name}>{p.name}</h3>
                     </button>
                     <div className={s.foot}>
                       <span className={s.price}>{eur(p.price)}</span>
                       <button type="button" className={s.plus} onClick={() => quickAdd(p)} aria-label={`Ajouter ${p.name}`}>
-                        +
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true">
+                          <path d="M12 5v14M5 12h14" />
+                        </svg>
                       </button>
                     </div>
                   </article>

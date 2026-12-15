@@ -1,15 +1,22 @@
+/*
+ * Carte « épurée façon fast-food » : vignettes de catégories, grandes photos
+ * de produits détourés sur fond clair, nom en gras et prix, rien de plus.
+ * La description et les options sont dans la fiche produit.
+ */
 .tabsBar {
+  --paper: #fbf6ee;
   position: sticky;
   top: var(--header-h);
   z-index: 40;
-  padding: 12px 0;
-  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  padding: 10px 0 8px;
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
   backdrop-filter: blur(14px);
   box-shadow: 0 1px 0 var(--line);
 }
 .tabs {
   display: flex;
-  gap: 8px;
+  justify-content: center;
+  gap: 6px;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -18,29 +25,63 @@
 }
 .tab {
   flex: none;
-  min-height: 44px;
-  padding: 0 20px;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  width: 112px;
+  padding: 6px 4px 8px;
   border: 0;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.04);
-  box-shadow: inset 0 0 0 1px var(--line);
-  font-weight: 700;
-  font-size: 14px;
+  border-radius: 16px;
+  background: none;
   color: var(--text-2);
-  transition: all 0.25s;
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s;
 }
 .tab:hover {
   color: var(--text);
+  background: rgb(255 255 255 / 0.04);
+}
+.tabImg {
+  position: relative;
+  display: block;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--paper);
+  box-shadow: 0 0 0 0 var(--crown);
+  transition: box-shadow 0.25s, transform 0.35s var(--ease-spring);
+}
+.tab:hover .tabImg {
+  transform: scale(1.06);
+}
+.tabImg .img {
+  padding: 7px;
+}
+.tabImg .plate {
+  inset: 9px;
+}
+.tabLabel {
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: center;
 }
 .tabOn {
-  background: var(--neon-1);
-  color: #000;
-  box-shadow: 0 0 20px color-mix(in srgb, var(--neon-1) 50%, transparent);
+  color: var(--crown);
 }
+.tabOn .tabImg {
+  box-shadow: 0 0 0 3px var(--crown), 0 0 18px color-mix(in srgb, var(--crown) 50%, transparent);
+}
+.tab:focus-visible {
+  outline: 2px solid var(--crown);
+  outline-offset: 2px;
+}
+
 .cat {
   position: relative;
-  padding-top: 70px;
-  scroll-margin-top: 150px;
+  padding-top: 64px;
+  scroll-margin-top: 210px;
 }
 .catHead {
   display: flex;
@@ -48,105 +89,158 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 8px 24px;
-  margin-bottom: 28px;
+  margin-bottom: 24px;
 }
 .catHead h2 {
-  font-size: clamp(44px, 6vw, 80px);
+  font-size: clamp(40px, 5.4vw, 72px);
 }
 .catHead p {
   color: var(--text-2);
 }
+
 .grid {
+  --paper: #fbf6ee;
+  --ink: #17130e;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
   gap: 18px;
 }
 .card {
   position: relative;
   display: flex;
   flex-direction: column;
-  border-radius: var(--radius-l);
-  background: linear-gradient(180deg, var(--surface-2), var(--surface));
-  box-shadow: inset 0 0 0 1px var(--line);
+  border-radius: 24px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.6) inset, 0 14px 34px rgb(0 0 0 / 0.35);
   overflow: hidden;
-  transition: box-shadow 0.35s, transform 0.5s var(--ease-spring);
+  transition: transform 0.45s var(--ease-spring), box-shadow 0.35s;
 }
 .card:hover {
-  transform: translateY(-6px);
-  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--neon-1) 60%, transparent), 0 18px 50px color-mix(in srgb, var(--neon-1) 14%, transparent);
+  transform: translateY(-5px);
+  box-shadow: 0 0 0 2px var(--crown), 0 20px 46px rgb(0 0 0 / 0.45);
 }
 .cardBtn {
   display: flex;
   flex-direction: column;
+  align-items: center;
   flex: 1;
-  padding: 0;
+  padding: 0 16px;
   border: 0;
   background: none;
-  text-align: left;
+  color: inherit;
+  text-align: center;
+  cursor: pointer;
 }
-.visual {
-  aspect-ratio: 16 / 10;
+.cardBtn:focus-visible {
+  outline: 3px solid var(--crown);
+  outline-offset: -3px;
+  border-radius: 24px;
 }
-.card:hover .visual :global(svg) {
-  transform: scale(1.08) rotate(-3deg);
+.photo {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  margin-top: 8px;
+}
+.img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 10px;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 14px rgb(60 30 0 / 0.22));
+  transition: transform 0.5s var(--ease-spring);
+}
+.card:hover .img {
+  transform: scale(1.06) rotate(-2deg);
+}
+/* Sans photo : pictogramme néon posé sur une assiette sombre */
+.plate {
+  position: absolute;
+  inset: 16% 24%;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 40%, #1b1c24, #0b0c10);
+  box-shadow: 0 10px 22px rgb(0 0 0 / 0.25);
+}
+.plate svg {
+  width: 72%;
+  height: 72%;
 }
 .badges {
   position: absolute;
-  top: 14px;
-  left: 14px;
+  top: 12px;
+  left: 12px;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 5px;
 }
-.badges :global(.chip) {
-  background: rgb(8 9 12 / 0.75);
-  backdrop-filter: blur(6px);
+.badge {
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--paper);
+  background: var(--ink);
 }
-.body {
-  padding: 18px 20px 6px;
+.badgeHot {
+  color: #fff;
+  background: #d9341c;
 }
-.body h3 {
-  font-size: 28px;
+.badgeMuted {
+  color: #6b6258;
+  background: #ece3d6;
 }
-.body p {
-  margin-top: 6px;
-  font-size: 14px;
-  color: var(--text-2);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+.name {
+  margin: 6px 0 0;
+  font-family: var(--font-heavy);
+  font-size: 21px;
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-transform: none;
 }
 .foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 12px 20px 18px;
+  gap: 10px;
+  padding: 12px 14px 14px 18px;
 }
 .price {
-  font-family: var(--font-display);
-  font-size: 28px;
-  color: color-mix(in srgb, var(--neon-2) 30%, white);
-  text-shadow: 0 0 14px color-mix(in srgb, var(--neon-2) 45%, transparent);
+  font-size: 18px;
+  font-weight: 800;
+  color: #b8410a;
 }
 .plus {
-  width: 46px;
-  height: 46px;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
   border: 0;
   border-radius: 50%;
-  background: var(--neon-1);
-  color: #000;
-  font-size: 26px;
-  font-weight: 700;
-  line-height: 1;
-  box-shadow: 0 0 20px color-mix(in srgb, var(--neon-1) 45%, transparent);
-  transition: transform 0.35s var(--ease-spring);
+  background: var(--crown);
+  color: #140c04;
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--crown) 45%, transparent);
+  cursor: pointer;
+  transition: transform 0.35s var(--ease-spring), background 0.2s;
 }
 .plus:hover {
-  transform: scale(1.12) rotate(90deg);
+  background: #ffa133;
+  transform: scale(1.1) rotate(90deg);
 }
 .plus:active {
   transform: scale(0.92);
+}
+.plus:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
 }
 .mobileCart {
   position: fixed;
@@ -209,54 +303,68 @@
     max-width: calc(100% - 28px);
   }
 }
+@media (max-width: 760px) {
+  .tabs {
+    justify-content: flex-start;
+  }
+  .tab {
+    width: 86px;
+  }
+  .tabImg {
+    width: 54px;
+    height: 54px;
+  }
+  .tabLabel {
+    font-size: 12px;
+  }
+}
 @media (max-width: 600px) {
   .grid {
-    grid-template-columns: 1fr;
-    gap: 12px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .card {
+    border-radius: 18px;
   }
   .cardBtn {
-    display: grid;
-    grid-template-columns: 1fr 108px;
-    grid-template-rows: auto 1fr;
-    grid-template-areas:
-      "badges visual"
-      "body visual";
-    gap: 0 14px;
-    padding: 14px 14px 0 16px;
+    padding: 0 10px;
   }
-  .visual {
-    grid-area: visual;
-    aspect-ratio: 1;
-    border-radius: 14px;
+  .photo {
+    margin-top: 4px;
+  }
+  .img {
+    padding: 6px;
   }
   .badges {
-    grid-area: badges;
-    position: static;
+    top: 8px;
+    left: 8px;
   }
-  .badges:not(:empty) {
-    margin-bottom: 8px;
+  .badge {
+    padding: 3px 7px;
+    font-size: 9.5px;
   }
-  .body {
-    grid-area: body;
-    padding: 0;
-  }
-  .body h3 {
-    font-size: 24px;
-  }
-  .body p {
-    font-size: 13.5px;
+  .name {
+    font-size: 16px;
   }
   .foot {
-    padding: 10px 14px 14px 16px;
+    padding: 8px 10px 10px 12px;
   }
   .price {
-    font-size: 24px;
+    font-size: 15.5px;
   }
   .plus {
-    width: 42px;
-    height: 42px;
+    width: 36px;
+    height: 36px;
   }
   .card:hover {
     transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .img,
+  .plus,
+  .tabImg {
+    transition: none;
   }
 }

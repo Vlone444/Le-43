@@ -51,7 +51,7 @@ export const site = {
   },
 
   delivery: {
-    uberEats: "https://www.ubereats.com/fr/store/le-43/2ek8Y1BTTtiYFfupq_xKSg",
+    uberEats: "https://www.ubereats.com/fr/store/le-43/MdrHzcK_U6eEIXlQDT_CBw",
     deliveroo: "https://deliveroo.fr/fr/menu/nancy/jarville-la-malgrange/le-43-12-bis-rue-de-la-republique",
   },
 
