@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useCart } from "@/components/cart/CartProvider";
+import { PaymentLogos } from "@/components/cart/PaymentLogos";
 import { ProductVisual } from "@/components/neon/ProductVisual";
 import { fullAddress, site } from "@/content/site";
 import { canOrderNow, earliestPickup, formatTime, pickupSlots } from "@/lib/hours";
@@ -11,6 +12,18 @@ import { eur } from "@/lib/money";
 import { CartReview } from "./CartReview";
 import { SumUpCardWidget } from "./SumUpCardWidget";
 import s from "./CheckoutFlow.module.css";
+
+const Arrow = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M5 12h14M13 6l6 6-6 6" />
+  </svg>
+);
+const Lock = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <rect x="5" y="11" width="14" height="10" rx="2.5" />
+    <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+  </svg>
+);
 
 type Payment = { orderId: string; total: number; provider: "sumup" | "mock"; checkoutId?: string };
 const PROFILE_KEY = "le43-profile";
@@ -154,8 +167,10 @@ export function CheckoutFlow() {
 
   const summary = (
     <aside className={s.summary} aria-label="Récapitulatif">
-      <h2>Ta commande</h2>
-      <ul>
+      <h2>
+        Ta commande <span>({cart.count} article{cart.count > 1 ? "s" : ""})</span>
+      </h2>
+      <ul className={s.items}>
         {cart.lines.map((l) => (
           <li key={l.key}>
             <ProductVisual image={l.image} cutout={l.cutout} illustration={l.illustration} alt={l.name} className={s.thumb} sizes="56px" />
@@ -170,30 +185,39 @@ export function CheckoutFlow() {
         ))}
       </ul>
       <div className={s.total}>
-        <span>Total TTC</span>
+        <span>
+          <strong>Total</strong> TVA incluse
+        </span>
         <strong>{eur(payment?.total ?? cart.total)}</strong>
       </div>
       <p className={s.where}>
-        Retrait : <strong>Le 43</strong>, {fullAddress}
+        Retrait au comptoir : <strong>Le 43</strong>, {fullAddress}
       </p>
+      <p className={s.secure}>
+        <Lock />
+        Paiement sécurisé par {site.payment.provider}
+      </p>
+      <PaymentLogos methods={site.payment.methods} className={s.logos} />
     </aside>
   );
 
   if (payment) {
     return (
       <div className={s.layout}>
-        <section className={s.main} aria-labelledby="pay-title">
-          <p className="eyebrow">Étape 3 / 3</p>
-          <h1 id="pay-title" className={s.title}>
-            Paiement
-          </h1>
+        <section className={s.sheet} aria-labelledby="pay-title">
+          <div className={s.head}>
+            <p className={s.step}>Étape 3 / 3</p>
+            <h1 id="pay-title" className={s.title}>
+              Paiement
+            </h1>
+          </div>
           {payment.provider === "sumup" && payment.checkoutId ? (
             <div className={s.payBox}>
               <SumUpCardWidget checkoutId={payment.checkoutId} onSuccess={() => confirmAndGo(payment.orderId)} onFailure={(m) => setPayError(m)} />
             </div>
           ) : (
             <div className={s.mock}>
-              <span className="chip chip-neon-2">Mode simulation</span>
+              <span className={s.badge}>Mode simulation</span>
               <p>
                 SumUp n&apos;est pas encore connecté (clés API absentes) : <strong>aucun paiement réel</strong>. Ce mode permet de tester tout le
                 parcours, jusqu&apos;à l&apos;alarme en cuisine.
@@ -204,10 +228,11 @@ export function CheckoutFlow() {
                 <span>12/30</span>
               </div>
               <div className={s.mockBtns}>
-                <button type="button" className="btn btn-primary" disabled={busy} onClick={() => mockPay("success")}>
-                  Payer {eur(payment.total)} (simulation)
+                <button type="button" className={s.cta} disabled={busy} onClick={() => mockPay("success")}>
+                  Payer {eur(payment.total)} (test)
+                  <Arrow />
                 </button>
-                <button type="button" className="btn btn-ghost" disabled={busy} onClick={() => mockPay("fail")}>
+                <button type="button" className={s.ghost} disabled={busy} onClick={() => mockPay("fail")}>
                   Simuler un refus
                 </button>
               </div>
@@ -219,7 +244,10 @@ export function CheckoutFlow() {
               {payError}
             </p>
           )}
-          <p className={s.secure}>🔒 Paiement sécurisé par SumUp. Tes données bancaires ne transitent jamais par nos serveurs.</p>
+          <p className={s.secureNote}>
+            <Lock />
+            Paiement sécurisé par {site.payment.provider}. Tes données bancaires ne transitent jamais par nos serveurs.
+          </p>
         </section>
         {summary}
       </div>
@@ -238,14 +266,19 @@ export function CheckoutFlow() {
 
   return (
     <form className={s.layout} onSubmit={submit} noValidate>
-      <section className={s.main} aria-labelledby="co-title">
+      <section className={s.sheet} aria-labelledby="co-title">
         <button type="button" className={s.back} onClick={backToCart}>
-          ← Modifier le panier
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15 6l-6 6 6 6" />
+          </svg>
+          Modifier le panier
         </button>
-        <p className="eyebrow">Étape 2 / 3</p>
-        <h1 id="co-title" className={s.title}>
-          Tes infos
-        </h1>
+        <div className={s.head}>
+          <p className={s.step}>Étape 2 / 3</p>
+          <h1 id="co-title" className={s.title}>
+            Tes infos
+          </h1>
+        </div>
 
         <div className={s.fields}>
           <div className="field">
@@ -282,6 +315,7 @@ export function CheckoutFlow() {
             </p>
           )}
           <label className={`${s.radio} ${mode === "asap" ? s.on : ""} ${!openNow ? s.disabled : ""}`}>
+            <span className={s.dot} aria-hidden="true" />
             <input type="radio" name="pickup" checked={mode === "asap"} disabled={!openNow} onChange={() => setMode("asap")} />
             <span>
               <strong>Dès que possible</strong>
@@ -289,6 +323,7 @@ export function CheckoutFlow() {
             </span>
           </label>
           <label className={`${s.radio} ${mode === "slot" ? s.on : ""}`}>
+            <span className={s.dot} aria-hidden="true" />
             <input type="radio" name="pickup" checked={mode === "slot"} onChange={() => setMode("slot")} />
             <span>
               <strong>Choisir une heure</strong>
@@ -333,8 +368,9 @@ export function CheckoutFlow() {
           </p>
         )}
 
-        <button type="submit" className={`btn btn-primary btn-block ${s.submit}`} disabled={busy || (mode === "slot" && !slot) || (mode === "asap" && !openNow)}>
-          {busy ? "Un instant…" : `Continuer vers le paiement · ${eur(cart.total)}`}
+        <button type="submit" className={s.cta} disabled={busy || (mode === "slot" && !slot) || (mode === "asap" && !openNow)}>
+          {busy ? "Un instant…" : `Vers le paiement · ${eur(cart.total)}`}
+          {!busy && <Arrow />}
         </button>
       </section>
       {summary}
