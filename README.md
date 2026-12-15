@@ -48,7 +48,7 @@ Autres commandes : `npm run build` (build de production), `npm start` (serveur d
 | --- | --- |
 | `/` | Préchargement couronne → hero (PIZZA / BURGER / PANUOZZO qui glissent au scroll, « C'est royal », bouton « Voir la carte » avec le macaron « 100 % halal » en néon) → bandeau → manifeste (« Notre histoire », ancre `#notre-histoire`) → nos signatures → avis Google (3 rangées) → « Le 43, c'est ici » (carte zoomée sur le restaurant et le parking, photo de la devanture avec « S'y rendre », bulle parking avec son adresse et Google Maps) → footer |
 | `/contact` | Adresse et itinéraire, commande (sur place, Uber Eats, Deliveroo), horaires ; téléphone et réseaux affichés dès qu'ils sont renseignés dans `site.ts` |
-| `/commander` | La carte, présentation épurée façon fast-food : vignettes de catégories avec photo, cartes claires (grande photo détourée, nom, prix, bouton +) ; fiche produit avec description et options (formule menu, boisson, suppléments, sauce), panier |
+| `/commander` | La carte : titre « La carte », sous-titre « Envie d'être livré ? » avec les boutons Uber Eats et Deliveroo (logos simple-icons, CC0, `src/components/neon/DeliveryLogos.tsx`), puis présentation épurée façon fast-food : vignettes de catégories avec photo, cartes claires (grande photo détourée, nom, prix, bouton +) ; fiche produit avec description et options (formule menu, boisson, suppléments, sauce), panier |
 | `/commander/paiement` | Coordonnées, heure de retrait (dès que possible ou créneau), paiement SumUp |
 | `/commande/[id]` | Suivi de la commande en direct (reçue → en préparation → prête) |
 | `/cuisine` | Écran cuisine protégé par code : alarme, tickets, impression |

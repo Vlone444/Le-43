@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { DeliverooLogo, UberEatsLogo } from "@/components/neon/DeliveryLogos";
 import { NeonTrail } from "@/components/neon/NeonTrail";
 import { MenuBrowser } from "@/components/order/MenuBrowser";
 import { site } from "@/content/site";
@@ -15,28 +16,36 @@ export default function OrderPage() {
     <div className={s.page}>
       <NeonTrail headRatio={0.7} />
       <header className={`container ${s.head}`} data-trail="right" data-trail-offset="60">
-        <p className="eyebrow">Click &amp; collect</p>
-        <h1 className={s.title}>
-          La <span className="script neon-text-1">carte</span>
-        </h1>
-        <p className={s.lead}>Compose ta commande, paie en ligne en toute sécurité avec SumUp et récupère-la au comptoir.</p>
-        <ul className={s.infos}>
-          <li className="chip chip-neon-2">À emporter</li>
-          <li className="chip">Prêt en ~{site.ordering.prepMinutes} min</li>
-          <li className="chip">{site.address.street}</li>
-          <li className="chip">100 % halal</li>
-        </ul>
-        <p className={s.delivery}>
-          Envie d&apos;être livré ? Retrouve-nous sur{" "}
-          <a href={site.delivery.uberEats} target="_blank" rel="noopener noreferrer">
-            Uber Eats
-          </a>{" "}
-          et{" "}
-          <a href={site.delivery.deliveroo} target="_blank" rel="noopener noreferrer">
-            Deliveroo
-          </a>
-          .
-        </p>
+        <h1 className={s.title}>La carte</h1>
+        <div className={s.delivery}>
+          <p>Envie d&apos;être livré&nbsp;? Retrouve-nous sur Uber&nbsp;Eats et Deliveroo.</p>
+          <div className={s.apps}>
+            <a
+              className={`${s.app} ${s.uber}`}
+              href={site.delivery.uberEats}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Commander Le 43 sur Uber Eats (nouvel onglet)"
+            >
+              <span className={s.logo}>
+                <UberEatsLogo />
+              </span>
+              Uber Eats
+            </a>
+            <a
+              className={`${s.app} ${s.roo}`}
+              href={site.delivery.deliveroo}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Commander Le 43 sur Deliveroo (nouvel onglet)"
+            >
+              <span className={s.logo}>
+                <DeliverooLogo />
+              </span>
+              Deliveroo
+            </a>
+          </div>
+        </div>
       </header>
       <Suspense>
         <MenuBrowser />

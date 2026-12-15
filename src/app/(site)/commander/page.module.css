@@ -4,39 +4,85 @@
 }
 .head {
   position: relative;
-  padding-bottom: 40px;
+  padding-bottom: 36px;
 }
 .title {
-  margin-top: 14px;
   font-size: clamp(72px, 13vw, 180px);
 }
-.title :global(.script) {
-  font-size: 0.8em;
-  display: inline-block;
-  transform: rotate(-5deg);
-  padding: 0 0.1em;
-}
-.lead {
-  max-width: 50ch;
-  margin-top: 10px;
-  color: var(--text-2);
-  font-size: 17px;
-}
-.infos {
+
+/* Sous-titre livraison : texte + logos cliquables des plateformes */
+.delivery {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  margin: 22px 0 0;
-  padding: 0;
-  list-style: none;
+  align-items: center;
+  gap: 14px 22px;
+  margin-top: 14px;
 }
-.delivery {
-  margin-top: 18px;
-  font-size: 14px;
-  color: var(--muted);
+.delivery p {
+  margin: 0;
+  font-size: clamp(17px, 1.6vw, 21px);
+  font-weight: 600;
+  color: var(--text-2);
 }
-.delivery a {
+.apps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.app {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 6px 18px 6px 6px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 800;
   color: var(--text);
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration: none;
+  background: rgb(255 255 255 / 0.05);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition: transform 0.3s var(--ease-spring), box-shadow 0.2s, background 0.2s;
+}
+.logo {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: #fff;
+}
+.logo svg {
+  width: 22px;
+  height: 22px;
+}
+.uber .logo {
+  background: #06c167;
+}
+.roo .logo {
+  background: #00ccbc;
+}
+.uber .logo svg {
+  width: 24px;
+  height: 24px;
+}
+.app:hover {
+  transform: translateY(-2px);
+}
+.uber:hover {
+  background: color-mix(in srgb, #06c167 16%, transparent);
+  box-shadow: inset 0 0 0 1.5px #06c167;
+}
+.roo:hover {
+  background: color-mix(in srgb, #00ccbc 16%, transparent);
+  box-shadow: inset 0 0 0 1.5px #00ccbc;
+}
+.app:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app {
+    transition: none;
+  }
 }
