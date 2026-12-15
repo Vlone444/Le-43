@@ -74,8 +74,8 @@ export default function InfosPage() {
         <p className={s.lead}>Commander, se faire livrer, venir nous voir : tout ce qu&apos;il faut savoir avant de passer au 43.</p>
         <nav className={s.jump} aria-label="Sur cette page">
           <a href="#livraison">Livraison</a>
-          <a href="#venir">Adresse &amp; parking</a>
           <a href="#faq">Questions fréquentes</a>
+          <a href="#venir">Adresse &amp; parking</a>
           <a href="#conditions">Conditions</a>
         </nav>
       </header>
@@ -119,6 +119,23 @@ export default function InfosPage() {
         </div>
       </section>
 
+      {/* ── FAQ ───────────────────────────────────────────────── */}
+      <section id="faq" className={s.section} aria-labelledby="t-faq">
+        <h2 id="t-faq" className={s.h2}>
+          Questions fréquentes
+        </h2>
+        <div className={s.faq}>
+          {FAQ.map(({ q, a }) => (
+            <details key={q} className={s.qa}>
+              <summary>{q}</summary>
+              <p>{a}</p>
+            </details>
+          ))}
+        </div>
+        <p className={s.more}>
+          Une autre question ? <Link href="/contact">Contacte-nous</Link> ou passe nous voir, on t&apos;attend.
+        </p>
+      </section>
       {/* ── Adresse & parking ─────────────────────────────────── */}
       <section id="venir" className={s.section} aria-labelledby="t-venir">
         <h2 id="t-venir" className={s.h2}>
@@ -173,23 +190,6 @@ export default function InfosPage() {
         </div>
       </section>
 
-      {/* ── FAQ ───────────────────────────────────────────────── */}
-      <section id="faq" className={s.section} aria-labelledby="t-faq">
-        <h2 id="t-faq" className={s.h2}>
-          Questions fréquentes
-        </h2>
-        <div className={s.faq}>
-          {FAQ.map(({ q, a }) => (
-            <details key={q} className={s.qa}>
-              <summary>{q}</summary>
-              <p>{a}</p>
-            </details>
-          ))}
-        </div>
-        <p className={s.more}>
-          Une autre question ? <Link href="/contact">Contacte-nous</Link> ou passe nous voir, on t&apos;attend.
-        </p>
-      </section>
       {/* ── Conditions ────────────────────────────────────────── */}
       <section id="conditions" className={s.section} aria-labelledby="t-conditions">
         <h2 id="t-conditions" className={s.h2}>
