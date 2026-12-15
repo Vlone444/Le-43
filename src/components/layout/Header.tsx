@@ -18,7 +18,7 @@ const CARTE = categories;
 const LINKS = [
   { href: "/#nous-trouver", label: "Nous trouver" },
   { href: "/contact", label: "Contact" },
-  { href: "/#notre-histoire", label: "Notre histoire" },
+  { href: "/infos-pratiques", label: "Infos pratiques" },
 ];
 
 function scrollToTop() {
