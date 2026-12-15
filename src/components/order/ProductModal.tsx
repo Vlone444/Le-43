@@ -12,17 +12,23 @@ import s from "./ProductModal.module.css";
 export function ProductModal({
   product,
   initial,
+  initialQty = 1,
+  submitLabel = "Ajouter",
   onClose,
   onAdd,
 }: {
   product: Product;
   /** Choix pré-sélectionnés (ex. formule « menu ») */
   initial?: Selections;
+  /** Quantité de départ (modification d'un article du panier) */
+  initialQty?: number;
+  /** Libellé du bouton (« Enregistrer » quand on modifie un article du panier) */
+  submitLabel?: string;
   onClose: () => void;
   onAdd: (sel: Selections, qty: number) => void;
 }) {
   const [selections, setSelections] = useState<Selections>(() => ({ ...defaultSelections(product), ...initial }));
-  const [qty, setQty] = useState(1);
+  const [qty, setQty] = useState(initialQty);
   const [tried, setTried] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
 
@@ -122,7 +128,7 @@ export function ProductModal({
             </button>
           </div>
           <button type="button" className={`btn btn-primary ${s.add}`} onClick={submit}>
-            Ajouter · {eur(price)}
+            {submitLabel} · {eur(price)}
           </button>
         </div>
         {tried && errors.length > 0 && (

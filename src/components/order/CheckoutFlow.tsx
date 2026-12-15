@@ -8,6 +8,7 @@ import { ProductVisual } from "@/components/neon/ProductVisual";
 import { fullAddress, site } from "@/content/site";
 import { canOrderNow, earliestPickup, formatTime, pickupSlots } from "@/lib/hours";
 import { eur } from "@/lib/money";
+import { CartReview } from "./CartReview";
 import { SumUpCardWidget } from "./SumUpCardWidget";
 import s from "./CheckoutFlow.module.css";
 
@@ -29,6 +30,26 @@ export function CheckoutFlow() {
   const [error, setError] = useState<string | null>(null);
   const [payment, setPayment] = useState<Payment | null>(null);
   const [payError, setPayError] = useState<string | null>(null);
+  // Étape 1 : panier ; étape 2 : infos (#infos dans l'adresse, pour que « retour » ramène au panier) ; étape 3 : paiement
+  const [step, setStep] = useState<"cart" | "infos">("cart");
+
+  useEffect(() => {
+    const sync = () => setStep(window.location.hash === "#infos" ? "infos" : "cart");
+    sync();
+    window.addEventListener("popstate", sync);
+    return () => window.removeEventListener("popstate", sync);
+  }, []);
+
+  const goInfos = () => {
+    if (window.location.hash !== "#infos") window.history.pushState(null, "", "#infos");
+    setStep("infos");
+    window.scrollTo(0, 0);
+  };
+  const backToCart = () => {
+    if (window.location.hash === "#infos") window.history.back();
+    else setStep("cart");
+    window.scrollTo(0, 0);
+  };
 
   useEffect(() => {
     setNow(new Date());
@@ -56,9 +77,9 @@ export function CheckoutFlow() {
   if (!payment && cart.lines.length === 0) {
     return (
       <div className={s.empty}>
-        <p className="script neon-text-2">Panier vide</p>
-        <p>Ajoute quelques bonnes choses avant de passer au paiement.</p>
-        <Link href="/commander" className="btn btn-primary">
+        <p className={s.emptyTitle}>Ton panier est vide.</p>
+        <p>Ajoute quelques bonnes choses avant de commander.</p>
+        <Link href="/commander" className={s.emptyBtn}>
           Voir la carte
         </Link>
       </div>
@@ -162,7 +183,7 @@ export function CheckoutFlow() {
     return (
       <div className={s.layout}>
         <section className={s.main} aria-labelledby="pay-title">
-          <p className="eyebrow">Étape 2 / 2</p>
+          <p className="eyebrow">Étape 3 / 3</p>
           <h1 id="pay-title" className={s.title}>
             Paiement
           </h1>
@@ -205,10 +226,23 @@ export function CheckoutFlow() {
     );
   }
 
+  if (step === "cart") {
+    const closedNote =
+      now && !openNow
+        ? slots.length
+          ? `Le restaurant est fermé pour le moment : tu pourras choisir un créneau à partir de ${slots[0].label.toLowerCase()}.`
+          : "Le restaurant est fermé et aucun créneau n'est disponible pour le moment."
+        : null;
+    return <CartReview onNext={goInfos} closedNote={closedNote} />;
+  }
+
   return (
     <form className={s.layout} onSubmit={submit} noValidate>
       <section className={s.main} aria-labelledby="co-title">
-        <p className="eyebrow">Étape 1 / 2</p>
+        <button type="button" className={s.back} onClick={backToCart}>
+          ← Modifier le panier
+        </button>
+        <p className="eyebrow">Étape 2 / 3</p>
         <h1 id="co-title" className={s.title}>
           Tes infos
         </h1>

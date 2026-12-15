@@ -24,6 +24,8 @@ type CartContextValue = {
   add: (productId: string, selections: Selections, quantity: number) => void;
   setQuantity: (key: string, quantity: number) => void;
   remove: (key: string) => void;
+  /** Change les options (et la quantité) d'un article ; fusionne avec une ligne identique s'il y en a une */
+  update: (key: string, selections: Selections, quantity?: number) => void;
   clear: () => void;
   isOpen: boolean;
   open: () => void;
@@ -91,6 +93,24 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const remove = useCallback((key: string) => setItems((prev) => prev.filter((i) => i.key !== key)), []);
+
+  const update = useCallback((key: string, selections: Selections, quantity?: number) => {
+    setItems((prev) => {
+      const line = prev.find((i) => i.key === key);
+      const product = line && productsById.get(line.productId);
+      if (!line || !product) return prev;
+      const clean = cleanSelections(product, selections);
+      if (validateSelections(product, clean).length) return prev;
+      const qty = Math.min(20, Math.max(1, quantity ?? line.quantity));
+      const twin = prev.find((i) => i.key !== key && i.productId === line.productId && sameSelections(i.selections, clean));
+      if (twin) {
+        return prev
+          .filter((i) => i.key !== key)
+          .map((i) => (i === twin ? { ...i, quantity: Math.min(20, i.quantity + qty) } : i));
+      }
+      return prev.map((i) => (i.key === key ? { ...i, selections: clean, quantity: qty } : i));
+    });
+  }, []);
   const clear = useCallback(() => setItems([]), []);
 
   const lines = useMemo<CartLine[]>(
@@ -114,13 +134,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       add,
       setQuantity,
       remove,
+      update,
       clear,
       isOpen,
       open: () => setOpen(true),
       close: () => setOpen(false),
       lastAdded,
     }),
-    [items, lines, ready, add, setQuantity, remove, clear, isOpen, lastAdded],
+    [items, lines, ready, add, setQuantity, remove, update, clear, isOpen, lastAdded],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
