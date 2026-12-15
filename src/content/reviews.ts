@@ -49,5 +49,14 @@ export const reviewsRowB: Review[] = [
   { author: "Christine B.", rating: 5, date: "août 2026", text: "Très bon fast-food, très bon accueil , agréable, que ce soit les sandwichs, les pizzas et autre la quantité et la qualité sont là je recommande fortement" },
 ];
 
-/** Photos postées par les clients : aucune fournie pour l'instant (les exemples ne s'affichent pas). */
-export const reviewPhotos: ReviewPhoto[] = [];
+/** Photos postées par les clients (compressées en carré 560 px, WebP, dans /public/images/avis/). */
+export const reviewPhotos: ReviewPhoto[] = [
+  { src: "/images/avis/04-smash-burger.webp", caption: "Smash burger", author: "Photo client", illustration: "burger" },
+  { src: "/images/avis/02-panuzzo.webp", caption: "Panuozzo & frites", author: "Photo client", illustration: "panuozzo" },
+  { src: "/images/avis/03-pizza.webp", caption: "Pizza maison", author: "Photo client", illustration: "pizza" },
+  { src: "/images/avis/01-salade-panuzzo.webp", caption: "Panuozzo & salade burrata", author: "Photo client", illustration: "panuozzo" },
+  { src: "/images/avis/08-burger-frites.webp", caption: "Burger & frites maison", author: "Photo client", illustration: "fries" },
+  { src: "/images/avis/06-dessert.webp", caption: "Fondant au chocolat", author: "Photo client", illustration: "dessert" },
+  { src: "/images/avis/05-salade.webp", caption: "Salade burrata & panuozzo", author: "Photo client", illustration: "panuozzo" },
+  { src: "/images/avis/07-pizza-dessert-chocolat.webp", caption: "Pizza au chocolat", author: "Photo client", illustration: "dessert" },
+];

@@ -35,7 +35,7 @@ function PhotoCard({ p, i }: { p: ReviewPhoto; i: number }) {
     <figure className={s.photo} style={{ ["--tilt" as string]: `${i % 2 ? 2.5 : -2.5}deg` }}>
       <div className={s.photoImg}>
         {p.src ? (
-          <Image src={p.src} alt={p.caption} fill sizes="280px" />
+          <Image src={p.src} alt={`${p.caption} — photo d\u2019un client`} fill sizes="(max-width: 700px) 210px, 260px" />
         ) : (
           <NeonFood kind={p.illustration} tone={i % 2 ? 2 : 1} className={s.photoIcon} />
         )}
