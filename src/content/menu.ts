@@ -4,10 +4,10 @@
  *
  * Les prix sont en CENTIMES (1250 = 12,50 €).
  *
- * ⚠️ Base de départ : fiches Deliveroo / Uber Eats publiques (déc. 2026).
- *    Les prix des plateformes sont souvent majorés : faire valider chaque prix
- *    et chaque composition par le patron avant la mise en ligne.
- *    Les produits marqués `toConfirm: true` sont des exemples à remplacer.
+ * Source : la carte Uber Eats du 43 (noms, compositions, prix), fournie par le
+ *    restaurant en déc. 2026. Si les prix au comptoir diffèrent de ceux d'Uber
+ *    Eats, ce sont eux qu'il faut mettre ici.
+ *    Les produits marqués `toConfirm: true` ont une info manquante (badge « À confirmer »).
  *
  * Photos : déposez-les dans /public/images/menu/<id>.webp puis renseignez `image`.
  * Sans photo, une illustration néon est affichée automatiquement.
@@ -46,6 +46,8 @@ export type Product = {
   illustration: Illustration;
   badges?: Badge[];
   optionGroups?: OptionGroup[];
+  /** Sous-titre dans la page de la catégorie (ex. « Base tomate ») */
+  section?: string;
   /** Produit d'exemple ou info non vérifiée */
   toConfirm?: boolean;
   /** Masquer temporairement (rupture) */
@@ -66,38 +68,53 @@ export const categories: Category[] = [
   { id: "panuozzo", name: "Panuozzo", tagline: "Pâte à pizza maison, cuite sur place, garnie généreusement.", illustration: "panuozzo" },
   { id: "pizzas", name: "Pizzas", tagline: "29 cm, pâte maison, base tomate ou crème.", illustration: "pizza" },
   { id: "salades", name: "Salades", tagline: "Fraîches et généreuses.", illustration: "salad" },
-  { id: "accompagnements-desserts", name: "Accompagnements & desserts", tagline: "Pour accompagner, et pour finir en beauté.", illustration: "fries" },
+  { id: "accompagnements-desserts", name: "Accompagnements & desserts", tagline: "Frites maison, snacking, et de quoi finir en beauté.", illustration: "fries" },
   { id: "boissons", name: "Boissons", tagline: "Bien frais, à côté.", illustration: "drink" },
 ];
 
 /* ─── Groupes d'options réutilisables ───────────────────────────────────── */
 
-const DRINKS: OptionChoice[] = [
-  { id: "coca", label: "Coca-Cola 33cl" },
-  { id: "coca-zero", label: "Coca-Cola Zéro 33cl" },
-  { id: "fanta", label: "Fanta Orange 33cl" },
-  { id: "oasis", label: "Oasis Tropical 33cl" },
-  { id: "ice-tea", label: "Ice Tea Pêche 33cl" },
-  { id: "eau", label: "Eau minérale 50cl" },
+/** Canettes 33 cl : à l'unité et au choix dans les menus burgers. */
+const CANS: OptionChoice[] = [
+  { id: "coca", label: "Coca-Cola" },
+  { id: "coca-zero", label: "Coca-Cola zéro" },
+  { id: "coca-cherry", label: "Coca-Cola cherry" },
+  { id: "coca-vanille", label: "Coca-Cola vanille" },
+  { id: "fanta-orange", label: "Fanta orange" },
+  { id: "fanta-dragon", label: "Fanta fruit du dragon" },
+  { id: "oasis-tropical", label: "Oasis tropical" },
+  { id: "oasis-pomme-poire", label: "Oasis pomme poire" },
+  { id: "oasis-pomme-cassis", label: "Oasis pomme cassis" },
+  { id: "oasis-tea-peche", label: "Oasis tea pêche" },
+  { id: "7up", label: "7 Up" },
+  { id: "7up-cherry", label: "7 Up cherry" },
+  { id: "7up-mojito", label: "7 Up mojito" },
+  { id: "perrier", label: "Perrier" },
+  { id: "san-pellegrino", label: "San Pellegrino limonata" },
+  { id: "canada-dry", label: "Canada Dry" },
 ];
 
-const burgerFormula: OptionGroup = {
-  id: "formule",
-  label: "Formule",
-  type: "single",
-  required: true,
-  choices: [
-    { id: "seul", label: "Burger seul" },
-    { id: "menu", label: "En menu : frites + boisson", price: 350 }, // À CONFIRMER
-  ],
-};
+/** Formule d'un burger : seul, ou en menu (frites maison + boisson 33 cl).
+ *  `menuExtra` = prix du menu − prix du burger seul (centimes), d'après la carte Uber Eats. */
+function burgerFormula(menuExtra: number): OptionGroup {
+  return {
+    id: "formule",
+    label: "Formule",
+    type: "single",
+    required: true,
+    choices: [
+      { id: "seul", label: "Burger seul" },
+      { id: "menu", label: "En menu : frites maison + boisson 33 cl", price: menuExtra },
+    ],
+  };
+}
 
 const menuDrink: OptionGroup = {
   id: "boisson",
-  label: "Boisson du menu",
+  label: "Boisson du menu (33 cl)",
   type: "single",
   required: true,
-  choices: DRINKS,
+  choices: CANS,
   visibleWhen: { group: "formule", choice: "menu" },
 };
 
@@ -115,19 +132,15 @@ const burgerExtras: OptionGroup = {
   ],
 };
 
-const burgerSauce: OptionGroup = {
-  id: "sauce",
-  label: "Sauce",
-  type: "single",
-  required: true,
-  choices: [
-    { id: "le43", label: "Sauce Le 43 (maison)" },
-    { id: "burger", label: "Sauce burger" },
-    { id: "algerienne", label: "Algérienne" },
-    { id: "samourai", label: "Samouraï" },
-    { id: "bbq", label: "Barbecue" },
-  ],
-};
+const SAUCES: OptionChoice[] = [
+  { id: "le43", label: "Sauce Le 43 (maison)" },
+  { id: "burger", label: "Sauce burger" },
+  { id: "algerienne", label: "Algérienne" },
+  { id: "samourai", label: "Samouraï" },
+  { id: "bbq", label: "Barbecue" },
+];
+
+const sauceChoice: OptionGroup = { id: "sauce", label: "Sauce", type: "single", required: true, choices: SAUCES };
 
 const pizzaExtras: OptionGroup = {
   id: "supplements",
@@ -156,262 +169,157 @@ const panuozzoExtras: OptionGroup = {
 
 /* ─── Produits ──────────────────────────────────────────────────────────── */
 
+const burger = (p: Omit<Product, "category" | "illustration" | "optionGroups">, menuExtra: number): Product => ({
+  ...p,
+  category: "smash-burgers",
+  illustration: "burger",
+  optionGroups: [burgerFormula(menuExtra), menuDrink, burgerExtras],
+});
+
+const panuozzo = (p: Omit<Product, "category" | "illustration" | "price"> & { price?: number }, groups: OptionGroup[] = [sauceChoice]): Product => ({
+  price: 990,
+  ...p,
+  category: "panuozzo",
+  illustration: "panuozzo",
+  optionGroups: [...groups, panuozzoExtras],
+});
+
+const pizza = (section: "Base tomate" | "Base crème", id: string, name: string, description: string, price: number, badges?: Badge[]): Product => ({
+  id,
+  category: "pizzas",
+  section,
+  name,
+  description,
+  price,
+  illustration: "pizza",
+  badges,
+  optionGroups: [pizzaExtras],
+});
+
+const side = (p: Omit<Product, "category">): Product => ({ ...p, category: "accompagnements-desserts" });
+
 export const products: Product[] = [
-  // Smash burgers
-  {
-    id: "le-43-authentique",
-    category: "smash-burgers",
-    name: "Le 43 Authentique",
-    description: "2 steaks smashés, cheddar, bacon de bœuf fumé, œuf, oignons, pickles, sauce Le 43.",
-    price: 1400,
-    illustration: "burger",
-    badges: ["signature"],
-    optionGroups: [burgerFormula, menuDrink, burgerExtras],
-  },
-  {
-    id: "double-cheese",
-    category: "smash-burgers",
-    name: "Double Cheese",
-    description: "2 steaks smashés, double cheddar fondu, oignons, pickles.",
-    price: 1150,
-    illustration: "burger",
-    badges: ["populaire"],
-    optionGroups: [burgerFormula, menuDrink, burgerSauce, burgerExtras],
-  },
-  {
-    id: "le-bacon",
-    category: "smash-burgers",
-    name: "Le Bacon",
-    description: "Steaks smashés, cheddar, bacon de bœuf croustillant, oignons caramélisés.",
-    price: 1250,
-    illustration: "burger",
-    optionGroups: [burgerFormula, menuDrink, burgerSauce, burgerExtras],
-    toConfirm: true,
-  },
-  {
-    id: "le-spicy",
-    category: "smash-burgers",
-    name: "Le Spicy",
-    description: "Steaks smashés, cheddar, jalapeños, oignons, sauce piquante.",
-    price: 1250,
-    illustration: "burger",
-    badges: ["epice"],
-    optionGroups: [burgerFormula, menuDrink, burgerExtras],
-    toConfirm: true,
-  },
-  {
-    id: "le-crispy",
-    category: "smash-burgers",
-    name: "Le Crispy",
-    description: "Poulet croustillant, cheddar, salade, sauce maison.",
-    price: 1250,
-    illustration: "burger",
-    optionGroups: [burgerFormula, menuDrink, burgerSauce, burgerExtras],
-    toConfirm: true,
-  },
-  {
-    id: "le-kiri",
-    category: "smash-burgers",
-    name: "Le Kiri",
-    description: "Steaks smashés, Kiri fondant, cheddar, oignons.",
-    price: 1250,
-    illustration: "burger",
-    optionGroups: [burgerFormula, menuDrink, burgerSauce, burgerExtras],
-    toConfirm: true,
-  },
-  {
-    id: "chevre-miel",
-    category: "smash-burgers",
-    name: "Chèvre Miel",
-    description: "Steaks smashés, chèvre, miel, oignons caramélisés.",
-    price: 1250,
-    illustration: "burger",
-    optionGroups: [burgerFormula, menuDrink, burgerSauce, burgerExtras],
-    toConfirm: true,
-  },
-  {
-    id: "petit-cheese",
-    category: "smash-burgers",
-    name: "Petit Cheese",
-    description: "1 steak smashé, cheddar, oignons, pickles.",
-    price: 715,
-    illustration: "burger",
-    optionGroups: [burgerFormula, menuDrink, burgerSauce, burgerExtras],
-  },
-  {
-    id: "menu-etudiant",
-    category: "smash-burgers",
-    name: "Menu Étudiant",
-    description: "Petit Cheese + frites + boisson. Sur présentation de la carte étudiante au retrait.",
-    price: 890,
+  // Smash burgers — le menu (frites maison + boisson 33 cl) est une option de chaque burger
+  burger({ id: "le-43-authentique", name: "Le 43 burger", description: "2 steaks smashés, Cheddar, bacon fumé, œuf au plat, oignons, cornichons et sauces Le 43.", price: 1500, badges: ["signature"] }, 250),
+  burger({ id: "double-cheese", name: "Double cheeseburger", description: "2 steaks smashés, Cheddar, oignons rouges, ketchup et mayonnaise.", price: 1150, badges: ["populaire"] }, 350),
+  burger({ id: "montagnard", name: "Montagnard burger", description: "2 steaks smashés, raclette, lardons et oignons.", price: 1550, badges: ["populaire"] }, 150),
+  burger({ id: "le-bacon", name: "Bacon burger", description: "2 steaks smashés, Cheddar, bacon fumé, tomates, cornichons et sauce burger.", price: 1430 }, 170),
+  burger({ id: "le-spicy", name: "Spicy burger", description: "2 steaks smashés, Cheddar, jalapeños, oignons rouges et sauce spicy.", price: 1430, badges: ["epice"] }, 170),
+  burger({ id: "le-crispy", name: "Crispy burger", description: "Poulet pané, Cheddar, tomates, oignons rouges et sauce deluxe.", price: 1430 }, 170),
+  burger({ id: "chevre-miel", name: "Burger chèvre miel", description: "2 steaks smashés, fromage de chèvre Président, miel, oignons rouges et sauce moutarde miel.", price: 1550 }, 150),
+  burger({ id: "le-kiri", name: "Burger Kiri", description: "2 steaks smashés, Kiri, oignons rouges et sauce fromagère.", price: 1290 }, 350),
+  burger({ id: "petit-cheese", name: "Petit cheeseburger", description: "1 steak smashé, Cheddar et sauce burger.", price: 630, badges: ["populaire"] }, 270),
+
+  // Panuozzo (sauce au choix)
+  panuozzo(
+    { id: "panuozzo-poulet", name: "Panuozzo poulet", description: "Poulet mariné tandoori ou curry, salade, tomates, oignons et sauce au choix.", badges: ["populaire"] },
+    [{ id: "marinade", label: "Marinade du poulet", type: "single", required: true, choices: [{ id: "tandoori", label: "Tandoori" }, { id: "curry", label: "Curry" }] }, sauceChoice],
+  ),
+  panuozzo({ id: "panuozzo-kefta", name: "Panuozzo kefta", description: "Kefta de veau, salade, tomates, oignons et sauce au choix." }),
+  panuozzo({ id: "panuozzo-merguez", name: "Panuozzo merguez", description: "Merguez, salade, tomates, oignons et sauce au choix." }),
+  panuozzo({ id: "panuozzo-noix-de-veau", name: "Panuozzo noix de veau", description: "Noix de veau, salade, tomates, oignons et sauce au choix.", price: 1050 }),
+  panuozzo({ id: "panuozzo-poulet-cesar", name: "Panuozzo poulet César", description: "Poulet pané, salade, tomates, oignons, sauce César et Parmesan râpé." }, []),
+
+  // Pizzas
+  pizza("Base tomate", "pizza-margherita", "Pizza Margherita", "Mozzarella, basilic et origan.", 1100, ["populaire"]),
+  pizza("Base tomate", "pizza-regina", "Pizza Régina", "Mozzarella, jambon et champignons.", 1150, ["populaire"]),
+  pizza("Base tomate", "pizza-napolitaine", "Pizza napolitaine", "Mozzarella, anchois, câpres, olives et origan.", 1150),
+  pizza("Base tomate", "pizza-campagnarde", "Pizza campagnarde", "Mozzarella, jambon, lardons, champignons et oignons.", 1150),
+  pizza("Base tomate", "pizza-chevre-miel", "Pizza chèvre miel", "Mozzarella, chèvre, miel et noix.", 1100),
+  pizza("Base tomate", "pizza-calzone", "Pizza calzone", "Mozzarella, jambon, champignons et œuf.", 1180),
+  pizza("Base tomate", "pizza-kebab", "Pizza kebab", "Mozzarella, viande kebab, oignons et sauce blanche.", 1200),
+  pizza("Base tomate", "pizza-orientale", "Pizza orientale", "Mozzarella, merguez, poivrons et oignons.", 1200),
+  pizza("Base tomate", "pizza-nicoise", "Pizza niçoise", "Mozzarella, thon, anchois, oignons, olives et origan.", 1200),
+  pizza("Base tomate", "pizza-4-fromages", "Pizza 4 fromages", "Mozzarella, chèvre, bleu et Emmental.", 1200),
+  pizza("Base tomate", "pizza-burger", "Pizza burger", "Mozzarella, viande hachée, oignons, Cheddar et sauce burger.", 1250),
+  pizza("Base tomate", "pizza-chicken-bbq", "Pizza chicken bbq", "Mozzarella, poulet, oignons rouges et sauce BBQ.", 1250),
+  pizza("Base crème", "pizza-flamme", "Pizza flamme", "Mozzarella, lardons et oignons.", 1050, ["populaire"]),
+  pizza("Base crème", "pizza-saumon", "Pizza saumon", "Mozzarella, saumon fumé, oignons rouges et aneth.", 1200, ["populaire"]),
+  pizza("Base crème", "pizza-savoyarde", "Pizza savoyarde", "Mozzarella, pommes de terre, lardons, Reblochon et oignons.", 1200),
+  pizza("Base crème", "pizza-raclette", "Pizza raclette", "Mozzarella, pommes de terre, lardons et raclette.", 1200),
+  pizza("Base crème", "pizza-cremeuse", "Pizza crémeuse", "Mozzarella, pommes de terre, jambon, Camembert et oignons.", 1200),
+  pizza("Base crème", "pizza-chevre-creme", "Pizza chèvre crème", "Mozzarella, chèvre, miel et noix.", 1250),
+
+  // Salades
+  { id: "salade-chevre", category: "salades", name: "Salade chèvre chaud", description: "Salade, chèvre chaud, miel, noix, tomates et sauce miel.", price: 890, illustration: "salad", badges: ["populaire"] },
+  { id: "salade-thon", category: "salades", name: "Salade thon", description: "Salade, maïs, thon, tomates et sauce cocktail.", price: 890, illustration: "salad" },
+  { id: "salade-cesar", category: "salades", name: "Salade César", description: "Poulet, croûtons, Parmesan, oignons et sauce César.", price: 890, illustration: "salad" },
+
+  // Accompagnements & desserts
+  side({ id: "frites", section: "Accompagnements", name: "Frites maison", description: "Portion de frites maison.", price: 400, illustration: "fries" }),
+  side({ id: "frites-cheddar", section: "Accompagnements", name: "Frites Cheddar", description: "Frites maison nappées de Cheddar.", price: 450, illustration: "fries" }),
+  side({ id: "frites-cheddar-bacon", section: "Accompagnements", name: "Frites Cheddar bacon", description: "Frites maison, Cheddar et bacon.", price: 550, illustration: "fries" }),
+  // Snacking : « nombre de pièces au choix » sur Uber Eats — quantités et prix par quantité à fournir
+  side({ id: "mozzarella-sticks", section: "Snacking", name: "Mozzarella sticks", description: "Nombre de pièces au choix.", price: 500, illustration: "fries", badges: ["populaire"], toConfirm: true }),
+  side({ id: "tenders", section: "Snacking", name: "Tenders", description: "Nombre de pièces au choix.", price: 600, illustration: "fries", badges: ["populaire"], toConfirm: true }),
+  side({ id: "wings", section: "Snacking", name: "Wings", description: "Nombre de pièces au choix.", price: 490, illustration: "fries", toConfirm: true }),
+  side({ id: "onion-rings", section: "Snacking", name: "Onion rings", description: "Nombre de pièces au choix.", price: 450, illustration: "fries", toConfirm: true }),
+  side({ id: "nuggets", section: "Snacking", name: "Nuggets", description: "Nombre de pièces au choix.", price: 350, illustration: "fries", toConfirm: true }),
+  side({
+    id: "box-mixte",
+    section: "Snacking",
+    name: "Box mixte",
+    description: "4 tenders, 4 wings, 4 Mozzarella sticks, frites et 2 sauces au choix.",
+    price: 1590,
     illustration: "fries",
-    badges: ["etudiant"],
-    optionGroups: [{ ...menuDrink, visibleWhen: undefined, label: "Boisson" }],
-  },
-
-  // Panuozzo
-  {
-    id: "panuozzo-curry",
-    category: "panuozzo",
-    name: "Panuozzo Curry",
-    description: "Pâte à pizza maison cuite sur place, poulet mariné au curry, mozzarella, crème.",
-    price: 1250,
-    illustration: "panuozzo",
-    badges: ["populaire"],
-    optionGroups: [panuozzoExtras],
-    toConfirm: true,
-  },
-  {
-    id: "panuozzo-kebab",
-    category: "panuozzo",
-    name: "Panuozzo Kebab",
-    description: "Pâte à pizza maison cuite sur place, viande kebab, mozzarella, oignons, sauce blanche.",
-    price: 1290,
-    illustration: "panuozzo",
-    optionGroups: [panuozzoExtras],
-    toConfirm: true,
-  },
-
-  // Pizzas (29 cm)
-  {
-    id: "pizza-regina",
-    category: "pizzas",
-    name: "Regina",
-    description: "Base tomate, mozzarella, jambon de dinde, champignons.",
-    price: 1350,
-    illustration: "pizza",
-    optionGroups: [pizzaExtras],
-    toConfirm: true,
-  },
-  {
-    id: "pizza-burger",
-    category: "pizzas",
-    name: "Pizza Burger",
-    description: "Base tomate, mozzarella, viande hachée, cheddar, oignons, sauce burger.",
-    price: 1250,
-    illustration: "pizza",
-    badges: ["nouveau"],
-    optionGroups: [pizzaExtras],
-    toConfirm: true,
-  },
-  {
-    id: "pizza-kebab",
-    category: "pizzas",
-    name: "Kebab",
-    description: "Base tomate, mozzarella, viande kebab, oignons, sauce blanche.",
-    price: 1450,
-    illustration: "pizza",
-    optionGroups: [pizzaExtras],
-    toConfirm: true,
-  },
-  {
-    id: "pizza-savoyarde",
-    category: "pizzas",
-    name: "Savoyarde",
-    description: "Base crème, mozzarella, pommes de terre, lardons de dinde, reblochon.",
-    price: 1450,
-    illustration: "pizza",
-    optionGroups: [pizzaExtras],
-    toConfirm: true,
-  },
-  {
-    id: "pizza-campagnarde",
-    category: "pizzas",
-    name: "Campagnarde",
-    description: "Base crème, mozzarella, poulet, pommes de terre, oignons.",
-    price: 1450,
-    illustration: "pizza",
-    optionGroups: [pizzaExtras],
-    toConfirm: true,
-  },
-  {
-    id: "pizza-saumon",
-    category: "pizzas",
-    name: "Saumon",
-    description: "Base crème, mozzarella, saumon, citron, aneth.",
-    price: 1450,
-    illustration: "pizza",
-    optionGroups: [pizzaExtras],
-    toConfirm: true,
-  },
-
-  // Salades — EXEMPLES : à remplacer par les vraies salades du 43
-  {
-    id: "salade-cesar",
-    category: "salades",
-    name: "Salade César",
-    description: "Exemple — à remplacer par les vraies salades du 43.",
-    price: 900,
-    illustration: "salad",
-    toConfirm: true,
-  },
-  {
-    id: "salade-chevre",
-    category: "salades",
-    name: "Salade chèvre chaud",
-    description: "Exemple — à remplacer par les vraies salades du 43.",
-    price: 900,
-    illustration: "salad",
-    toConfirm: true,
-  },
-
-  // Accompagnements & desserts — desserts : EXEMPLES, aucun trouvé sur les fiches publiques
-  {
-    id: "frites",
-    category: "accompagnements-desserts",
-    name: "Frites maison",
-    description: "Portion de frites croustillantes.",
-    price: 300,
-    illustration: "fries",
-    toConfirm: true,
-  },
-  {
-    id: "tiramisu",
-    category: "accompagnements-desserts",
-    name: "Tiramisu maison",
-    description: "Exemple — à remplacer par les vrais desserts du 43.",
-    price: 400,
-    illustration: "dessert",
-    toConfirm: true,
-  },
-  {
-    id: "cookie",
-    category: "accompagnements-desserts",
-    name: "Cookie géant",
-    description: "Exemple — à remplacer par les vrais desserts du 43.",
-    price: 300,
-    illustration: "dessert",
-    toConfirm: true,
-  },
-  {
-    id: "fondant",
-    category: "accompagnements-desserts",
-    name: "Fondant au chocolat",
-    description: "Exemple — à remplacer par les vrais desserts du 43.",
-    price: 400,
-    illustration: "dessert",
-    toConfirm: true,
-  },
+    optionGroups: [{ id: "sauces", label: "2 sauces au choix", type: "multi", max: 2, choices: SAUCES }],
+  }),
+  side({ id: "fondant", section: "Desserts", name: "Fondant chocolat", description: "Servi avec crème anglaise, chantilly et coulis de fruit.", price: 550, illustration: "dessert", badges: ["populaire"] }),
+  side({ id: "tarte-citron", section: "Desserts", name: "Tarte au citron", description: "Tarte au citron.", price: 550, illustration: "dessert" }),
+  side({ id: "tarte-daim", section: "Desserts", name: "Tarte Daim", description: "Tarte au Daim.", price: 550, illustration: "dessert" }),
 
   // Boissons
   {
     id: "canette",
     category: "boissons",
-    name: "Canette 33cl",
-    description: "Coca-Cola, Coca Zéro, Fanta, Oasis ou Ice Tea.",
-    price: 200,
+    name: "Canette 33 cl",
+    description: "Coca-Cola, Fanta, Oasis, 7 Up, Perrier, San Pellegrino, Canada Dry…",
+    price: 290,
     illustration: "drink",
-    optionGroups: [{ id: "boisson", label: "Boisson", type: "single", required: true, choices: DRINKS.filter((d) => d.id !== "eau") }],
-    toConfirm: true,
+    optionGroups: [{ id: "boisson", label: "Boisson", type: "single", required: true, choices: CANS }],
   },
   {
     id: "eau",
     category: "boissons",
-    name: "Eau minérale 50cl",
-    description: "Plate.",
-    price: 150,
+    name: "Eau 50 cl",
+    description: "Cristaline, Volvic citron ou Volvic exotique.",
+    price: 290,
     illustration: "drink",
-    toConfirm: true,
+    optionGroups: [
+      {
+        id: "boisson",
+        label: "Boisson",
+        type: "single",
+        required: true,
+        choices: [
+          { id: "cristaline", label: "Cristaline" },
+          { id: "volvic-citron", label: "Volvic citron" },
+          { id: "volvic-exotique", label: "Volvic exotique" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "red-bull",
+    category: "boissons",
+    name: "Red Bull",
+    description: "Standard, agrumes, pêche blanche ou abricot.",
+    price: 300,
+    illustration: "drink",
+    optionGroups: [
+      {
+        id: "boisson",
+        label: "Parfum",
+        type: "single",
+        required: true,
+        choices: [
+          { id: "standard", label: "Standard" },
+          { id: "agrumes", label: "Agrumes" },
+          { id: "peche-blanche", label: "Pêche blanche" },
+          { id: "abricot", label: "Abricot" },
+        ],
+      },
+    ],
   },
 ];
 
@@ -422,11 +330,35 @@ export const categoriesById = new Map(categories.map((c) => [c.id, c]));
 /** URL de la page d'une catégorie (une page par catégorie). */
 export const categoryHref = (id: CategoryId) => `/commander/${id}`;
 
-/** URL de la fiche d'un produit (ouvre la fenêtre du produit sur la page de sa catégorie). */
-export function productHref(id: string) {
+/** URL de la fiche d'un produit (ouvre la fenêtre du produit sur la page de sa catégorie).
+ *  `menu` : burger avec la formule « en menu » déjà choisie. */
+export function productHref(id: string, opts?: { menu?: boolean }) {
   const p = productsById.get(id);
-  return p ? `${categoryHref(p.category)}?produit=${p.id}` : "/commander";
+  if (!p) return "/commander";
+  return `${categoryHref(p.category)}?produit=${p.id}${opts?.menu ? "&formule=menu" : ""}`;
 }
+
+/** Prix « en menu » d'un burger (burger + supplément de la formule), sinon prix seul. */
+export function menuPrice(p: Product) {
+  const extra = p.optionGroups?.find((g) => g.id === "formule")?.choices.find((c) => c.id === "menu")?.price ?? 0;
+  return p.price + extra;
+}
+
+/** « Articles en vedette » d'Uber Eats, dans le même ordre (les 3 premiers : les plus aimés). */
+export const FEATURED: { id: string; menu?: boolean }[] = [
+  { id: "double-cheese" },
+  { id: "montagnard" },
+  { id: "panuozzo-poulet" },
+  { id: "frites" },
+  { id: "petit-cheese" },
+  { id: "mozzarella-sticks" },
+  { id: "le-bacon", menu: true },
+  { id: "le-43-authentique", menu: true },
+  { id: "panuozzo-noix-de-veau" },
+  { id: "panuozzo-kefta" },
+  { id: "le-kiri", menu: true },
+  { id: "montagnard", menu: true },
+];
 
 export function productsByCategory(id: CategoryId) {
   return products.filter((p) => p.category === id && !p.unavailable);
@@ -441,4 +373,4 @@ export const BADGE_LABELS: Record<Badge, string> = {
 };
 
 /** « Nos signatures » sur l'accueil : deux smash, un panuozzo, une pizza (À CONFIRMER par Le 43). */
-export const SIGNATURE_IDS = ["le-43-authentique", "double-cheese", "panuozzo-curry", "pizza-burger"];
+export const SIGNATURE_IDS = ["le-43-authentique", "double-cheese", "panuozzo-poulet", "pizza-burger"];

@@ -30,8 +30,8 @@ export type ReviewPhoto = {
 export const reviewsRowA: Review[] = [
   { author: "Client Google", rating: 5, date: "il y a 1 semaine", text: "Le smash est parfait, croûte bien caramélisée et la sauce maison… on revient chaque semaine.", sample: true },
   { author: "Client Google", rating: 5, date: "il y a 3 semaines", text: "Meilleur burger halal du coin. Accueil top et c'est prêt rapidement.", sample: true },
-  { author: "Client Google", rating: 5, date: "il y a 1 mois", text: "Le 43 Authentique avec l'œuf, une dinguerie. Les frites sont bien croustillantes.", sample: true },
-  { author: "Client Google", rating: 5, date: "il y a 2 mois", text: "Le panuozzo curry est incroyable, la pâte est faite maison et ça se sent.", sample: true },
+  { author: "Client Google", rating: 5, date: "il y a 1 mois", text: "Le 43 burger avec l'œuf au plat, une dinguerie. Les frites sont bien croustillantes.", sample: true },
+  { author: "Client Google", rating: 5, date: "il y a 2 mois", text: "Le panuozzo poulet curry est incroyable, la pâte est faite maison et ça se sent.", sample: true },
   { author: "Client Google", rating: 4, date: "il y a 2 mois", text: "Très bon rapport qualité-prix, gros portions. Un peu d'attente le samedi soir mais ça vaut le coup.", sample: true },
   { author: "Client Google", rating: 5, date: "il y a 3 mois", text: "Propre, rapide, et les pizzas sont généreuses. Le parking juste à côté c'est pratique.", sample: true },
 ];
@@ -46,10 +46,10 @@ export const reviewsRowB: Review[] = [
 ];
 
 export const reviewPhotos: ReviewPhoto[] = [
-  { caption: "Le 43 Authentique", author: "Photo client", illustration: "burger", sample: true },
+  { caption: "Le 43 burger", author: "Photo client", illustration: "burger", sample: true },
   { caption: "Pizza Kebab", author: "Photo client", illustration: "pizza", sample: true },
-  { caption: "Panuozzo Curry", author: "Photo client", illustration: "panuozzo", sample: true },
-  { caption: "Double Cheese + frites", author: "Photo client", illustration: "fries", sample: true },
+  { caption: "Panuozzo poulet", author: "Photo client", illustration: "panuozzo", sample: true },
+  { caption: "Double cheeseburger + frites", author: "Photo client", illustration: "fries", sample: true },
   { caption: "Tiramisu", author: "Photo client", illustration: "dessert", sample: true },
   { caption: "Le Spicy", author: "Photo client", illustration: "burger", sample: true },
   { caption: "Regina", author: "Photo client", illustration: "pizza", sample: true },

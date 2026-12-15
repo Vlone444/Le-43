@@ -11,6 +11,9 @@ import {
   categories,
   categoriesById,
   categoryHref,
+  FEATURED,
+  menuPrice,
+  productHref,
   productsByCategory,
   productsById,
   type CategoryId,
@@ -19,7 +22,7 @@ import {
 } from "@/content/menu";
 import { site } from "@/content/site";
 import { eur } from "@/lib/money";
-import { defaultSelections, validateSelections } from "@/lib/pricing";
+import { defaultSelections, type Selections } from "@/lib/pricing";
 import { ProductModal } from "./ProductModal";
 import s from "./MenuBrowser.module.css";
 
@@ -80,6 +83,41 @@ function CategoryTabs({ active }: { active: CategoryId }) {
   );
 }
 
+/** « En vedette » : les articles mis en avant sur Uber Eats, dans le même ordre. */
+export function Featured() {
+  const items = FEATURED.flatMap((f) => {
+    const p = productsById.get(f.id);
+    return p && !p.unavailable ? [{ ...f, p }] : [];
+  });
+  if (!items.length) return null;
+  return (
+    <section className={s.featured} aria-labelledby="vedette-title">
+      <div className="container">
+        <h2 id="vedette-title" className={s.featuredTitle} data-reveal>
+          En vedette
+        </h2>
+      </div>
+      <ol className={`container ${s.featuredRow}`}>
+        {items.map(({ p, menu }, i) => {
+          const name = !menu ? p.name : `Menu ${p.name.startsWith("Le 43") ? p.name : p.name.charAt(0).toLowerCase() + p.name.slice(1)}`;
+          return (
+            <li key={`${p.id}-${menu ? "menu" : "seul"}`}>
+              <Link href={productHref(p.id, { menu })} className={s.feat}>
+                <span className={s.featPhoto}>
+                  <Visual image={p.image} illustration={p.illustration} alt="" sizes="200px" />
+                </span>
+                {i < 3 && <span className={s.featRank}>N°{i + 1} le plus aimé</span>}
+                <strong className={s.featName}>{name}</strong>
+                <span className={s.featPrice}>{eur(menu ? menuPrice(p) : p.price)}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
 /** Accueil de la carte : une grande vignette par catégorie, chacune mène à sa page. */
 export function CategoryGrid() {
   const router = useRouter();
@@ -127,10 +165,17 @@ export function MenuBrowser({ categoryId }: { categoryId: CategoryId }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const [open, setOpen] = useState<Product | null>(null);
+  const [open, setOpen] = useState<{ product: Product; initial?: Selections } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const category = categoriesById.get(categoryId)!;
   const items = productsByCategory(categoryId);
+  // Sous-titres (« Base tomate », « Desserts »…) dans l'ordre de la carte
+  const groups = items.reduce<{ title?: string; items: Product[] }[]>((acc, p) => {
+    const last = acc[acc.length - 1];
+    if (last && last.title === p.section) last.items.push(p);
+    else acc.push({ title: p.section, items: [p] });
+    return acc;
+  }, []);
   const index = categories.findIndex((c) => c.id === categoryId);
   const prev = categories[index - 1];
   const next = categories[index + 1];
@@ -139,7 +184,8 @@ export function MenuBrowser({ categoryId }: { categoryId: CategoryId }) {
   useEffect(() => {
     const id = params.get("produit");
     const p = id ? productsById.get(id) : undefined;
-    if (p) setOpen(p);
+    const menu = params.get("formule") === "menu" && p?.optionGroups?.some((g) => g.id === "formule");
+    if (p) setOpen({ product: p, initial: menu ? { formule: ["menu"] } : undefined });
   }, [params]);
 
   const closeModal = useCallback(() => {
@@ -147,12 +193,12 @@ export function MenuBrowser({ categoryId }: { categoryId: CategoryId }) {
     if (params.get("produit")) router.replace(pathname, { scroll: false });
   }, [params, pathname, router]);
 
+  // Ajout direct seulement s'il n'y a rien à choisir ; sinon la fiche s'ouvre
   const quickAdd = (p: Product) => {
-    const sel = defaultSelections(p);
-    if (validateSelections(p, sel).length === 0 && !(p.optionGroups ?? []).some((g) => g.type === "multi")) {
-      cart.add(p.id, sel, 1);
+    if (!p.optionGroups?.length) {
+      cart.add(p.id, defaultSelections(p), 1);
       flash(`${p.name} ajouté au panier`);
-    } else setOpen(p);
+    } else setOpen({ product: p });
   };
 
   const flash = (msg: string) => {
@@ -166,36 +212,45 @@ export function MenuBrowser({ categoryId }: { categoryId: CategoryId }) {
 
       <div className="container">
         <section className={s.cat} aria-label={category.name}>
-          <div className={s.grid}>
-            {items.map((p, i) => (
-              <article key={p.id} className={s.card} data-reveal style={{ ["--reveal-delay" as string]: `${(i % 4) * 0.05}s` }}>
-                <button type="button" className={s.cardBtn} onClick={() => setOpen(p)} aria-label={`Voir ${p.name}`}>
-                  <span className={s.photo}>
-                    <Visual image={p.image} illustration={p.illustration} alt={p.name} sizes="(max-width: 600px) 50vw, 280px" />
-                  </span>
-                  {(p.badges?.length || p.toConfirm) && (
-                    <span className={s.badges}>
-                      {p.badges?.map((b) => (
-                        <span key={b} className={`${s.badge} ${b === "signature" || b === "epice" ? s.badgeHot : ""}`}>
-                          {BADGE_LABELS[b]}
+          {groups.map((group) => (
+            <div key={group.title ?? "all"} className={s.group}>
+              {group.title && (
+                <h2 className={s.section} data-reveal>
+                  {group.title}
+                </h2>
+              )}
+              <div className={s.grid}>
+                {group.items.map((p, i) => (
+                  <article key={p.id} className={s.card} data-reveal style={{ ["--reveal-delay" as string]: `${(i % 4) * 0.05}s` }}>
+                    <button type="button" className={s.cardBtn} onClick={() => setOpen({ product: p })} aria-label={`Voir ${p.name}`}>
+                      <span className={s.photo}>
+                        <Visual image={p.image} illustration={p.illustration} alt={p.name} sizes="(max-width: 600px) 50vw, 280px" />
+                      </span>
+                      {(p.badges?.length || p.toConfirm) && (
+                        <span className={s.badges}>
+                          {p.badges?.map((b) => (
+                            <span key={b} className={`${s.badge} ${b === "signature" || b === "epice" ? s.badgeHot : ""}`}>
+                              {BADGE_LABELS[b]}
+                            </span>
+                          ))}
+                          {p.toConfirm && <span className={`${s.badge} ${s.badgeMuted}`}>À confirmer</span>}
                         </span>
-                      ))}
-                      {p.toConfirm && <span className={`${s.badge} ${s.badgeMuted}`}>À confirmer</span>}
-                    </span>
-                  )}
-                  <h2 className={s.name}>{p.name}</h2>
-                </button>
-                <div className={s.foot}>
-                  <span className={s.price}>{eur(p.price)}</span>
-                  <button type="button" className={s.plus} onClick={() => quickAdd(p)} aria-label={`Ajouter ${p.name}`}>
-                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true">
-                      <path d="M12 5v14M5 12h14" />
-                    </svg>
-                  </button>
-                </div>
-              </article>
-            ))}
-          </div>
+                      )}
+                      <h3 className={s.name}>{p.name}</h3>
+                    </button>
+                    <div className={s.foot}>
+                      <span className={s.price}>{eur(p.price)}</span>
+                      <button type="button" className={s.plus} onClick={() => quickAdd(p)} aria-label={`Ajouter ${p.name}`}>
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true">
+                          <path d="M12 5v14M5 12h14" />
+                        </svg>
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          ))}
           {!items.length && <p className={s.empty}>Bientôt de retour sur la carte.</p>}
         </section>
 
@@ -248,12 +303,13 @@ export function MenuBrowser({ categoryId }: { categoryId: CategoryId }) {
 
       {open && (
         <ProductModal
-          key={open.id}
-          product={open}
+          key={open.product.id}
+          product={open.product}
+          initial={open.initial}
           onClose={closeModal}
           onAdd={(sel, qty) => {
-            cart.add(open.id, sel, qty);
-            flash(`${qty > 1 ? `${qty} × ` : ""}${open.name} ajouté au panier`);
+            cart.add(open.product.id, sel, qty);
+            flash(`${qty > 1 ? `${qty} × ` : ""}${open.product.name} ajouté au panier`);
             closeModal();
           }}
         />

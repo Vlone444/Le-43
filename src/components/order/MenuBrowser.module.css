@@ -89,6 +89,108 @@
   text-align: center;
 }
 
+/* Sous-titres dans une page (Base tomate, Desserts…) */
+.group + .group {
+  padding-top: 44px;
+}
+.section {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+  font-size: clamp(28px, 3.2vw, 42px);
+}
+.section::after {
+  content: "";
+  flex: 1;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--crown), transparent);
+  opacity: 0.6;
+}
+
+/* « En vedette » : rangée défilante sur l'accueil de la carte */
+.featured {
+  --paper: #fbf6ee;
+  --ink: #17130e;
+  padding-bottom: 36px;
+}
+.featuredTitle {
+  margin-bottom: 14px;
+  font-size: clamp(28px, 3.2vw, 42px);
+}
+.featuredRow {
+  display: flex;
+  gap: 14px;
+  margin: 0 auto;
+  padding-top: 4px;
+  padding-bottom: 14px;
+  list-style: none;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: var(--crown) transparent;
+}
+.featuredRow > li {
+  flex: none;
+  width: 196px;
+  scroll-snap-align: start;
+}
+.feat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 8px 14px 14px;
+  border-radius: 20px;
+  background: var(--paper);
+  color: var(--ink);
+  text-decoration: none;
+  box-shadow: 0 10px 26px rgb(0 0 0 / 0.3);
+  transition: transform 0.4s var(--ease-spring), box-shadow 0.3s;
+}
+.feat:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 0 0 2px var(--crown), 0 16px 34px rgb(0 0 0 / 0.4);
+}
+.feat:focus-visible {
+  outline: 3px solid var(--crown);
+  outline-offset: 2px;
+}
+.featPhoto {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+}
+.featPhoto .plate {
+  inset: 10% 22%;
+}
+.featRank {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #fff;
+  background: var(--neon-1);
+}
+.featName {
+  margin-top: 4px;
+  font-family: var(--font-heavy);
+  font-size: 17px;
+  line-height: 1.1;
+}
+.featPrice {
+  margin-top: auto;
+  padding-top: 8px;
+  font-weight: 800;
+  color: #b8410a;
+}
+
 /* Accueil de la carte : une grande vignette par catégorie */
 .catGrid {
   --paper: #fbf6ee;
@@ -518,6 +620,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .card,
+  .feat,
   .catCard,
   .catGo,
   .img,

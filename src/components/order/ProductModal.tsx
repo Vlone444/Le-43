@@ -9,8 +9,19 @@ import { defaultSelections, isGroupVisible, unitPrice, validateSelections, type 
 import { lockScroll, unlockScroll } from "@/lib/smooth-scroll-store";
 import s from "./ProductModal.module.css";
 
-export function ProductModal({ product, onClose, onAdd }: { product: Product; onClose: () => void; onAdd: (sel: Selections, qty: number) => void }) {
-  const [selections, setSelections] = useState<Selections>(() => defaultSelections(product));
+export function ProductModal({
+  product,
+  initial,
+  onClose,
+  onAdd,
+}: {
+  product: Product;
+  /** Choix pré-sélectionnés (ex. formule « menu ») */
+  initial?: Selections;
+  onClose: () => void;
+  onAdd: (sel: Selections, qty: number) => void;
+}) {
+  const [selections, setSelections] = useState<Selections>(() => ({ ...defaultSelections(product), ...initial }));
   const [qty, setQty] = useState(1);
   const [tried, setTried] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
