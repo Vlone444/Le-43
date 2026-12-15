@@ -7,7 +7,7 @@ import { useCart } from "@/components/cart/CartProvider";
 import { NeonFood } from "@/components/neon/NeonIcons";
 import { categories, categoryHref } from "@/content/menu";
 import { fullAddress, hoursForDisplay } from "@/content/site";
-import { lockScroll, unlockScroll } from "@/lib/smooth-scroll-store";
+import { getLenis, lockScroll, scrollToTarget, unlockScroll } from "@/lib/smooth-scroll-store";
 import { Logo } from "./Logo";
 import { OpenSign } from "./OpenStatus";
 import s from "./Header.module.css";
@@ -20,6 +20,12 @@ const LINKS = [
   { href: "/contact", label: "Contact" },
   { href: "/#notre-histoire", label: "Notre histoire" },
 ];
+
+function scrollToTop() {
+  const lenis = getLenis();
+  if (lenis) lenis.scrollTo(0, { duration: 1 });
+  else window.scrollTo({ top: 0, behavior: "smooth" });
+}
 
 function Chevron({ className }: { className?: string }) {
   return (
@@ -51,6 +57,12 @@ export function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  // Signale aux autres éléments collants (vignettes de la carte) que la barre s'est effacée
+  useEffect(() => {
+    document.documentElement.classList.toggle("header-compact", compact);
+    return () => document.documentElement.classList.remove("header-compact");
+  }, [compact]);
+
   useEffect(() => {
     if (!lastAdded) return;
     setBump(true);
@@ -79,7 +91,7 @@ export function Header() {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setCarteOpen(false);
-        carteRef.current?.querySelector("button")?.focus();
+        carteRef.current?.querySelector("a")?.focus();
       }
     };
     document.addEventListener("pointerdown", onDown);
@@ -104,6 +116,8 @@ export function Header() {
   if (pathname.startsWith("/cuisine")) return null;
 
   const showCart = count > 0 || pathname.startsWith("/commander");
+  // Sur la carte (ordinateur), pas de boutons flottants : les vignettes de catégories prennent le haut
+  const onCarte = pathname === "/commander";
   const hours = hoursForDisplay();
 
   return (
@@ -115,32 +129,64 @@ export function Header() {
           </Link>
 
           <nav className={s.nav} aria-label="Navigation principale">
-            <div ref={carteRef} className={s.carte} onPointerEnter={hoverOpen} onPointerLeave={hoverClose}>
-              <button
-                type="button"
-                className={`${s.link} ${s.carteBtn} ${carteOpen || pathname.startsWith("/commander") ? s.active : ""}`}
-                aria-expanded={carteOpen}
-                aria-controls="menu-carte"
-                onClick={() => setCarteOpen((v) => !v)}
+            <div
+              ref={carteRef}
+              className={s.carte}
+              onPointerEnter={hoverOpen}
+              onPointerLeave={hoverClose}
+              onBlur={(e) => {
+                if (!carteRef.current?.contains(e.relatedTarget as Node)) setCarteOpen(false);
+              }}
+            >
+              {/* Clic : toute la carte ; survol ou focus clavier : le menu déroulant */}
+              <Link
+                href="/commander"
+                className={`${s.link} ${s.carteBtn} ${carteOpen || onCarte ? s.active : ""}`}
+                aria-haspopup="true"
+                onFocus={() => setCarteOpen(true)}
+                onClick={(e) => {
+                  setCarteOpen(false);
+                  if (onCarte) {
+                    e.preventDefault();
+                    scrollToTop();
+                  }
+                }}
               >
                 La carte
                 <Chevron className={`${s.chev} ${carteOpen ? s.chevOpen : ""}`} />
-              </button>
+              </Link>
               <div id="menu-carte" className={`${s.panel} ${carteOpen ? s.panelOpen : ""}`} hidden={!carteOpen}>
                 <ul>
                   {CARTE.map((c, i) => (
                     <li key={c.id} style={{ ["--i" as string]: i }}>
-                      <Link href={categoryHref(c.id)} className={s.item} onClick={() => setCarteOpen(false)}>
+                      <Link
+                        href={categoryHref(c.id)}
+                        className={s.item}
+                        onClick={(e) => {
+                          setCarteOpen(false);
+                          if (onCarte) {
+                            e.preventDefault();
+                            scrollToTarget(`#${c.id}`, 0);
+                          }
+                        }}
+                      >
                         <NeonFood kind={c.illustration} tone={i % 2 ? 2 : 1} className={s.itemIcon} />
-                        <span>
-                          <strong>{c.name}</strong>
-                          <small>{c.tagline}</small>
-                        </span>
+                        <strong>{c.name}</strong>
                       </Link>
                     </li>
                   ))}
                 </ul>
-                <Link href="/commander" className={s.all} onClick={() => setCarteOpen(false)}>
+                <Link
+                  href="/commander"
+                  className={s.all}
+                  onClick={(e) => {
+                    setCarteOpen(false);
+                    if (onCarte) {
+                      e.preventDefault();
+                      scrollToTop();
+                    }
+                  }}
+                >
                   Toute la carte
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                     <path d="M5 12h14M13 6l6 6-6 6" />
@@ -185,14 +231,14 @@ export function Header() {
       </header>
 
       {/* Ordinateur : bouton menu flottant quand la barre s'est effacée */}
-      <div className={`${s.fabs} ${compact || menuOpen ? s.fabsOn : ""}`}>
+      <div className={`${s.fabs} ${(compact && !onCarte) || menuOpen ? s.fabsOn : ""}`}>
         <button
           type="button"
           className={`${s.fab} ${menuOpen ? s.fabOpen : ""}`}
           aria-expanded={menuOpen}
           aria-controls="menu-mobile"
           aria-label={menuOpen ? "Fermer le menu" : "Ouvrir le menu"}
-          tabIndex={compact || menuOpen ? 0 : -1}
+          tabIndex={(compact && !onCarte) || menuOpen ? 0 : -1}
           onClick={() => setMenuOpen((v) => !v)}
         >
           <span />
@@ -200,7 +246,7 @@ export function Header() {
           <span />
         </button>
         {showCart && !menuOpen && (
-          <button type="button" className={`${s.fab} ${s.fabCart}`} onClick={open} tabIndex={compact ? 0 : -1} aria-label={`Panier, ${count} article${count > 1 ? "s" : ""}`}>
+          <button type="button" className={`${s.fab} ${s.fabCart}`} onClick={open} tabIndex={compact && !onCarte ? 0 : -1} aria-label={`Panier, ${count} article${count > 1 ? "s" : ""}`}>
             <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8Z" />
               <path d="M9 8V6.5a3 3 0 0 1 6 0V8" />

@@ -7,6 +7,7 @@
   --paper: #fbf6ee;
   position: sticky;
   top: var(--header-h);
+  transition: top 0.35s var(--ease-out);
   z-index: 40;
   padding: 10px 0 8px;
   background: color-mix(in srgb, var(--bg) 86%, transparent);
@@ -28,8 +29,9 @@
   display: grid;
   justify-items: center;
   gap: 6px;
-  width: 112px;
-  padding: 6px 4px 8px;
+  min-width: 96px;
+  max-width: 140px;
+  padding: 6px 8px 8px;
   border: 0;
   border-radius: 16px;
   background: none;
@@ -67,6 +69,7 @@
   font-weight: 800;
   line-height: 1.2;
   text-align: center;
+  overflow-wrap: normal;
 }
 .tabOn {
   color: var(--crown);
@@ -155,9 +158,26 @@
   padding-bottom: 14px;
   list-style: none;
   overflow-x: auto;
-  scroll-snap-type: x mandatory;
   scrollbar-width: thin;
   scrollbar-color: var(--crown) transparent;
+}
+/* Souris : on attrape la rangée et on la lance ; tactile : défilement aimanté */
+@media (hover: hover) and (pointer: fine) {
+  .featuredRow {
+    cursor: grab;
+  }
+}
+@media (hover: none) {
+  .featuredRow {
+    scroll-snap-type: x mandatory;
+  }
+}
+.dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+.dragging .feat {
+  pointer-events: none;
 }
 .featuredRow > li {
   flex: none;
@@ -414,6 +434,23 @@
   font-weight: 800;
   font-size: 13px;
 }
+/* Ordinateur : quand la barre du haut s'efface, les vignettes prennent tout le haut
+   et le panier passe en pastille en bas à droite */
+@media (min-width: 1061px) {
+  :global(html.header-compact) .tabsBar {
+    top: 0;
+  }
+  .cat {
+    scroll-margin-top: 150px;
+  }
+  .mobileCart {
+    left: auto;
+    right: 26px;
+    bottom: 26px;
+    display: flex;
+    gap: 22px;
+  }
+}
 @media (max-width: 900px) {
   .mobileCart {
     display: flex;
@@ -429,7 +466,8 @@
     justify-content: flex-start;
   }
   .tab {
-    width: 86px;
+    min-width: 80px;
+    padding-inline: 6px;
   }
   .tabImg {
     width: 54px;

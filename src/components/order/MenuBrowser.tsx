@@ -44,8 +44,90 @@ function Visual({ image, illustration, alt, sizes }: { image?: string; illustrat
   );
 }
 
+/** Rangée défilante à la souris : on attrape, on glisse, et elle continue sur sa lancée. */
+function useDragScroll(ref: React.RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let down = false;
+    let moved = false;
+    let startX = 0;
+    let startLeft = 0;
+    let lastX = 0;
+    let lastT = 0;
+    let speed = 0;
+    let raf = 0;
+
+    const onDown = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse" || e.button !== 0) return;
+      cancelAnimationFrame(raf);
+      down = true;
+      moved = false;
+      startX = lastX = e.clientX;
+      startLeft = el.scrollLeft;
+      lastT = performance.now();
+      speed = 0;
+    };
+    const onMove = (e: PointerEvent) => {
+      if (!down) return;
+      const dx = e.clientX - startX;
+      if (!moved && Math.abs(dx) > 5) {
+        moved = true;
+        el.classList.add(s.dragging);
+      }
+      if (!moved) return;
+      e.preventDefault();
+      el.scrollLeft = startLeft - dx;
+      const now = performance.now();
+      speed = (e.clientX - lastX) / Math.max(now - lastT, 1);
+      lastX = e.clientX;
+      lastT = now;
+    };
+    const onUp = () => {
+      if (!down) return;
+      down = false;
+      if (!moved) return;
+      // Élan : la rangée continue puis ralentit
+      let v = -speed * 16;
+      const step = () => {
+        el.scrollLeft += v;
+        v *= 0.94;
+        if (Math.abs(v) > 0.4) raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+      // Laisse passer le « click » qui suit le relâchement sans ouvrir de produit
+      window.setTimeout(() => el.classList.remove(s.dragging), 0);
+    };
+    // Un glisser ne doit pas ouvrir le produit sous la souris
+    const onClick = (e: MouseEvent) => {
+      if (moved) {
+        e.preventDefault();
+        e.stopPropagation();
+        moved = false;
+      }
+    };
+    const noDrag = (e: DragEvent) => e.preventDefault();
+
+    el.addEventListener("pointerdown", onDown);
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    el.addEventListener("click", onClick, true);
+    el.addEventListener("dragstart", noDrag);
+    return () => {
+      cancelAnimationFrame(raf);
+      el.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      el.removeEventListener("click", onClick, true);
+      el.removeEventListener("dragstart", noDrag);
+    };
+  }, [ref]);
+}
+
 /** « En vedette » : les articles mis en avant sur Uber Eats, dans le même ordre. */
 export function Featured() {
+  const rowRef = useRef<HTMLOListElement>(null);
+  useDragScroll(rowRef);
   const items = FEATURED.flatMap((f) => {
     const p = productsById.get(f.id);
     return p && !p.unavailable ? [{ ...f, p }] : [];
@@ -58,7 +140,7 @@ export function Featured() {
           En vedette
         </h2>
       </div>
-      <ol className={`container ${s.featuredRow}`}>
+      <ol ref={rowRef} className={`container ${s.featuredRow}`}>
         {items.map(({ p, menu }, i) => {
           const name = !menu ? p.name : `Menu ${p.name.startsWith("Le 43") ? p.name : p.name.charAt(0).toLowerCase() + p.name.slice(1)}`;
           return (
