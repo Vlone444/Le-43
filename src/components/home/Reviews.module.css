@@ -58,16 +58,20 @@
   display: grid;
 }
 /* Les rangées se chevauchent et se mélangent */
-/* Les avis du haut passent PAR-DESSUS le haut des photos (on ne cache jamais de texte),
-   les photos mordent sur la marge haute des avis du bas. */
+/* Les photos passent AU PREMIER PLAN, par-dessus les deux rangées d'avis.
+   Les cartes d'avis ont une marge (en bas pour la rangée du haut, en haut pour celle
+   du bas) cachée sous les photos : aucun texte d'avis n'est masqué. */
 .rowA {
-  z-index: 4;
+  z-index: 2;
   transform: rotate(-1.2deg);
 }
 .rowB {
-  z-index: 3;
+  z-index: 5;
   margin-top: -96px;
   transform: rotate(0.4deg);
+}
+.rowA.withPhotos .card {
+  padding-bottom: 84px;
 }
 .rowC {
   z-index: 1;

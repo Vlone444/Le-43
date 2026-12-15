@@ -258,17 +258,17 @@
 }
 /* « C'est royal » grésille seul, décalé des traits rouges */
 .armed .scriptIn {
-  animation: write 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both, buzz 5s infinite;
+  animation: write 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both, buzz 9s infinite;
   animation-delay: calc(var(--d, 0) * 1s), var(--buzz-script);
 }
 /*
- * Même cycle de 5 s, salves décalées pour qu'aucun néon ne grésille en même temps :
+ * Même cycle de 9 s (grésillement espacé), salves décalées pour qu'aucun néon ne grésille en même temps :
  * traits rouges ensemble, puis « C'est royal » seul, puis le macaron halal seul.
  */
 .hero {
   --buzz-start: 2.6s;
-  --buzz-script: 3.4s;
-  --buzz-halal: 4s;
+  --buzz-script: 5.6s;
+  --buzz-halal: 8.6s;
 }
 .armed .anim {
   animation: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
@@ -285,12 +285,12 @@
   animation-duration: 0.8s, 7s;
 }
 .armed .sparks {
-  animation: flicker-on 0.7s steps(1, end) both, buzz 5s infinite;
+  animation: flicker-on 0.7s steps(1, end) both, buzz 9s infinite;
   animation-delay: calc(var(--d, 0) * 1s), var(--buzz-start);
 }
 /* Le macaron halal s'allume avec le bouton puis grésille seul */
 .armed .halal {
-  animation: flicker-on 0.7s steps(1, end) both, buzz 5s infinite;
+  animation: flicker-on 0.7s steps(1, end) both, buzz 9s infinite;
   animation-delay: 1.45s, var(--buzz-halal);
 }
 @keyframes slide-in {

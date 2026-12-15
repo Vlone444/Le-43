@@ -86,7 +86,7 @@ export function Reviews() {
       {hasContent && (
         <div className={s.rows}>
           {rowA.length > 0 && (
-            <MarqueeRow direction={1} speed={34} className={s.rowA} label="Avis clients, rangée 1">
+            <MarqueeRow direction={1} speed={34} className={`${s.rowA} ${photos.length ? s.withPhotos : ""}`} label="Avis clients, rangée 1">
               {rowA.map((r, i) => (
                 <ReviewCard key={i} r={r} i={i} />
               ))}
