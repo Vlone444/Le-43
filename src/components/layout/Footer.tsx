@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { categories } from "@/content/menu";
+import { categories, categoryHref } from "@/content/menu";
 import { hoursForDisplay, site } from "@/content/site";
 import { BackToTop } from "./BackToTop";
 import s from "./Footer.module.css";
@@ -33,13 +33,11 @@ export function Footer() {
             <li>
               <Link href="/commander">Toute la carte</Link>
             </li>
-            {categories
-              .filter((c) => c.id !== "boissons")
-              .map((c) => (
-                <li key={c.id}>
-                  <Link href={`/commander#${c.id}`}>{c.name}</Link>
-                </li>
-              ))}
+            {categories.map((c) => (
+              <li key={c.id}>
+                <Link href={categoryHref(c.id)}>{c.name}</Link>
+              </li>
+            ))}
           </ul>
         </div>
         <div className={s.group}>

@@ -5,17 +5,15 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/cart/CartProvider";
 import { NeonFood } from "@/components/neon/NeonIcons";
-import { categories } from "@/content/menu";
+import { categories, categoryHref } from "@/content/menu";
 import { fullAddress, hoursForDisplay } from "@/content/site";
 import { lockScroll, unlockScroll } from "@/lib/smooth-scroll-store";
 import { Logo } from "./Logo";
 import { OpenSign } from "./OpenStatus";
 import s from "./Header.module.css";
 
-/** Catégories proposées dans le menu déroulant « La carte » */
-const CARTE = ["smash-burgers", "panuozzo", "pizzas"]
-  .map((id) => categories.find((c) => c.id === id))
-  .filter((c): c is (typeof categories)[number] => Boolean(c));
+/** Catégories proposées dans le menu déroulant « La carte » (une page chacune) */
+const CARTE = categories;
 
 const LINKS = [
   { href: "/#nous-trouver", label: "Nous trouver" },
@@ -132,7 +130,7 @@ export function Header() {
                 <ul>
                   {CARTE.map((c, i) => (
                     <li key={c.id} style={{ ["--i" as string]: i }}>
-                      <Link href={`/commander#${c.id}`} className={s.item} onClick={() => setCarteOpen(false)}>
+                      <Link href={categoryHref(c.id)} className={s.item} onClick={() => setCarteOpen(false)}>
                         <NeonFood kind={c.illustration} tone={i % 2 ? 2 : 1} className={s.itemIcon} />
                         <span>
                           <strong>{c.name}</strong>
@@ -237,7 +235,7 @@ export function Header() {
           </Link>
           <div className={s.mobileSub} style={{ transitionDelay: "0.12s" }}>
             {CARTE.map((c) => (
-              <Link key={c.id} href={`/commander#${c.id}`} onClick={() => setMenuOpen(false)} tabIndex={menuOpen ? 0 : -1}>
+              <Link key={c.id} href={categoryHref(c.id)} onClick={() => setMenuOpen(false)} tabIndex={menuOpen ? 0 : -1}>
                 {c.name}
               </Link>
             ))}

@@ -1,17 +1,22 @@
 import type { Metadata } from "next";
-import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import { DeliverooLogo, UberEatsLogo } from "@/components/neon/DeliveryLogos";
 import { NeonTrail } from "@/components/neon/NeonTrail";
-import { MenuBrowser } from "@/components/order/MenuBrowser";
+import { CategoryGrid } from "@/components/order/MenuBrowser";
+import { productHref, productsById } from "@/content/menu";
 import { site } from "@/content/site";
 import s from "./page.module.css";
 
 export const metadata: Metadata = {
   title: "La carte — commander en ligne",
-  description: "Smash burgers, panuozzo, pizzas et desserts halal. Commandez en ligne et récupérez au 43 à Jarville-la-Malgrange.",
+  description: "Smash burgers, panuozzo, pizzas, salades, desserts et boissons, 100 % halal. Commandez en ligne et récupérez au 43 à Jarville-la-Malgrange.",
 };
 
-export default function OrderPage() {
+export default async function OrderPage({ searchParams }: { searchParams: Promise<{ produit?: string | string[] }> }) {
+  // Anciens liens « /commander?produit=… » : vers la page de la catégorie du produit
+  const { produit } = await searchParams;
+  if (typeof produit === "string" && productsById.has(produit)) redirect(productHref(produit));
+
   return (
     <div className={s.page}>
       <NeonTrail headRatio={0.7} />
@@ -47,9 +52,7 @@ export default function OrderPage() {
           </div>
         </div>
       </header>
-      <Suspense>
-        <MenuBrowser />
-      </Suspense>
+      <CategoryGrid />
       <div data-trail="center" aria-hidden="true" style={{ height: 80 }} />
     </div>
   );

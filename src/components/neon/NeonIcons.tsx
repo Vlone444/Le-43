@@ -77,6 +77,16 @@ const ICON_PATHS: Record<Illustration, React.ReactNode> = {
       <path pathLength={1} d="M26 38 l6 -3 M46 36 l6 -2 M66 38 l6 1" />
     </>
   ),
+  salad: (
+    <>
+      <path pathLength={1} d="M10 50 H90 Q88 86 50 88 Q12 86 10 50 Z" />
+      <path pathLength={1} d="M22 50 Q20 30 36 28 Q40 42 34 50" />
+      <path pathLength={1} d="M40 50 Q42 22 58 20 Q62 38 52 50" />
+      <path pathLength={1} d="M60 50 Q66 32 80 34 Q80 46 72 50" />
+      <path pathLength={1} d="M18 60 Q50 68 82 60" />
+      <path pathLength={1} d="M44 50 L58 40 M50 50 L66 46" />
+    </>
+  ),
   dessert: (
     <>
       <path pathLength={1} d="M22 46 H78 L70 90 H30 Z" />

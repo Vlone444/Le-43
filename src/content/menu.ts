@@ -13,7 +13,7 @@
  * Sans photo, une illustration néon est affichée automatiquement.
  */
 
-export type Illustration = "burger" | "pizza" | "panuozzo" | "dessert" | "drink" | "fries";
+export type Illustration = "burger" | "pizza" | "panuozzo" | "salad" | "dessert" | "drink" | "fries";
 
 export type OptionChoice = {
   id: string;
@@ -52,7 +52,7 @@ export type Product = {
   unavailable?: boolean;
 };
 
-export type CategoryId = "smash-burgers" | "panuozzo" | "pizzas" | "desserts" | "boissons";
+export type CategoryId = "smash-burgers" | "panuozzo" | "pizzas" | "salades" | "accompagnements-desserts" | "boissons";
 
 export type Category = {
   id: CategoryId;
@@ -65,8 +65,9 @@ export const categories: Category[] = [
   { id: "smash-burgers", name: "Smash Burgers", tagline: "Steaks écrasés à la plancha, croûte caramélisée.", illustration: "burger" },
   { id: "panuozzo", name: "Panuozzo", tagline: "Pâte à pizza maison, cuite sur place, garnie généreusement.", illustration: "panuozzo" },
   { id: "pizzas", name: "Pizzas", tagline: "29 cm, pâte maison, base tomate ou crème.", illustration: "pizza" },
-  { id: "desserts", name: "Desserts", tagline: "Pour finir en beauté.", illustration: "dessert" },
-  { id: "boissons", name: "Boissons & extras", tagline: "Bien frais, à côté.", illustration: "drink" },
+  { id: "salades", name: "Salades", tagline: "Fraîches et généreuses.", illustration: "salad" },
+  { id: "accompagnements-desserts", name: "Accompagnements & desserts", tagline: "Pour accompagner, et pour finir en beauté.", illustration: "fries" },
+  { id: "boissons", name: "Boissons", tagline: "Bien frais, à côté.", illustration: "drink" },
 ];
 
 /* ─── Groupes d'options réutilisables ───────────────────────────────────── */
@@ -334,10 +335,39 @@ export const products: Product[] = [
     toConfirm: true,
   },
 
-  // Desserts — EXEMPLES : aucun dessert trouvé sur les fiches publiques
+  // Salades — EXEMPLES : à remplacer par les vraies salades du 43
+  {
+    id: "salade-cesar",
+    category: "salades",
+    name: "Salade César",
+    description: "Exemple — à remplacer par les vraies salades du 43.",
+    price: 900,
+    illustration: "salad",
+    toConfirm: true,
+  },
+  {
+    id: "salade-chevre",
+    category: "salades",
+    name: "Salade chèvre chaud",
+    description: "Exemple — à remplacer par les vraies salades du 43.",
+    price: 900,
+    illustration: "salad",
+    toConfirm: true,
+  },
+
+  // Accompagnements & desserts — desserts : EXEMPLES, aucun trouvé sur les fiches publiques
+  {
+    id: "frites",
+    category: "accompagnements-desserts",
+    name: "Frites maison",
+    description: "Portion de frites croustillantes.",
+    price: 300,
+    illustration: "fries",
+    toConfirm: true,
+  },
   {
     id: "tiramisu",
-    category: "desserts",
+    category: "accompagnements-desserts",
     name: "Tiramisu maison",
     description: "Exemple — à remplacer par les vrais desserts du 43.",
     price: 400,
@@ -346,7 +376,7 @@ export const products: Product[] = [
   },
   {
     id: "cookie",
-    category: "desserts",
+    category: "accompagnements-desserts",
     name: "Cookie géant",
     description: "Exemple — à remplacer par les vrais desserts du 43.",
     price: 300,
@@ -355,7 +385,7 @@ export const products: Product[] = [
   },
   {
     id: "fondant",
-    category: "desserts",
+    category: "accompagnements-desserts",
     name: "Fondant au chocolat",
     description: "Exemple — à remplacer par les vrais desserts du 43.",
     price: 400,
@@ -363,7 +393,7 @@ export const products: Product[] = [
     toConfirm: true,
   },
 
-  // Boissons & extras
+  // Boissons
   {
     id: "canette",
     category: "boissons",
@@ -383,18 +413,20 @@ export const products: Product[] = [
     illustration: "drink",
     toConfirm: true,
   },
-  {
-    id: "frites",
-    category: "boissons",
-    name: "Frites maison",
-    description: "Portion de frites croustillantes.",
-    price: 300,
-    illustration: "fries",
-    toConfirm: true,
-  },
 ];
 
 export const productsById = new Map(products.map((p) => [p.id, p]));
+
+export const categoriesById = new Map(categories.map((c) => [c.id, c]));
+
+/** URL de la page d'une catégorie (une page par catégorie). */
+export const categoryHref = (id: CategoryId) => `/commander/${id}`;
+
+/** URL de la fiche d'un produit (ouvre la fenêtre du produit sur la page de sa catégorie). */
+export function productHref(id: string) {
+  const p = productsById.get(id);
+  return p ? `${categoryHref(p.category)}?produit=${p.id}` : "/commander";
+}
 
 export function productsByCategory(id: CategoryId) {
   return products.filter((p) => p.category === id && !p.unavailable);
