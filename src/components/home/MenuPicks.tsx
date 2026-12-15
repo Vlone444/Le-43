@@ -1,15 +1,16 @@
 import Link from "next/link";
 import { HalalBadge } from "@/components/neon/HalalBadge";
-import { ProductVisual } from "@/components/neon/ProductVisual";
-import { BADGE_LABELS, categories, productHref, productsById, SIGNATURE_IDS, type Product } from "@/content/menu";
+import { NeonFood } from "@/components/neon/NeonIcons";
+import { productHref, productsById, SIGNATURE_IDS, type Illustration, type Product } from "@/content/menu";
+import { site } from "@/content/site";
 import { eur } from "@/lib/money";
 import s from "./MenuPicks.module.css";
 
-const CATEGORY_LABEL: Record<string, string> = {
-  "smash-burgers": "Smash burger",
-  panuozzo: "Panuozzo",
-  pizzas: "Pizza",
-  salades: "Salade",
+/** Photos détourées utilisées tant qu'un produit n'a pas sa propre photo. */
+const CUTOUTS: Partial<Record<Illustration, string>> = {
+  burger: site.media.heroBurger,
+  pizza: site.media.heroPizza,
+  panuozzo: site.media.heroPanuozzo,
 };
 
 /** « Nos signatures » : les incontournables du 43 (deux smash, un panuozzo, une pizza). */
@@ -37,29 +38,31 @@ export function MenuPicks() {
         </div>
 
         <div className={s.grid}>
-          {picks.map((p, i) => (
-            <article key={p.id} className={s.card} data-reveal style={{ ["--reveal-delay" as string]: `${i * 0.07}s` }}>
-              <Link href={productHref(p.id)} className={s.cardLink} aria-label={`${p.name}, ${eur(p.price)}`}>
-                <ProductVisual image={p.image} illustration={p.illustration} alt={p.name} tone={i % 2 ? 2 : 1} className={s.visual} sizes="(max-width: 700px) 50vw, 300px" />
-              </Link>
-              <div className={s.body}>
-                <div className={s.meta}>
-                  <span className={s.cat}>{CATEGORY_LABEL[p.category] ?? categories.find((c) => c.id === p.category)?.name}</span>
-                  {p.badges?.[0] && <span className={s.badge}>{BADGE_LABELS[p.badges[0]]}</span>}
-                </div>
-                <h3>{p.name}</h3>
-                <p>{p.description}</p>
+          {picks.map((p, i) => {
+            const photo = p.image ?? CUTOUTS[p.illustration];
+            return (
+              <article key={p.id} className={s.card} data-reveal style={{ ["--reveal-delay" as string]: `${i * 0.07}s` }}>
+                <Link href={productHref(p.id)} className={s.cardLink}>
+                  <h3 className={s.name}>{p.name}</h3>
+                  <p className={s.sub}>{p.description}</p>
+                  <span className={s.photo}>
+                    {photo ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={photo} alt={p.name} loading="lazy" decoding="async" />
+                    ) : (
+                      <NeonFood kind={p.illustration} tone={1} className={s.icon} />
+                    )}
+                  </span>
+                </Link>
                 <div className={s.foot}>
                   <span className={s.price}>{eur(p.price)}</span>
-                  <Link href={productHref(p.id)} className={s.add} aria-label={`Ajouter ${p.name}`}>
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" aria-hidden="true">
-                      <path d="M12 5v14M5 12h14" />
-                    </svg>
+                  <Link href={productHref(p.id)} className={s.buy} aria-label={`Acheter ${p.name}, ${eur(p.price)}`}>
+                    Acheter
                   </Link>
                 </div>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>

@@ -5,8 +5,8 @@
  * Les prix sont en CENTIMES (1250 = 12,50 €).
  *
  * Source : la carte Uber Eats du 43 (noms, compositions, prix), fournie par le
- *    restaurant en déc. 2026. Si les prix au comptoir diffèrent de ceux d'Uber
- *    Eats, ce sont eux qu'il faut mettre ici.
+ *    restaurant en déc. 2026. ⚠️ Les prix Uber Eats sont un peu plus chers qu'au
+ *    comptoir : les remplacer par les prix du restaurant (à fournir par Le 43).
  *    Les produits marqués `toConfirm: true` ont une info manquante (badge « À confirmer »).
  *
  * Photos : déposez-les dans /public/images/menu/<id>.webp puis renseignez `image`.
@@ -61,12 +61,14 @@ export type Category = {
   name: string;
   tagline: string;
   illustration: Illustration;
+  /** Sous-titres côte à côte (ex. pizzas : base tomate à gauche, base crème à droite) */
+  sideBySide?: boolean;
 };
 
 export const categories: Category[] = [
   { id: "smash-burgers", name: "Smash Burgers", tagline: "Steaks écrasés à la plancha, croûte caramélisée.", illustration: "burger" },
   { id: "panuozzo", name: "Panuozzo", tagline: "Pâte à pizza maison, cuite sur place, garnie généreusement.", illustration: "panuozzo" },
-  { id: "pizzas", name: "Pizzas", tagline: "29 cm, pâte maison, base tomate ou crème.", illustration: "pizza" },
+  { id: "pizzas", name: "Pizzas", tagline: "29 cm, pâte maison, base tomate ou crème.", illustration: "pizza", sideBySide: true },
   { id: "salades", name: "Salades", tagline: "Fraîches et généreuses.", illustration: "salad" },
   { id: "accompagnements-desserts", name: "Accompagnements & desserts", tagline: "Frites maison, snacking, et de quoi finir en beauté.", illustration: "fries" },
   { id: "boissons", name: "Boissons", tagline: "Bien frais, à côté.", illustration: "drink" },
@@ -184,7 +186,7 @@ const panuozzo = (p: Omit<Product, "category" | "illustration" | "price"> & { pr
   optionGroups: [...groups, panuozzoExtras],
 });
 
-const pizza = (section: "Base tomate" | "Base crème", id: string, name: string, description: string, price: number, badges?: Badge[]): Product => ({
+const pizza = (section: "Base tomate" | "Base crème fraîche", id: string, name: string, description: string, price: number, badges?: Badge[]): Product => ({
   id,
   category: "pizzas",
   section,
@@ -233,12 +235,12 @@ export const products: Product[] = [
   pizza("Base tomate", "pizza-4-fromages", "Pizza 4 fromages", "Mozzarella, chèvre, bleu et Emmental.", 1200),
   pizza("Base tomate", "pizza-burger", "Pizza burger", "Mozzarella, viande hachée, oignons, Cheddar et sauce burger.", 1250),
   pizza("Base tomate", "pizza-chicken-bbq", "Pizza chicken bbq", "Mozzarella, poulet, oignons rouges et sauce BBQ.", 1250),
-  pizza("Base crème", "pizza-flamme", "Pizza flamme", "Mozzarella, lardons et oignons.", 1050, ["populaire"]),
-  pizza("Base crème", "pizza-saumon", "Pizza saumon", "Mozzarella, saumon fumé, oignons rouges et aneth.", 1200, ["populaire"]),
-  pizza("Base crème", "pizza-savoyarde", "Pizza savoyarde", "Mozzarella, pommes de terre, lardons, Reblochon et oignons.", 1200),
-  pizza("Base crème", "pizza-raclette", "Pizza raclette", "Mozzarella, pommes de terre, lardons et raclette.", 1200),
-  pizza("Base crème", "pizza-cremeuse", "Pizza crémeuse", "Mozzarella, pommes de terre, jambon, Camembert et oignons.", 1200),
-  pizza("Base crème", "pizza-chevre-creme", "Pizza chèvre crème", "Mozzarella, chèvre, miel et noix.", 1250),
+  pizza("Base crème fraîche", "pizza-flamme", "Pizza flamme", "Mozzarella, lardons et oignons.", 1050, ["populaire"]),
+  pizza("Base crème fraîche", "pizza-saumon", "Pizza saumon", "Mozzarella, saumon fumé, oignons rouges et aneth.", 1200, ["populaire"]),
+  pizza("Base crème fraîche", "pizza-savoyarde", "Pizza savoyarde", "Mozzarella, pommes de terre, lardons, Reblochon et oignons.", 1200),
+  pizza("Base crème fraîche", "pizza-raclette", "Pizza raclette", "Mozzarella, pommes de terre, lardons et raclette.", 1200),
+  pizza("Base crème fraîche", "pizza-cremeuse", "Pizza crémeuse", "Mozzarella, pommes de terre, jambon, Camembert et oignons.", 1200),
+  pizza("Base crème fraîche", "pizza-chevre-creme", "Pizza chèvre crème", "Mozzarella, chèvre, miel et noix.", 1250),
 
   // Salades
   { id: "salade-chevre", category: "salades", name: "Salade chèvre chaud", description: "Salade, chèvre chaud, miel, noix, tomates et sauce miel.", price: 890, illustration: "salad", badges: ["populaire"] },
@@ -327,15 +329,15 @@ export const productsById = new Map(products.map((p) => [p.id, p]));
 
 export const categoriesById = new Map(categories.map((c) => [c.id, c]));
 
-/** URL de la page d'une catégorie (une page par catégorie). */
-export const categoryHref = (id: CategoryId) => `/commander/${id}`;
+/** Lien vers une catégorie : toute la carte est sur /commander, une section par catégorie. */
+export const categoryHref = (id: CategoryId) => `/commander#${id}`;
 
-/** URL de la fiche d'un produit (ouvre la fenêtre du produit sur la page de sa catégorie).
+/** URL de la fiche d'un produit (ouvre la fenêtre du produit sur la carte).
  *  `menu` : burger avec la formule « en menu » déjà choisie. */
 export function productHref(id: string, opts?: { menu?: boolean }) {
   const p = productsById.get(id);
   if (!p) return "/commander";
-  return `${categoryHref(p.category)}?produit=${p.id}${opts?.menu ? "&formule=menu" : ""}`;
+  return `/commander?produit=${p.id}${opts?.menu ? "&formule=menu" : ""}`;
 }
 
 /** Prix « en menu » d'un burger (burger + supplément de la formule), sinon prix seul. */
