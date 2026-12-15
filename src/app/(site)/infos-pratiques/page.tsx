@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MapConsent } from "@/components/home/MapConsent";
+import { DeliverooLogo, GoogleMapsLogo, UberEatsLogo, WazeLogo } from "@/components/neon/DeliveryLogos";
 import fu from "@/components/home/FindUs.module.css";
 import { fullAddress, hoursForDisplay, mapsDirectionsUrl, mapsEmbedUrl, parkingDirectionsUrl, site, wazeUrl } from "@/content/site";
 import s from "./infos.module.css";
@@ -50,7 +51,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Vous livrez ?",
-    a: "Oui, via Uber Eats et Deliveroo. Les prix et les frais de livraison sont fixés par ces plateformes et peuvent être un peu plus élevés qu'au comptoir.",
+    a: "Oui, via Uber Eats et Deliveroo. Les prix et les frais de livraison sont fixés par ces plateformes.",
   },
   { q: "Où se garer ?", a: `${site.parking.details} Adresse du parking : ${site.parking.address}.` },
 ];
@@ -72,67 +73,12 @@ export default function InfosPage() {
         </h1>
         <p className={s.lead}>Commander, se faire livrer, venir nous voir : tout ce qu&apos;il faut savoir avant de passer au 43.</p>
         <nav className={s.jump} aria-label="Sur cette page">
-          <a href="#commander">Commander</a>
           <a href="#livraison">Livraison</a>
           <a href="#venir">Adresse &amp; parking</a>
           <a href="#faq">Questions fréquentes</a>
+          <a href="#conditions">Conditions</a>
         </nav>
       </header>
-
-      {/* ── Commander ─────────────────────────────────────────── */}
-      <section id="commander" className={s.section} aria-labelledby="t-commander">
-        <h2 id="t-commander" className={s.h2}>
-          Commander en ligne
-        </h2>
-        <ol className={s.steps}>
-          <li>
-            <strong>Tu choisis</strong>
-            <span>Compose ta commande sur la carte (menus, sauces, suppléments).</span>
-          </li>
-          <li>
-            <strong>Tu paies en ligne</strong>
-            <span>Par carte bancaire, paiement sécurisé SumUp.</span>
-          </li>
-          <li>
-            <strong>On prépare</strong>
-            <span>Prêt en ~{site.ordering.prepMinutes} min, ou à l&apos;heure que tu as choisie.</span>
-          </li>
-          <li>
-            <strong>Tu récupères</strong>
-            <span>Au comptoir : donne simplement ton nom.</span>
-          </li>
-        </ol>
-
-        <div className={s.rules}>
-          <h3>Les conditions en bref</h3>
-          <ul>
-            <li>
-              Commandes <strong>pendant nos horaires</strong> : « Dès que possible » quand on est ouverts, sinon tu choisis un créneau pour la
-              prochaine ouverture.
-            </li>
-            <li>
-              <strong>Retrait au comptoir</strong> uniquement pour les commandes passées sur le site (pas de livraison depuis le site).
-            </li>
-            <li>
-              Prix <strong>TTC en euros</strong>, payés en ligne à la commande.
-            </li>
-            <li>
-              Passé <strong>{site.legal.pickupGraceMinutes} minutes</strong> après l&apos;heure prévue, la qualité n&apos;est plus garantie.
-            </li>
-            <li>
-              Produits frais préparés à la demande : <strong>pas de droit de rétractation</strong>. Un souci ? Contacte-nous vite.
-            </li>
-          </ul>
-          <div className={s.actions}>
-            <Link href="/commander" className="btn btn-primary">
-              Voir la carte
-            </Link>
-            <Link href="/cgv" className="btn btn-ghost">
-              Conditions générales de vente
-            </Link>
-          </div>
-        </div>
-      </section>
 
       {/* ── Livraison ─────────────────────────────────────────── */}
       <section id="livraison" className={s.section} aria-labelledby="t-livraison">
@@ -142,12 +88,14 @@ export default function InfosPage() {
         <div className={s.grid}>
           <div className={s.card}>
             <h3>Uber Eats &amp; Deliveroo</h3>
-            <p>On livre via les plateformes. Prix et frais de livraison fixés par elles, parfois un peu plus élevés qu&apos;au comptoir.</p>
+            <p>On livre via les plateformes. Prix et frais de livraison fixés par elles.</p>
             <div className={s.actions}>
-              <a className="btn btn-ghost btn-sm" href={site.delivery.uberEats} target="_blank" rel="noopener noreferrer">
+              <a className={s.link} href={site.delivery.uberEats} target="_blank" rel="noopener noreferrer">
+                <UberEatsLogo className={s.icon} />
                 Uber Eats
               </a>
-              <a className="btn btn-ghost btn-sm" href={site.delivery.deliveroo} target="_blank" rel="noopener noreferrer">
+              <a className={s.link} href={site.delivery.deliveroo} target="_blank" rel="noopener noreferrer">
+                <DeliverooLogo className={s.icon} />
                 Deliveroo
               </a>
             </div>
@@ -186,10 +134,12 @@ export default function InfosPage() {
                 {site.address.zip} {site.address.city}
               </p>
               <div className={s.actions}>
-                <a className="btn btn-primary btn-sm" href={mapsDirectionsUrl} target="_blank" rel="noopener noreferrer">
+                <a className={s.link} href={mapsDirectionsUrl} target="_blank" rel="noopener noreferrer">
+                  <GoogleMapsLogo className={s.icon} />
                   Google Maps
                 </a>
-                <a className="btn btn-ghost btn-sm" href={wazeUrl} target="_blank" rel="noopener noreferrer">
+                <a className={s.link} href={wazeUrl} target="_blank" rel="noopener noreferrer">
+                  <WazeLogo className={s.icon} />
                   Waze
                 </a>
               </div>
@@ -199,7 +149,8 @@ export default function InfosPage() {
               <p>{site.parking.details}</p>
               <p className={s.small}>{site.parking.address}</p>
               <div className={s.actions}>
-                <a className="btn btn-ghost btn-sm" href={parkingDirectionsUrl} target="_blank" rel="noopener noreferrer">
+                <a className={s.link} href={parkingDirectionsUrl} target="_blank" rel="noopener noreferrer">
+                  <GoogleMapsLogo className={s.icon} />
                   Itinéraire vers le parking
                 </a>
               </div>
@@ -217,7 +168,7 @@ export default function InfosPage() {
             </div>
           </div>
           <div className={`${fu.map} ${s.map}`}>
-            <MapConsent src={mapsEmbedUrl} title={`Carte : Le 43, ${fullAddress}`} href={mapsDirectionsUrl} address={fullAddress} />
+            <MapConsent buttonClassName={`${s.link} ${s.linkSolid}`} src={mapsEmbedUrl} title={`Carte : Le 43, ${fullAddress}`} href={mapsDirectionsUrl} address={fullAddress} />
           </div>
         </div>
       </section>
@@ -238,6 +189,40 @@ export default function InfosPage() {
         <p className={s.more}>
           Une autre question ? <Link href="/contact">Contacte-nous</Link> ou passe nous voir, on t&apos;attend.
         </p>
+      </section>
+      {/* ── Conditions ────────────────────────────────────────── */}
+      <section id="conditions" className={s.section} aria-labelledby="t-conditions">
+        <h2 id="t-conditions" className={s.h2}>
+          Les conditions en bref
+        </h2>
+        <div className={s.rules}>
+          <ul>
+            <li>
+              Commandes <strong>pendant nos horaires</strong> : « Dès que possible » quand on est ouverts, sinon tu choisis un créneau pour la
+              prochaine ouverture.
+            </li>
+            <li>
+              <strong>Retrait au comptoir</strong> uniquement pour les commandes passées sur le site (pas de livraison depuis le site).
+            </li>
+            <li>
+              Prix <strong>TTC en euros</strong>, payés en ligne à la commande.
+            </li>
+            <li>
+              Passé <strong>{site.legal.pickupGraceMinutes} minutes</strong> après l&apos;heure prévue, la qualité n&apos;est plus garantie.
+            </li>
+            <li>
+              Produits frais préparés à la demande : <strong>pas de droit de rétractation</strong>. Un souci ? Contacte-nous vite.
+            </li>
+          </ul>
+          <div className={s.actions}>
+            <Link href="/commander" className={`${s.link} ${s.linkSolid}`}>
+              Voir la carte
+            </Link>
+            <Link href="/cgv" className={s.link}>
+              Conditions générales de vente
+            </Link>
+          </div>
+        </div>
       </section>
     </div>
   );

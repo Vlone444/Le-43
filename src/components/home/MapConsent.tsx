@@ -9,7 +9,19 @@ const KEY = "le43-maps-ok";
  * Google Maps peut déposer des cookies : la carte n'est chargée qu'après un clic
  * (choix mémorisé sur cet appareil). En attendant, lien direct vers Google Maps.
  */
-export function MapConsent({ src, title, href, address }: { src: string; title: string; href: string; address: string }) {
+export function MapConsent({
+  src,
+  title,
+  href,
+  address,
+  buttonClassName = "btn btn-primary btn-sm",
+}: {
+  src: string;
+  title: string;
+  href: string;
+  address: string;
+  buttonClassName?: string;
+}) {
   const [ok, setOk] = useState(false);
   useEffect(() => {
     try {
@@ -28,7 +40,7 @@ export function MapConsent({ src, title, href, address }: { src: string; title: 
       <p className={s.mapAddr}>{address}</p>
       <button
         type="button"
-        className="btn btn-primary btn-sm"
+        className={buttonClassName}
         onClick={() => {
           try {
             localStorage.setItem(KEY, "1");
