@@ -140,3 +140,45 @@
     min-height: min(118vw, 520px);
   }
 }
+
+/* Carte en attente du consentement (Google Maps = cookies tiers) */
+.mapGate {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: 28px;
+  text-align: center;
+  background:
+    radial-gradient(circle at 50% 40%, color-mix(in srgb, var(--neon-1) 16%, transparent), transparent 60%),
+    repeating-linear-gradient(0deg, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 44px),
+    repeating-linear-gradient(90deg, rgb(255 255 255 / 0.035) 0 1px, transparent 1px 44px),
+    var(--surface);
+}
+.mapPin {
+  width: 56px;
+  height: 56px;
+  fill: none;
+  stroke: var(--neon-1);
+  stroke-width: 1.6;
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--neon-1) 70%, transparent));
+}
+.mapAddr {
+  max-width: 28ch;
+  font-weight: 700;
+  font-size: 18px;
+}
+.mapLink {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.mapNote {
+  max-width: 40ch;
+  font-size: 12.5px;
+  color: var(--muted);
+}

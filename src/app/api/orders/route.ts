@@ -20,7 +20,7 @@ const schema = z.object({
     .min(1)
     .max(40),
   customer: z.object({
-    name: z.string().trim().min(2, "Indiquez votre nom.").max(60),
+    name: z.string().trim().min(2, "Indique ton nom.").max(60),
     phone: z
       .string()
       .trim()
@@ -34,7 +34,7 @@ const schema = z.object({
 
 export async function POST(req: Request) {
   if (!rateLimit(`order:${clientIp(req)}`, 8, 60_000)) {
-    return NextResponse.json({ error: "Trop de tentatives, réessayez dans une minute." }, { status: 429 });
+    return NextResponse.json({ error: "Trop de tentatives, réessaie dans une minute." }, { status: 429 });
   }
   let body: unknown;
   try {
@@ -58,9 +58,9 @@ export async function POST(req: Request) {
     if (e instanceof OrderError) return NextResponse.json({ error: e.message }, { status: e.status });
     if (e instanceof SumUpError) {
       console.error("[orders] SumUp:", e.message);
-      return NextResponse.json({ error: "Le paiement en ligne est momentanément indisponible. Réessayez ou appelez le restaurant." }, { status: 502 });
+      return NextResponse.json({ error: "Le paiement en ligne est momentanément indisponible. Réessaie dans un instant ou passe au restaurant." }, { status: 502 });
     }
     console.error("[orders]", e);
-    return NextResponse.json({ error: "Erreur inattendue, réessayez." }, { status: 500 });
+    return NextResponse.json({ error: "Erreur inattendue, réessaie." }, { status: 500 });
   }
 }

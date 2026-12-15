@@ -1,4 +1,5 @@
 import { fullAddress, mapsDirectionsUrl, mapsEmbedUrl, parkingDirectionsUrl, site } from "@/content/site";
+import { MapConsent } from "./MapConsent";
 import s from "./FindUs.module.css";
 
 const Arrow = () => (
@@ -20,13 +21,7 @@ export function FindUs() {
         <div className={s.grid}>
           {/* Carte zoomée : le restaurant et le parking sont visibles ensemble */}
           <div className={s.map} data-reveal>
-            <iframe
-              title={`Carte : Le 43, ${fullAddress}, et le parking`}
-              src={mapsEmbedUrl}
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              allowFullScreen
-            />
+            <MapConsent src={mapsEmbedUrl} title={`Carte : Le 43, ${fullAddress}, et le parking`} href={mapsDirectionsUrl} address={fullAddress} />
           </div>
 
           <div className={s.info}>

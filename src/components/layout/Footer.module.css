@@ -23,14 +23,18 @@
 .top {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 28px 64px;
+  justify-content: flex-start;
+  gap: 28px 72px;
   padding-bottom: 30px;
   border-bottom: 1px solid rgb(255 255 255 / 0.14);
 }
 .group {
   display: grid;
   gap: 12px;
+}
+/* « Manger » sur toute la largeur, puis Livraison et Le 43 côte à côte */
+.group:first-child {
+  flex-basis: 100%;
 }
 .h {
   margin: 0 0 14px;

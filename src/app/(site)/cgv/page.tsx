@@ -20,7 +20,7 @@ export default function Page() {
       <p>Le paiement s&apos;effectue en ligne par carte bancaire via la solution sécurisée SumUp.</p>
       <h2>4. Retrait</h2>
       <p>
-        La commande est à retirer au comptoir à l&apos;heure indiquée. Passé un délai de [30] minutes après l&apos;heure prévue, la qualité des produits
+        La commande est à retirer au comptoir à l&apos;heure indiquée. Passé un délai de {site.legal.pickupGraceMinutes} minutes après l&apos;heure prévue, la qualité des produits
         ne peut plus être garantie.
       </p>
       <h2>5. Droit de rétractation</h2>
@@ -29,7 +29,8 @@ export default function Page() {
         susceptibles de se détériorer rapidement.
       </p>
       <h2>6. Annulation et réclamation</h2>
-      <p>Pour toute annulation ou réclamation, contactez le restaurant au {site.phone || "[téléphone]"} le plus tôt possible.</p>
+      <p>Pour toute annulation ou réclamation, contactez le restaurant {site.phone ? <>au {site.phone}</> : "directement au comptoir"}
+        {site.email && <> ou par e-mail à {site.email}</>} le plus tôt possible.</p>
       <h2>7. Allergènes</h2>
       <p>La liste des allergènes est disponible sur demande au restaurant.</p>
     </LegalPage>

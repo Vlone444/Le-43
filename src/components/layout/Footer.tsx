@@ -53,11 +53,21 @@ export function Footer() {
                 Deliveroo
               </a>
             </li>
+          </ul>
+        </div>
+        <div className={s.group}>
+          <h3 className={s.h}>Le 43</h3>
+          <ul className={s.links}>
             <li>
-              <Link href="/#avis">Avis Google</Link>
+              <a href={site.google.url} target="_blank" rel="noopener noreferrer">
+                Avis Google
+              </a>
             </li>
             <li>
               <Link href="/#nous-trouver">Nous trouver</Link>
+            </li>
+            <li>
+              <Link href="/contact">Contact</Link>
             </li>
           </ul>
         </div>

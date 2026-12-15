@@ -8,11 +8,14 @@ import s from "./Preloader.module.css";
 const KEY = "le43-preloaded";
 /** Si la vidéo n'a pas démarré après ce délai (mode économie d'énergie, réseau lent), on affiche le logo fixe. */
 const START_TIMEOUT = 2200;
-const STILL_DURATION = 1700;
+const STILL_DURATION = 1300;
+/** La vidéo (3,6 s) est jouée en accéléré pour ne pas faire attendre. */
+const PLAYBACK_RATE = 1.5;
 
 /**
  * Préchargeur : la vidéo officielle (la couronne tombe sur le 43 et s'allume),
- * puis un rideau dévoile le site. Une seule fois par session.
+ * puis un rideau dévoile le site. Une seule fois par session, et seulement
+ * quand on arrive par la page d'accueil (jamais sur la carte, le paiement…).
  * Repli : logo fixe qui s'allume si la vidéo ne peut pas être lue.
  */
 export function Preloader() {
@@ -30,10 +33,9 @@ export function Preloader() {
     } catch {}
     setState("leaving");
     window.dispatchEvent(new Event("le43:preloaded"));
-    window.setTimeout(() => {
-      setState("done");
-      unlockScroll();
-    }, 1000);
+    // On rend le scroll dès le début du rideau (inutile d'attendre la fin de l'animation)
+    window.setTimeout(unlockScroll, 250);
+    window.setTimeout(() => setState("done"), 760);
   }, []);
 
   // Verrouillage du scroll + filet de sécurité
@@ -44,7 +46,7 @@ export function Preloader() {
     }
     lockScroll();
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setMode("still");
-    const safety = window.setTimeout(finish, 8000);
+    const safety = window.setTimeout(finish, 6000);
     return () => window.clearTimeout(safety);
   }, [finish]);
 
@@ -56,6 +58,7 @@ export function Preloader() {
     let started = false;
     const onPlaying = () => (started = true);
     v.addEventListener("playing", onPlaying);
+    v.playbackRate = PLAYBACK_RATE;
     v.play().catch(() => setMode("still"));
     const t = window.setTimeout(() => {
       if (!started) setMode("still");
@@ -91,7 +94,7 @@ export function Preloader() {
               const el = e.currentTarget;
               if (el.duration) setProgress(el.currentTime / el.duration);
             }}
-            onEnded={() => window.setTimeout(finish, 280)}
+            onEnded={() => window.setTimeout(finish, 120)}
             onError={() => setMode("still")}
           >
             <source src={media.webm} type="video/webm" />

@@ -67,8 +67,8 @@ export function SumUpCardWidget({ checkoutId, onSuccess, onFailure }: { checkout
           onLoad: () => setLoading(false),
           onResponse: (type) => {
             if (type === "success") cb.current.onSuccess();
-            else if (type === "fail") cb.current.onFailure("Paiement refusé. Vérifiez votre carte ou essayez-en une autre.");
-            else if (type === "error") cb.current.onFailure("Le paiement n'a pas pu aboutir. Réessayez.");
+            else if (type === "fail") cb.current.onFailure("Paiement refusé. Vérifie ta carte ou essaies-en une autre.");
+            else if (type === "error") cb.current.onFailure("Le paiement n'a pas pu aboutir. Réessaie.");
           },
         });
         window.setTimeout(() => setLoading(false), 4000);

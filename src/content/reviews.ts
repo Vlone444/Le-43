@@ -2,9 +2,10 @@
  * Avis Google affichés sur la page d'accueil (3 rangées qui défilent).
  *
  * ⚠️ Les avis ci-dessous sont des EXEMPLES (sample: true) pour la mise en page.
- *    Ils affichent un badge « Exemple » tant que `sample` vaut true.
- *    → Copier ici les avis Google les plus parlants parmi les 110 de la fiche
- *      (prénom + initiale, texte, note, date approximative), puis supprimer `sample`.
+ *    Les éléments `sample: true` ne sont JAMAIS affichés sur le site : tant qu'il
+ *    n'y a aucun vrai avis, la section montre seulement un lien vers la fiche Google.
+ *    → Copier ici de VRAIS avis Google (prénom + initiale, texte, note, date
+ *      approximative), sans `sample`, et ils apparaîtront automatiquement.
  *
  * Photos d'avis : déposer les photos postées par les clients dans
  * /public/images/avis/ et les référencer dans `reviewPhotos`.
@@ -31,8 +32,8 @@ export const reviewsRowA: Review[] = [
   { author: "Client Google", rating: 5, date: "il y a 1 semaine", text: "Le smash est parfait, croûte bien caramélisée et la sauce maison… on revient chaque semaine.", sample: true },
   { author: "Client Google", rating: 5, date: "il y a 3 semaines", text: "Meilleur burger halal du coin. Accueil top et c'est prêt rapidement.", sample: true },
   { author: "Client Google", rating: 5, date: "il y a 1 mois", text: "Le 43 burger avec l'œuf au plat, une dinguerie. Les frites sont bien croustillantes.", sample: true },
-  { author: "Client Google", rating: 5, date: "il y a 2 mois", text: "Le panuozzo poulet curry est incroyable, la pâte est faite maison et ça se sent.", sample: true },
-  { author: "Client Google", rating: 4, date: "il y a 2 mois", text: "Très bon rapport qualité-prix, gros portions. Un peu d'attente le samedi soir mais ça vaut le coup.", sample: true },
+  { author: "Client Google", rating: 5, date: "il y a 2 mois", text: "Le panuozzo poulet est incroyable, la pâte est faite maison et ça se sent.", sample: true },
+  { author: "Client Google", rating: 4, date: "il y a 2 mois", text: "Très bon rapport qualité-prix, grosses portions. Un peu d'attente le samedi soir mais ça vaut le coup.", sample: true },
   { author: "Client Google", rating: 5, date: "il y a 3 mois", text: "Propre, rapide, et les pizzas sont généreuses. Le parking juste à côté c'est pratique.", sample: true },
 ];
 
@@ -50,7 +51,7 @@ export const reviewPhotos: ReviewPhoto[] = [
   { caption: "Pizza Kebab", author: "Photo client", illustration: "pizza", sample: true },
   { caption: "Panuozzo poulet", author: "Photo client", illustration: "panuozzo", sample: true },
   { caption: "Double cheeseburger + frites", author: "Photo client", illustration: "fries", sample: true },
-  { caption: "Tiramisu", author: "Photo client", illustration: "dessert", sample: true },
+  { caption: "Fondant au chocolat", author: "Photo client", illustration: "dessert", sample: true },
   { caption: "Le Spicy", author: "Photo client", illustration: "burger", sample: true },
   { caption: "Regina", author: "Photo client", illustration: "pizza", sample: true },
 ];

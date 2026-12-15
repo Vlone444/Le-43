@@ -65,23 +65,39 @@ export function earliestPickup(now = new Date()) {
   return new Date(now.getTime() + site.ordering.prepMinutes * 60_000);
 }
 
-/** Créneaux de retrait proposés au client. */
+/** Horizon maximal pour une commande programmée (couvre « fermé maintenant → ce soir / demain soir »). */
+export const MAX_AHEAD_MS = 30 * 3_600_000;
+
+/**
+ * Créneaux de retrait proposés au client : uniquement pendant les horaires
+ * d'ouverture. Si le restaurant est fermé, on propose les créneaux de la
+ * prochaine ouverture (ce soir ou demain), puis on s'arrête après
+ * `maxHoursAhead` heures de créneaux.
+ */
 export function pickupSlots(now = new Date()) {
   const step = site.ordering.slotStep * 60_000;
   const start = Math.ceil(earliestPickup(now).getTime() / step) * step;
-  const end = now.getTime() + site.ordering.maxHoursAhead * 3_600_000;
+  const hardEnd = now.getTime() + MAX_AHEAD_MS;
+  const today = parisDateKey(now);
+  const tomorrow = parisDateKey(new Date(now.getTime() + 86_400_000));
   const slots: { value: string; label: string }[] = [];
-  for (let t = start; t <= end; t += step) {
+  let first = 0;
+  for (let t = start; t <= hardEnd; t += step) {
     const d = new Date(t);
     if (site.ordering.enforceHours && !isOpenAt(d)) continue;
-    slots.push({ value: d.toISOString(), label: formatTime(d) });
+    if (!first) first = t;
+    if (t > first + site.ordering.maxHoursAhead * 3_600_000) break;
+    const key = parisDateKey(d);
+    const prefix = key === today ? "" : key === tomorrow ? "Demain " : `${formatDay(d)} · `;
+    slots.push({ value: d.toISOString(), label: prefix + formatTime(d) });
   }
   return slots;
 }
 
+/** « Dès que possible » n'est proposé que si le restaurant est ouvert maintenant ET à l'heure de retrait. */
 export function canOrderNow(now = new Date()) {
   if (!site.ordering.enforceHours) return true;
-  return isOpenAt(earliestPickup(now));
+  return isOpenAt(now) && isOpenAt(earliestPickup(now));
 }
 
 const hLabel = (hhmm: string) => {

@@ -86,7 +86,7 @@ export function CheckoutFlow() {
         }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Erreur, réessayez.");
+      if (!res.ok) throw new Error(data.error || "Erreur, réessaie.");
       setPayment({ orderId: data.orderId, total: data.total, provider: data.payment.provider, checkoutId: data.payment.checkoutId });
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
@@ -198,7 +198,7 @@ export function CheckoutFlow() {
               {payError}
             </p>
           )}
-          <p className={s.secure}>🔒 Paiement sécurisé par SumUp. Vos données bancaires ne transitent jamais par nos serveurs.</p>
+          <p className={s.secure}>🔒 Paiement sécurisé par SumUp. Tes données bancaires ne transitent jamais par nos serveurs.</p>
         </section>
         {summary}
       </div>
@@ -240,6 +240,13 @@ export function CheckoutFlow() {
 
         <fieldset className={s.pickup}>
           <legend>Retrait</legend>
+          {now && !openNow && (
+            <p className={s.closedNote} role="status">
+              {slots.length
+                ? `Le restaurant est fermé pour le moment : ta commande sera préparée pour le créneau choisi (à partir de ${slots[0].label.toLowerCase()}).`
+                : "Le restaurant est fermé et aucun créneau n'est disponible pour le moment."}
+            </p>
+          )}
           <label className={`${s.radio} ${mode === "asap" ? s.on : ""} ${!openNow ? s.disabled : ""}`}>
             <input type="radio" name="pickup" checked={mode === "asap"} disabled={!openNow} onChange={() => setMode("asap")} />
             <span>
@@ -251,7 +258,7 @@ export function CheckoutFlow() {
             <input type="radio" name="pickup" checked={mode === "slot"} onChange={() => setMode("slot")} />
             <span>
               <strong>Choisir une heure</strong>
-              <small>Créneaux de {site.ordering.slotStep} min</small>
+              <small>{openNow ? `Créneaux de ${site.ordering.slotStep} min` : "Pendant nos horaires d'ouverture"}</small>
             </span>
           </label>
           {mode === "slot" && (
@@ -292,7 +299,7 @@ export function CheckoutFlow() {
           </p>
         )}
 
-        <button type="submit" className={`btn btn-primary btn-block ${s.submit}`} disabled={busy || (mode === "slot" && !slot)}>
+        <button type="submit" className={`btn btn-primary btn-block ${s.submit}`} disabled={busy || (mode === "slot" && !slot) || (mode === "asap" && !openNow)}>
           {busy ? "Un instant…" : `Continuer vers le paiement · ${eur(cart.total)}`}
         </button>
       </section>

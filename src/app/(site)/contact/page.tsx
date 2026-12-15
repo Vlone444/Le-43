@@ -52,12 +52,17 @@ export default function ContactPage() {
           </div>
         </div>
 
-        {(site.phone || socials.length > 0) && (
+        {(site.phone || site.email || socials.length > 0) && (
           <div className={s.card} data-reveal style={{ ["--reveal-delay" as string]: ".12s" }}>
             <h2>Nous joindre</h2>
             {site.phone && (
               <p className={s.big}>
                 <a href={`tel:${site.phone.replace(/\s/g, "")}`}>{site.phone}</a>
+              </p>
+            )}
+            {site.email && (
+              <p>
+                <a href={`mailto:${site.email}`}>{site.email}</a>
               </p>
             )}
             {socials.length > 0 && (

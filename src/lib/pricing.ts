@@ -55,7 +55,7 @@ export function validateSelections(product: Product, selections: Selections): st
     }
     if (new Set(picked).size !== picked.length) errors.push(`Choix en double pour « ${g.label} »`);
     if (g.type === "single" && picked.length > 1) errors.push(`Un seul choix pour « ${g.label} »`);
-    if (g.required && picked.length === 0) errors.push(`Choisissez : ${g.label}`);
+    if (g.required && picked.length === 0) errors.push(`Choisis : ${g.label}`);
     if (g.type === "multi" && g.max && picked.length > g.max) errors.push(`${g.max} choix maximum pour « ${g.label} »`);
   }
   return errors;

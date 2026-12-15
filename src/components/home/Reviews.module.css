@@ -183,3 +183,23 @@
     width: 210px;
   }
 }
+
+/* Pas encore de vrais avis : simple lien vers la fiche Google */
+.compact {
+  padding-bottom: 60px;
+}
+.compact .head {
+  margin-bottom: 0;
+}
+.lead {
+  max-width: 46ch;
+  margin-top: 16px;
+  color: var(--text-2);
+}
+.scoreText {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.1;
+}

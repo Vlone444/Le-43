@@ -4,7 +4,7 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import { site } from "@/content/site";
-import { canOrderNow, earliestPickup, isOpenAt, parisDateKey } from "@/lib/hours";
+import { canOrderNow, earliestPickup, isOpenAt, parisDateKey, pickupSlots } from "@/lib/hours";
 import { priceCart, type CartItemInput } from "@/lib/pricing";
 import { createCheckout, getCheckout, sumupMode, type SumUpCheckout } from "@/lib/sumup";
 import { getStore } from "./store";
@@ -34,19 +34,22 @@ function newOrderId() {
 function resolvePickup(pickup: CreateOrderInput["pickup"], now: Date) {
   const earliest = earliestPickup(now);
   if (pickup.mode === "asap") return { mode: "asap" as const, at: earliest.toISOString() };
-  if (!pickup.at) throw new OrderError("Choisissez une heure de retrait.");
+  if (!pickup.at) throw new OrderError("Choisis une heure de retrait.");
   const at = new Date(pickup.at);
   if (Number.isNaN(at.getTime())) throw new OrderError("Heure de retrait invalide.");
-  if (at.getTime() < earliest.getTime() - 5 * 60_000) throw new OrderError("Ce créneau n'est plus disponible, choisissez-en un autre.");
-  if (at.getTime() > now.getTime() + site.ordering.maxHoursAhead * 3_600_000 + 60_000) throw new OrderError("Créneau trop éloigné.");
-  if (site.ordering.enforceHours && !isOpenAt(at)) throw new OrderError("Le restaurant est fermé à cette heure-là.");
+  if (at.getTime() < earliest.getTime() - 5 * 60_000) throw new OrderError("Ce créneau n'est plus disponible, choisis-en un autre.");
+  // Tolérance de 5 min : le client a pu choisir son créneau juste avant qu'il expire
+  if (!pickupSlots(new Date(now.getTime() - 5 * 60_000)).some((x) => Math.abs(new Date(x.value).getTime() - at.getTime()) < 60_000)) {
+    if (site.ordering.enforceHours && !isOpenAt(at)) throw new OrderError("Le restaurant est fermé à cette heure-là.");
+    throw new OrderError("Ce créneau n'est plus disponible, choisis-en un autre.");
+  }
   return { mode: "slot" as const, at: at.toISOString() };
 }
 
 export async function createOrder(input: CreateOrderInput, baseUrl: string) {
   const now = new Date();
   if (input.pickup.mode === "asap" && !canOrderNow(now)) {
-    throw new OrderError("Le restaurant est fermé pour le moment. Choisissez un créneau plus tard.");
+    throw new OrderError("Le restaurant est fermé pour le moment. Choisis un créneau plus tard.");
   }
   let priced;
   try {

@@ -20,6 +20,16 @@ export const site = {
   },
 
   phone: "" as string, // À COMPLÉTER, ex. "03 83 00 00 00"
+  email: "" as string, // À COMPLÉTER : e-mail de contact (affiché sur /contact et dans les pages légales)
+
+  /** Mentions légales — À COMPLÉTER avec le gérant (rien n'est inventé ici). */
+  legal: {
+    form: "" as string, // ex. "SAS au capital de 1 000 €"
+    siret: "" as string,
+    director: "" as string, // directeur de la publication (souvent le gérant)
+    pickupGraceMinutes: 30, // délai de retrait garanti après l'heure prévue (CGV) — À CONFIRMER
+    host: "Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis — vercel.com",
+  },
 
   /**
    * Horaires — À CONFIRMER. Seule info publique trouvée : « ouvre à 19h ».
@@ -44,8 +54,10 @@ export const site = {
   },
 
   google: {
-    rating: 4.8, // À CONFIRMER : note réelle affichée sur la fiche Google
-    count: 110,
+    // Note et nombre d'avis RÉELS de la fiche Google. Laisser `null` tant que ce n'est pas vérifié :
+    // le site affiche alors simplement un lien vers les avis, sans chiffre.
+    rating: null as number | null,
+    count: null as number | null,
     // Lien vers la fiche (remplacer par le lien « Partager » de la fiche Google Maps)
     url: "https://www.google.com/maps/search/?api=1&query=Le+43+12+bis+rue+de+la+R%C3%A9publique+54140+Jarville-la-Malgrange",
   },
@@ -99,10 +111,10 @@ export const site = {
     prepMinutes: 20,
     /** Pas des créneaux de retrait (minutes) */
     slotStep: 15,
-    /** Combien d'heures à l'avance on peut commander */
+    /** Nombre d'heures de créneaux proposées (à partir du premier créneau ouvert) */
     maxHoursAhead: 4,
-    /** Bloquer les commandes hors horaires d'ouverture (désactivé pendant la phase de test) */
-    enforceHours: false,
+    /** Ne proposer que des créneaux pendant les horaires d'ouverture (et « dès que possible » seulement quand c'est ouvert) */
+    enforceHours: true,
   },
 } as const;
 
