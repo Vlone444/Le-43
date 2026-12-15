@@ -104,9 +104,14 @@ export default function InfosPage() {
             <div className={s.card}>
               <h3>Par téléphone</h3>
               <p>Une question sur la livraison, une commande de groupe ou un souci avec ta commande ? Appelle-nous pendant les horaires d&apos;ouverture.</p>
-              <p className={s.big}>
-                <a href={tel}>{site.phone}</a>
-              </p>
+              <div className={s.actions}>
+                <a className={s.link} href={tel}>
+                  <svg className={s.icon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M6.6 3.5h2.6l1.4 4.2-2 1.4a11 11 0 0 0 6.3 6.3l1.4-2 4.2 1.4v2.6a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2Z" />
+                  </svg>
+                  {site.phone}
+                </a>
+              </div>
             </div>
           )}
           <div className={s.card}>

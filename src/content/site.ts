@@ -19,7 +19,7 @@ export const site = {
     lng: 6.2026,
   },
 
-  phone: "" as string, // À COMPLÉTER, ex. "03 83 00 00 00"
+  phone: "09 56 11 04 21" as string,
   email: "" as string, // À COMPLÉTER : e-mail de contact (affiché sur /contact et dans les pages légales)
 
   /** Mentions légales — À COMPLÉTER avec le gérant (rien n'est inventé ici). */
