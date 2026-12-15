@@ -399,56 +399,137 @@
   outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
-.mobileCart {
+/* Bannière « Voir le panier » et alerte d'ajout : claires, sans néon, au même endroit.
+   L'alerte monte, redescend, puis la bannière remonte. */
+.cartBar,
+.toast {
   position: fixed;
   left: 14px;
   right: 14px;
-  bottom: 14px;
-  z-index: 60;
-  display: none;
-  justify-content: space-between;
-  align-items: center;
-  min-height: 58px;
-  padding: 0 22px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--neon-1);
-  color: #000;
-  font-weight: 800;
-  box-shadow: 0 10px 40px color-mix(in srgb, var(--neon-1) 50%, transparent);
-}
-.toast {
-  position: fixed;
-  left: 50%;
-  bottom: 28px;
-  z-index: 250;
+  bottom: calc(14px + env(safe-area-inset-bottom));
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 12px 14px 12px 20px;
+  gap: 12px;
+  min-height: 60px;
+  border: 0;
   border-radius: 999px;
-  background: var(--surface-3);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ok) 60%, transparent), 0 20px 50px rgb(0 0 0 / 0.5);
-  font-size: 14px;
-  font-weight: 600;
-  transform: translate(-50%, 140%);
+  background: #fbfbfd;
+  color: #1d1d1f;
+  font-family: var(--font-body);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.06), 0 14px 40px rgb(0 0 0 / 0.45);
+  transition: transform 0.45s var(--ease-out), opacity 0.3s;
+}
+.cartBar {
+  z-index: 60;
+  padding: 7px 22px 7px 7px;
+  text-align: left;
+  cursor: pointer;
+  transition-delay: 0.32s;
+}
+.cartBarAway {
+  transform: translateY(calc(100% + 40px));
   opacity: 0;
-  transition: transform 0.5s var(--ease-out), opacity 0.3s;
+  pointer-events: none;
+  transition-delay: 0s;
+}
+.cartBubble {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border-radius: 50%;
+  background: #1d1d1f;
+  color: #fff;
+}
+.cartBubble svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cartCount {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  display: grid;
+  place-items: center;
+  min-width: 19px;
+  height: 19px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #fff;
+  color: #1d1d1f;
+  box-shadow: 0 0 0 1.5px #1d1d1f;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.cartLabel {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.2;
+}
+.cartLabel strong {
+  font-size: 15.5px;
+  font-weight: 600;
+}
+.cartLabel small {
+  font-size: 12.5px;
+  color: #6e6e73;
+}
+.cartTotal {
+  flex: none;
+  font-size: 16px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.cartBar:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+.toast {
+  z-index: 250;
+  padding: 7px 22px 7px 7px;
+  font-size: 15px;
+  font-weight: 600;
+  transform: translateY(calc(100% + 40px));
+  opacity: 0;
   pointer-events: none;
 }
 .toastOn {
-  transform: translate(-50%, 0);
+  transform: none;
   opacity: 1;
-  pointer-events: auto;
 }
-.toast button {
-  border: 0;
-  border-radius: 999px;
-  padding: 8px 14px;
-  background: var(--ok);
-  color: #000;
-  font-weight: 800;
-  font-size: 13px;
+.toastIcon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border-radius: 50%;
+  background: #e8f5ec;
+  color: #248a3d;
+}
+.toastIcon svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.toastText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 /* Ordinateur : quand la barre du haut s'efface, les vignettes prennent tout le haut
    et le panier passe en pastille en bas à droite */
@@ -459,22 +540,27 @@
   .cat {
     scroll-margin-top: 150px;
   }
-  .mobileCart {
+  .cartBar,
+  .toast {
     left: auto;
     right: 26px;
     bottom: 26px;
-    display: flex;
-    gap: 22px;
+    width: 360px;
   }
 }
-@media (max-width: 900px) {
-  .mobileCart {
-    display: flex;
-  }
+@media (min-width: 901px) and (max-width: 1060px) {
+  .cartBar,
   .toast {
-    bottom: 86px;
-    width: max-content;
-    max-width: calc(100% - 28px);
+    left: auto;
+    right: 20px;
+    bottom: 20px;
+    width: 360px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cartBar,
+  .toast {
+    transition-duration: 0.01s;
   }
 }
 @media (max-width: 760px) {

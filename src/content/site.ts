@@ -117,6 +117,12 @@ export const site = {
     /** Ne proposer que des créneaux pendant les horaires d'ouverture (et « dès que possible » seulement quand c'est ouvert) */
     enforceHours: true,
   },
+  /** Paiement : nom affiché sous le bouton « Commander » et logos des moyens acceptés
+   *  (cb, visa, mastercard, applepay, googlepay — n'ajouter Apple Pay / Google Pay qu'une fois activés chez le prestataire). */
+  payment: {
+    provider: "SumUp",
+    methods: ["cb", "visa", "mastercard"],
+  },
 } as const;
 
 export const fullAddress = `${site.address.street}, ${site.address.zip} ${site.address.city}`;

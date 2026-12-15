@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useCart } from "@/components/cart/CartProvider";
 import { NeonFood } from "@/components/neon/NeonIcons";
 import {
@@ -168,7 +169,12 @@ export function MenuBrowser() {
   const params = useSearchParams();
   const [active, setActive] = useState<string>(categories[0].id);
   const [open, setOpen] = useState<{ product: Product; initial?: Selections } | null>(null);
+  // Alerte « ajouté au panier » : elle monte, redescend, puis la bannière « Voir le panier » reprend sa place
   const [toast, setToast] = useState<string | null>(null);
+  const [toastOn, setToastOn] = useState(false);
+  const toastTimer = useRef(0);
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const tabsRef = useRef<HTMLDivElement>(null);
 
   // ?produit=… ouvre directement la fiche ; &formule=menu coche la formule menu
@@ -236,8 +242,11 @@ export function MenuBrowser() {
 
   const flash = (msg: string) => {
     setToast(msg);
-    window.setTimeout(() => setToast(null), 2600);
+    setToastOn(true);
+    window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToastOn(false), 1900);
   };
+  useEffect(() => () => window.clearTimeout(toastTimer.current), []);
 
   const card = (p: Product, i: number) => (
     <article key={p.id} className={s.card} data-reveal style={{ ["--reveal-delay" as string]: `${(i % 4) * 0.05}s` }}>
@@ -328,25 +337,49 @@ export function MenuBrowser() {
         })}
       </div>
 
-      {cart.count > 0 && (
-        <button type="button" className={s.mobileCart} onClick={cart.open}>
-          <span>
-            Voir le panier · {cart.count} article{cart.count > 1 ? "s" : ""}
-          </span>
-          <strong>{eur(cart.total)}</strong>
-        </button>
-      )}
-
-      <div className={`${s.toast} ${toast ? s.toastOn : ""}`} role="status" aria-live="polite">
-        {toast && (
+      {/* Au niveau de <body> : sinon le pied de page passe par-dessus en bas de page */}
+      {mounted &&
+        createPortal(
           <>
-            <span>✓ {toast}</span>
-            <button type="button" onClick={cart.open}>
-              Voir le panier
-            </button>
-          </>
+            {cart.count > 0 && (
+              <button
+                type="button"
+                className={`${s.cartBar} ${toastOn ? s.cartBarAway : ""}`}
+                onClick={cart.open}
+                aria-label={`Voir le panier : ${cart.count} article${cart.count > 1 ? "s" : ""}, ${eur(cart.total)}`}
+              >
+                <span className={s.cartBubble} aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8Z" />
+                    <path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
+                  </svg>
+                  <span className={s.cartCount}>{cart.count}</span>
+                </span>
+                <span className={s.cartLabel}>
+                  <strong>Voir le panier</strong>
+                  <small>
+                    {cart.count} article{cart.count > 1 ? "s" : ""}
+                  </small>
+                </span>
+                <strong className={s.cartTotal}>{eur(cart.total)}</strong>
+              </button>
+            )}
+
+            <div className={`${s.toast} ${toastOn ? s.toastOn : ""}`} role="status" aria-live="polite">
+              {toast && (
+                <>
+                  <span className={s.toastIcon} aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                      <path d="M6 12.5l4 4L18 8" />
+                    </svg>
+                  </span>
+                  <span className={s.toastText}>{toast}</span>
+                </>
+              )}
+            </div>
+          </>,
+          document.body,
         )}
-      </div>
 
       {open && (
         <ProductModal

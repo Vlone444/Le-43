@@ -139,6 +139,7 @@ Pour un son d'alarme personnalisé, on peut passer un fichier audio à `OrderAla
 - Tube néon qui suit le défilement : `src/components/neon/NeonTrail.tsx`. Points de passage `data-trail` dans les sections (`left`, `right`, `center` ou `at`), boucle avec `data-trail-loop`, dessin immédiat jusqu'à `data-trail-min` (fin du hero). Il passe derrière les textes et les cartes.
 - Grands mots du hero en Bowlby One (`--font-poster`), bandeau en Rubik Black (`--font-heavy`), titres du reste du site en Anton. Le glissement des lignes est un ScrollTrigger lissé par Lenis ; avec « mouvement réduit », rien ne glisse ni ne flotte.
 - Rangées d'avis à attraper et lancer : `src/components/home/MarqueeRow.tsx`.
+- Panier (`src/components/cart/CartDrawer.tsx`) : design clair et épuré, sans néon ; tiroir à droite sur ordinateur, feuille qui monte du bas sur mobile (on la ferme en la tirant vers le bas). Total, bouton « Commander · total », « Paiement sécurisé par … » et logos des moyens de paiement, réglés dans `site.payment` (`provider`, `methods`). Sur la carte, l'alerte « … ajouté au panier » monte, redescend au bout de ~2 s, puis la bannière « Voir le panier » (icône panier dans une bulle) reprend sa place.
 - Préférence « mouvement réduit » respectée (animations coupées).
 - Thème clair préparé dans `globals.css` (`[data-theme="light"]`), pas encore activé.
 - Couronne néon du site : tracé relevé sur le logo officiel (`CrownPath` dans `src/components/neon/NeonIcons.tsx`).
