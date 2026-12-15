@@ -32,6 +32,10 @@ export function ProductModal({
   const [qty, setQty] = useState(initialQty);
   const [tried, setTried] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
+  const groupEls = useRef<Record<string, HTMLFieldSetElement | null>>({});
+  /** Groupe qu'on vient de remplir : on descend ensuite tout seul vers l'étape suivante */
+  const advanceFrom = useRef<string | null>(null);
 
   useEffect(() => {
     lockScroll();
@@ -47,7 +51,35 @@ export function ProductModal({
   const errors = useMemo(() => validateSelections(product, selections), [product, selections]);
   const price = unitPrice(product, selections) * qty;
 
+  const visibleGroups = (product.optionGroups ?? []).filter((g) => isGroupVisible(g, selections));
+
+  /** Fait défiler la fiche pour amener un groupe d'options en haut. */
+  const scrollToGroup = (id: string) => {
+    const box = scroller.current;
+    const el = groupEls.current[id];
+    if (!box || !el) return;
+    // Sur mobile, le bouton ✕ flotte en haut de la fiche : on laisse la place
+    const gap = window.matchMedia("(max-width: 700px)").matches ? 76 : 16;
+    const top = el.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - gap;
+    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    box.scrollTo({ top, behavior: smooth ? "smooth" : "auto" });
+  };
+
+  // Commande guidée : après un choix unique (formule, boisson, sauce…), on passe à l'étape suivante
+  useEffect(() => {
+    const from = advanceFrom.current;
+    if (!from) return;
+    advanceFrom.current = null;
+    const i = visibleGroups.findIndex((g) => g.id === from);
+    const rest = visibleGroups.slice(i + 1);
+    const next = rest.find((g) => g.required && !(selections[g.id] ?? []).length) ?? rest[0];
+    if (!next) return;
+    const t = window.setTimeout(() => scrollToGroup(next.id), 180);
+    return () => window.clearTimeout(t);
+  });
+
   const toggle = (g: OptionGroup, choiceId: string) => {
+    if (g.type === "single") advanceFrom.current = g.id;
     setSelections((prev) => {
       const cur = prev[g.id] ?? [];
       let next: string[];
@@ -61,7 +93,11 @@ export function ProductModal({
 
   const submit = () => {
     setTried(true);
-    if (errors.length) return;
+    if (errors.length) {
+      const missing = visibleGroups.find((g) => g.required && !(selections[g.id] ?? []).length);
+      if (missing) scrollToGroup(missing.id);
+      return;
+    }
     onAdd(selections, qty);
   };
 
@@ -73,7 +109,7 @@ export function ProductModal({
         ✕
       </button>
       <div ref={panel} className={s.panel} role="dialog" aria-modal="true" aria-labelledby="pm-title" tabIndex={-1}>
-        <div className={s.scroll} data-lenis-prevent>
+        <div ref={scroller} className={s.scroll} data-lenis-prevent>
           <ProductVisual {...productVisual(product, selections)} illustration={product.illustration} alt={product.name} className={s.visual} sizes="(max-width: 700px) 100vw, 560px" />
           <div className={s.body}>
             {!!product.badges?.length && (
@@ -90,14 +126,26 @@ export function ProductModal({
             </h2>
             <p className={s.desc}>{product.description}</p>
 
-            {(product.optionGroups ?? []).filter((g) => isGroupVisible(g, selections)).map((g) => {
+            {visibleGroups.map((g, i) => {
               const picked = selections[g.id] ?? [];
               const missing = tried && g.required && picked.length === 0;
+              const done = picked.length > 0;
               return (
-                <fieldset key={g.id} className={`${s.group} ${missing ? s.missing : ""}`}>
+                <fieldset
+                  key={g.id}
+                  ref={(el) => {
+                    groupEls.current[g.id] = el;
+                  }}
+                  className={`${s.group} ${missing ? s.missing : ""} ${done ? s.done : ""}`}
+                >
                   <legend>
-                    {g.label}
-                    <span>{g.required ? "Obligatoire" : g.type === "multi" && g.max ? `${g.max} max` : "Facultatif"}</span>
+                    <span className={s.lTitle}>
+                      <i className={s.num} aria-hidden="true">
+                        {done ? "✓" : i + 1}
+                      </i>
+                      {g.label}
+                    </span>
+                    <span className={s.req}>{g.required ? "Obligatoire" : g.type === "multi" && g.max ? `${g.max} max` : "Facultatif"}</span>
                   </legend>
                   <div className={s.choices}>
                     {g.choices.map((c) => {

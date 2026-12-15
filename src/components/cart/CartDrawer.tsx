@@ -8,7 +8,7 @@ import { site } from "@/content/site";
 import { eur } from "@/lib/money";
 import { lockScroll, unlockScroll } from "@/lib/smooth-scroll-store";
 import { useCart } from "./CartProvider";
-import { PaymentLogos } from "./PaymentLogos";
+import { PaymentLogos, SumUpLogo } from "./PaymentLogos";
 import s from "./CartDrawer.module.css";
 
 /**
@@ -141,7 +141,7 @@ export function CartDrawer() {
                 <strong>{eur(total)}</strong>
               </div>
               <Link href="/commander/paiement" className={s.cta} onClick={close}>
-                Commander · {eur(total)}
+                Commander sur <SumUpLogo className={s.sumup} />
               </Link>
               <p className={s.secure}>
                 <svg viewBox="0 0 24 24" aria-hidden="true">

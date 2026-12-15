@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { useCart, type CartLine } from "@/components/cart/CartProvider";
-import { PaymentLogos } from "@/components/cart/PaymentLogos";
+import { PaymentLogos, SumUpLogo } from "@/components/cart/PaymentLogos";
 import { ProductVisual } from "@/components/neon/ProductVisual";
 import { productsById, type Product } from "@/content/menu";
 import { site } from "@/content/site";
@@ -79,7 +79,7 @@ export function CartReview({ onNext, closedNote }: { onNext: () => void; closedN
         </div>
         {closedNote && <p className={s.closed}>{closedNote}</p>}
         <button type="button" className={s.cta} onClick={onNext}>
-          Commander
+          Commander sur <SumUpLogo className={s.sumup} />
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M5 12h14M13 6l6 6-6 6" />
           </svg>

@@ -90,14 +90,14 @@
   font-weight: 800;
   font-size: 15px;
 }
-.group legend span {
+.group legend .req {
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--muted);
 }
-.missing legend span {
+.missing legend .req {
   color: var(--danger);
 }
 .choices {
@@ -235,4 +235,37 @@
       transform: translateY(100%);
     }
   }
+}
+
+/* Commande guidée : étapes numérotées, cochées une fois remplies */
+.group {
+  scroll-margin-top: 16px;
+}
+.lTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.num {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-2);
+  transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.done .num {
+  background: var(--neon-1);
+  box-shadow: none;
+  color: #fff;
+}
+.missing .num {
+  box-shadow: inset 0 0 0 1.5px var(--danger);
+  color: var(--danger);
 }

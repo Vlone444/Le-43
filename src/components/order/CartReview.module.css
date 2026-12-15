@@ -460,3 +460,15 @@
     transition-duration: 0.01s;
   }
 }
+
+/* Logo SumUp dans le bouton « Commander sur … » */
+.cta .sumup {
+  position: static;
+  flex: none;
+  width: auto;
+  height: 19px;
+  margin-left: 8px;
+  fill: currentColor;
+  stroke: none;
+  transform: translateY(1px);
+}
