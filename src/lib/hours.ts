@@ -66,7 +66,7 @@ export function earliestPickup(now = new Date()) {
 }
 
 /** Horizon maximal pour une commande programmée (couvre « fermé maintenant → ce soir / demain soir »). */
-export const MAX_AHEAD_MS = 30 * 3_600_000;
+export const MAX_AHEAD_MS = 48 * 3_600_000; // lundi (fermé) → mardi midi
 
 /**
  * Créneaux de retrait proposés au client : uniquement pendant les horaires
@@ -78,8 +78,12 @@ export function pickupSlots(now = new Date()) {
   const step = site.ordering.slotStep * 60_000;
   const start = Math.ceil(earliestPickup(now).getTime() / step) * step;
   const hardEnd = now.getTime() + MAX_AHEAD_MS;
-  const today = parisDateKey(now);
-  const tomorrow = parisDateKey(new Date(now.getTime() + 86_400_000));
+  // Un créneau de nuit (00h–04h) est rattaché au service de la veille au soir : « 00h30 (nuit) ».
+  const NIGHT = 4 * 3_600_000;
+  const key = (d: Date) => parisDateKey(d);
+  // Créneaux de jour : comparés au jour calendaire ; créneaux de nuit : au service en cours
+  const nowNight = new Date(now.getTime() - (parisParts(now).minutes < 4 * 60 ? NIGHT : 0));
+  const ref = { day: [key(now), key(new Date(now.getTime() + 86_400_000))], night: [key(nowNight), key(new Date(nowNight.getTime() + 86_400_000))] };
   const slots: { value: string; label: string }[] = [];
   let first = 0;
   for (let t = start; t <= hardEnd; t += step) {
@@ -87,9 +91,13 @@ export function pickupSlots(now = new Date()) {
     if (site.ordering.enforceHours && !isOpenAt(d)) continue;
     if (!first) first = t;
     if (t > first + site.ordering.maxHoursAhead * 3_600_000) break;
-    const key = parisDateKey(d);
-    const prefix = key === today ? "" : key === tomorrow ? "Demain " : `${formatDay(d)} · `;
-    slots.push({ value: d.toISOString(), label: prefix + formatTime(d) });
+    const isNight = parisParts(d).minutes < 4 * 60;
+    const service = isNight ? new Date(t - NIGHT) : d;
+    const [today, tomorrow] = isNight ? ref.night : ref.day;
+    const k = key(service);
+    const prefix = k === today ? "" : k === tomorrow ? "Demain " : `${formatDay(service)} · `;
+    const night = isNight ? " (nuit)" : "";
+    slots.push({ value: d.toISOString(), label: prefix + formatTime(d) + night });
   }
   return slots;
 }

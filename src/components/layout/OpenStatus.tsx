@@ -18,7 +18,7 @@ function useOpenStatus() {
 /**
  * Panneau « Open / Closed » suspendu (images fournies), choisi à l'heure de Paris.
  * Ce n'est pas un lien : au survol, au clic ou au toucher, il affiche seulement
- * l'info en français (ex. « Fermé · ouvre demain à 19h »).
+ * l'info en français (ex. « Fermé · ouvre demain à 12h »).
  * Rendu après montage pour éviter tout décalage d'hydratation.
  */
 export function OpenSign() {

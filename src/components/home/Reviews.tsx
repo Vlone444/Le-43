@@ -100,7 +100,7 @@ export function Reviews() {
             </MarqueeRow>
           )}
           {rowB.length > 0 && (
-            <MarqueeRow direction={1} speed={28} className={s.rowC} label="Avis clients, rangée 2">
+            <MarqueeRow direction={1} speed={28} className={`${s.rowC} ${photos.length ? "" : s.rowCAlone}`} label="Avis clients, rangée 2">
               {rowB.map((r, i) => (
                 <ReviewCard key={i} r={r} i={i + 3} />
               ))}

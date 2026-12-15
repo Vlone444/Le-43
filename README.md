@@ -69,9 +69,10 @@ Les valeurs provisoires sont marquées `À CONFIRMER` ou `À COMPLÉTER` dans le
 - [ ] **Texte du manifeste** (« On écrase nos steaks… ») : provisoire, dans `src/components/home/Manifesto.tsx`.
 - [ ] **Nos signatures** : les 4 produits mis en avant sur l'accueil sont dans `SIGNATURE_IDS` (`src/content/menu.ts`).
 - [ ] **Carte** : prix, compositions et prix repris de la carte Uber Eats (déc. 2026) dans `src/content/menu.ts`. **Les prix Uber Eats sont un peu plus chers qu'au comptoir : remplacer par les prix du restaurant.** Restent « À confirmer » : le nombre de pièces et les prix par quantité du snacking (mozzarella sticks, tenders, wings, onion rings, nuggets), et les prix des suppléments.
-- [ ] **Avis Google** : copier de VRAIS avis dans `src/content/reviews.ts` (auteur, note, texte, date, photos), sans `sample`. Les exemples (`sample: true`) ne sont jamais affichés : tant qu'il n'y a pas de vrais avis, la section montre seulement un lien vers la fiche Google, et les 3 rangées qui défilent réapparaissent dès qu'il y en a.
-- [ ] **Note Google** : `site.google.rating` / `count` sont à `null` (rien d'affiché) ; y mettre la note et le nombre d'avis réels de la fiche.
-- [ ] **Horaires**, **téléphone**, **e-mail** (`site.email`), **réseaux sociaux** et **parking** (nom, distance) dans `src/content/site.ts`.
+- [x] **Avis Google** : 16 vrais avis de la fiche (déc. 2026) dans `src/content/reviews.ts`, en 2 rangées. Note réelle 4,9 · 110 avis dans `site.google`. À mettre à jour de temps en temps. Les éléments `sample: true` ne sont jamais affichés.
+- [ ] **Photos d'avis** : aucune pour l'instant (`reviewPhotos` vide) ; une rangée de photos apparaît dès qu'on en ajoute.
+- [x] **Horaires** (fiche Google) : mardi → samedi 12h–14h et 19h–2h, dimanche 19h–2h, lundi fermé.
+- [ ] **Téléphone**, **e-mail** (`site.email`), **réseaux sociaux** et **parking** (nom, distance) dans `src/content/site.ts`.
 - [ ] **Mentions légales, CGV, confidentialité** : remplir `site.legal` (forme juridique et capital, SIRET, directeur de la publication, délai de retrait) et `site.email` dans `src/content/site.ts` ; les pages affichent « en cours de mise à jour » tant que c'est vide. L'hébergeur (Vercel) est déjà renseigné.
 
 ## Paiement SumUp

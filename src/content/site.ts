@@ -32,17 +32,18 @@ export const site = {
   },
 
   /**
-   * Horaires — À CONFIRMER. Seule info publique trouvée : « ouvre à 19h ».
-   * day : 0 = dimanche … 6 = samedi. Plusieurs créneaux possibles par jour.
+   * Horaires (fiche Google, déc. 2026). day : 0 = dimanche … 6 = samedi.
+   * Plusieurs créneaux possibles par jour ; un créneau qui finit après minuit
+   * (ex. 19:00 → 02:00) déborde sur la nuit suivante.
    */
   hours: [
-    { day: 1, slots: [["19:00", "23:00"]] },
-    { day: 2, slots: [["19:00", "23:00"]] },
-    { day: 3, slots: [["19:00", "23:00"]] },
-    { day: 4, slots: [["19:00", "23:00"]] },
-    { day: 5, slots: [["19:00", "23:30"]] },
-    { day: 6, slots: [["19:00", "23:30"]] },
-    { day: 0, slots: [["19:00", "23:00"]] },
+    { day: 1, slots: [] }, // lundi : fermé
+    { day: 2, slots: [["12:00", "14:00"], ["19:00", "02:00"]] },
+    { day: 3, slots: [["12:00", "14:00"], ["19:00", "02:00"]] },
+    { day: 4, slots: [["12:00", "14:00"], ["19:00", "02:00"]] },
+    { day: 5, slots: [["12:00", "14:00"], ["19:00", "02:00"]] },
+    { day: 6, slots: [["12:00", "14:00"], ["19:00", "02:00"]] },
+    { day: 0, slots: [["19:00", "02:00"]] },
   ] as { day: number; slots: [string, string][] }[],
 
   /** Parking — À CONFIRMER : nom exact, distance, gratuit ou non. */
@@ -56,8 +57,8 @@ export const site = {
   google: {
     // Note et nombre d'avis RÉELS de la fiche Google. Laisser `null` tant que ce n'est pas vérifié :
     // le site affiche alors simplement un lien vers les avis, sans chiffre.
-    rating: null as number | null,
-    count: null as number | null,
+    rating: 4.9 as number | null, // fiche Google, relevé déc. 2026
+    count: 110 as number | null,
     // Lien vers la fiche (remplacer par le lien « Partager » de la fiche Google Maps)
     url: "https://www.google.com/maps/search/?api=1&query=Le+43+12+bis+rue+de+la+R%C3%A9publique+54140+Jarville-la-Malgrange",
   },
@@ -68,7 +69,7 @@ export const site = {
   },
 
   socials: {
-    instagram: "" as string, // À COMPLÉTER
+    instagram: "https://www.instagram.com/le43.jarville/" as string,
     tiktok: "" as string, // À COMPLÉTER
     snapchat: "" as string, // À COMPLÉTER
   },
@@ -111,8 +112,8 @@ export const site = {
     prepMinutes: 20,
     /** Pas des créneaux de retrait (minutes) */
     slotStep: 15,
-    /** Nombre d'heures de créneaux proposées (à partir du premier créneau ouvert) */
-    maxHoursAhead: 4,
+    /** Heures couvertes par les créneaux, à partir du premier créneau ouvert (14 h = le midi et le soir du même jour) */
+    maxHoursAhead: 14,
     /** Ne proposer que des créneaux pendant les horaires d'ouverture (et « dès que possible » seulement quand c'est ouvert) */
     enforceHours: true,
   },
@@ -138,13 +139,19 @@ export const parkingDirectionsUrl = `https://www.google.com/maps/dir/?api=1&dest
 const DAY_LABELS = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
 
 /** Horaires regroupés pour l'affichage (lundi → dimanche). */
+/** "19:00" → "19h", "02:00" → "2h", "23:30" → "23h30" */
+const shortTime = (hhmm: string) => {
+  const [h, m] = hhmm.split(":");
+  return `${Number(h)}h${m === "00" ? "" : m}`;
+};
+
 export function hoursForDisplay() {
   const order = [1, 2, 3, 4, 5, 6, 0];
   return order.map((d) => {
     const entry = site.hours.find((h) => h.day === d);
     return {
       day: DAY_LABELS[d],
-      label: entry && entry.slots.length ? entry.slots.map(([a, b]) => `${a.replace(":", "h")} – ${b.replace(":", "h")}`).join(" · ") : "Fermé",
+      label: entry && entry.slots.length ? entry.slots.map(([a, b]) => `${shortTime(a)} – ${shortTime(b)}`).join(" · ") : "Fermé",
     };
   });
 }

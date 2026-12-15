@@ -242,7 +242,7 @@ p {
 .skip-link {
   position: fixed;
   left: 16px;
-  top: -60px;
+  top: -120px;
   z-index: 1000;
   padding: 10px 16px;
   background: var(--neon-2);
