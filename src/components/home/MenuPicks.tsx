@@ -40,7 +40,7 @@ export function MenuPicks() {
         <div className={s.grid}>
           {picks.map((p, i) => {
             const photo = p.image ?? CUTOUTS[p.illustration];
-            const real = Boolean(p.image);
+            const real = Boolean(p.image) && !p.cutout;
             return (
               <article key={p.id} className={s.card} data-reveal style={{ ["--reveal-delay" as string]: `${i * 0.07}s` }}>
                 <Link href={productHref(p.id)} className={s.cardLink}>

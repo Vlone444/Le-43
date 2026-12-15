@@ -107,7 +107,7 @@ export function CartDrawer() {
               <ul className={s.list}>
                 {lines.map((l) => (
                   <li key={l.key} className={s.item}>
-                    <ProductVisual image={l.image} illustration={l.illustration} alt={l.name} className={s.thumb} sizes="88px" />
+                    <ProductVisual image={l.image} cutout={l.cutout} illustration={l.illustration} alt={l.name} className={s.thumb} sizes="88px" />
                     <div className={s.main}>
                       <div className={s.row}>
                         <strong className={s.name}>{l.name}</strong>

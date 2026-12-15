@@ -170,7 +170,7 @@ function Item({ line, onEdit }: { line: CartLine; onEdit: () => void }) {
         onPointerUp={onUp}
         onPointerCancel={onUp}
       >
-        <ProductVisual image={line.image} illustration={line.illustration} alt={line.name} className={s.thumb} sizes="(max-width: 700px) 96px, 120px" />
+        <ProductVisual image={line.image} cutout={line.cutout} illustration={line.illustration} alt={line.name} className={s.thumb} sizes="(max-width: 700px) 96px, 120px" />
         <div className={s.info}>
           <div className={s.top}>
             <div>

@@ -300,8 +300,7 @@
 }
 /* Vraies photos (avec fond) : elles remplissent le cadre, coins arrondis */
 .photo:has(.real),
-.featPhoto:has(.real),
-.tabImg:has(.real) {
+.featPhoto:has(.real) {
   overflow: hidden;
   border-radius: 16px;
 }

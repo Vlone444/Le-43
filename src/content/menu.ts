@@ -9,7 +9,8 @@
  *    comptoir : les remplacer par les prix du restaurant (à fournir par Le 43).
  *    Les produits marqués `toConfirm: true` ont une info manquante (badge « À confirmer »).
  *
- * Photos : déposez-les dans /public/images/menu/<id>.webp puis renseignez `image`.
+ * Photos : déposez-les dans /public/images/menu/<id>.webp puis ajoutez l'id à `PHOTOS`
+ * (photo avec fond) ou à `CUTOUT_PHOTOS` (photo détourée, fond transparent).
  * Sans photo, une illustration néon est affichée automatiquement.
  */
 
@@ -20,6 +21,8 @@ export type OptionChoice = {
   label: string;
   /** Supplément en centimes (0 par défaut) */
   price?: number;
+  /** Photo détourée du choix (ex. la canette choisie) */
+  image?: string;
 };
 
 export type OptionGroup = {
@@ -43,6 +46,8 @@ export type Product = {
   description: string;
   price: number;
   image?: string;
+  /** `image` est détourée (fond transparent) : montrée en entier, sans recadrage */
+  cutout?: boolean;
   illustration: Illustration;
   badges?: Badge[];
   optionGroups?: OptionGroup[];
@@ -61,6 +66,9 @@ export type Category = {
   name: string;
   tagline: string;
   illustration: Illustration;
+  /** Vignette de l'onglet (sinon l'illustration) */
+  image?: string;
+  cutout?: boolean;
   /** Sous-titres côte à côte (ex. pizzas : base tomate à gauche, base crème à droite) */
   sideBySide?: boolean;
 };
@@ -69,15 +77,15 @@ export const categories: Category[] = [
   { id: "smash-burgers", name: "Smash Burgers", tagline: "Steaks écrasés à la plancha, croûte caramélisée.", illustration: "burger" },
   { id: "panuozzo", name: "Panuozzo", tagline: "Pâte à pizza maison, cuite sur place, garnie généreusement.", illustration: "panuozzo" },
   { id: "pizzas", name: "Pizzas", tagline: "29 cm, pâte maison, base tomate ou crème.", illustration: "pizza", sideBySide: true },
-  { id: "salades", name: "Salades", tagline: "Fraîches et généreuses.", illustration: "salad" },
-  { id: "accompagnements-desserts", name: "Accompagnements & desserts", tagline: "Frites maison, snacking, et de quoi finir en beauté.", illustration: "fries" },
-  { id: "boissons", name: "Boissons", tagline: "Bien frais, à côté.", illustration: "drink" },
+  { id: "salades", name: "Salades", tagline: "Fraîches et généreuses.", illustration: "salad", image: "/images/menu/salade-chevre.webp" },
+  { id: "accompagnements-desserts", name: "Accompagnements & desserts", tagline: "Frites maison, snacking, et de quoi finir en beauté.", illustration: "fries", image: "/images/menu/accompagnements-desserts.webp", cutout: true },
+  { id: "boissons", name: "Boissons", tagline: "Bien frais, à côté.", illustration: "drink", image: "/images/menu/boissons.webp", cutout: true },
 ];
 
 /* ─── Groupes d'options réutilisables ───────────────────────────────────── */
 
 /** Canettes 33 cl : à l'unité et au choix dans les menus burgers. */
-const CANS: OptionChoice[] = [
+const CANS_LIST: OptionChoice[] = [
   { id: "coca", label: "Coca-Cola" },
   { id: "coca-zero", label: "Coca-Cola zéro" },
   { id: "coca-cherry", label: "Coca-Cola cherry" },
@@ -95,6 +103,10 @@ const CANS: OptionChoice[] = [
   { id: "san-pellegrino", label: "San Pellegrino limonata" },
   { id: "canada-dry", label: "Canada Dry" },
 ];
+
+/** Canettes dont on a la photo détourée : /public/images/menu/boissons/<id>.webp */
+const CAN_PHOTOS = new Set(["coca", "coca-zero", "coca-cherry", "coca-vanille", "fanta-orange", "fanta-dragon", "oasis-tropical", "oasis-pomme-poire", "7up", "7up-cherry", "7up-mojito", "perrier", "san-pellegrino"]);
+const CANS: OptionChoice[] = CANS_LIST.map((c) => (CAN_PHOTOS.has(c.id) ? { ...c, image: `/images/menu/boissons/${c.id}.webp` } : c));
 
 /** Formule d'un burger : seul, ou en menu (frites maison + boisson 33 cl).
  *  `menuExtra` = prix du menu − prix du burger seul (centimes), d'après la carte Uber Eats. */
@@ -278,6 +290,8 @@ const baseProducts: Product[] = [
     description: "Coca-Cola, Fanta, Oasis, 7 Up, Perrier, San Pellegrino, Canada Dry…",
     price: 290,
     illustration: "drink",
+    image: "/images/menu/boissons.webp",
+    cutout: true,
     optionGroups: [{ id: "boisson", label: "Boisson", type: "single", required: true, choices: CANS }],
   },
   {
@@ -348,11 +362,35 @@ const PHOTOS = new Set([
   "fondant",
   "tarte-citron",
   "frites",
+  "salade-chevre",
+  "salade-thon",
+  "salade-cesar",
 ]);
 
-export const products: Product[] = baseProducts.map((p) =>
-  p.image || !PHOTOS.has(p.id) ? p : { ...p, image: `/images/menu/${p.id}.webp` },
-);
+/** Photos détourées (fond transparent) : /public/images/menu/<id>.webp */
+const CUTOUT_PHOTOS = new Set(["eau", "red-bull"]);
+
+export const products: Product[] = baseProducts.map((p) => {
+  if (p.image) return p;
+  if (PHOTOS.has(p.id)) return { ...p, image: `/images/menu/${p.id}.webp` };
+  if (CUTOUT_PHOTOS.has(p.id)) return { ...p, image: `/images/menu/${p.id}.webp`, cutout: true };
+  return p;
+});
+
+/**
+ * Visuel d'un produit pour des choix donnés : pour une boisson, la photo du parfum choisi
+ * (ex. la canette de Fanta) ; sinon la photo du produit.
+ */
+export function productVisual(p: Product, selections?: Record<string, string[]>): { image?: string; cutout?: boolean } {
+  if (p.category === "boissons" && selections) {
+    for (const g of p.optionGroups ?? []) {
+      const id = selections[g.id]?.[0];
+      const image = id && g.choices.find((c) => c.id === id)?.image;
+      if (image) return { image, cutout: true };
+    }
+  }
+  return { image: p.image, cutout: p.cutout };
+}
 
 export const productsById = new Map(products.map((p) => [p.id, p]));
 

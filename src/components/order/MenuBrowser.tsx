@@ -33,8 +33,8 @@ const CUTOUTS: Partial<Record<Illustration, string>> = {
 };
 
 /** Visuel « façon fast-food » : le produit détouré, posé sur fond clair. */
-function Visual({ image, illustration, alt, sizes }: { image?: string; illustration: Illustration; alt: string; sizes: string }) {
-  if (image) return <Image src={image} alt={alt} fill sizes={sizes} className={`${s.img} ${s.real}`} />;
+function Visual({ image, cutout, illustration, alt, sizes }: { image?: string; cutout?: boolean; illustration: Illustration; alt: string; sizes: string }) {
+  if (image) return <Image src={image} alt={alt} fill sizes={sizes} className={cutout ? s.img : `${s.img} ${s.real}`} />;
   const cut = CUTOUTS[illustration];
   // eslint-disable-next-line @next/next/no-img-element
   if (cut) return <img src={cut} alt="" className={s.img} loading="lazy" decoding="async" />;
@@ -148,7 +148,7 @@ export function Featured() {
             <li key={`${p.id}-${menu ? "menu" : "seul"}`}>
               <Link href={productHref(p.id, { menu })} className={s.feat}>
                 <span className={s.featPhoto}>
-                  <Visual image={p.image} illustration={p.illustration} alt="" sizes="200px" />
+                  <Visual image={p.image} cutout={p.cutout} illustration={p.illustration} alt="" sizes="200px" />
                 </span>
                 {i < 3 && <span className={s.featRank}>N°{i + 1} le plus aimé</span>}
                 <strong className={s.featName}>{name}</strong>
@@ -252,7 +252,7 @@ export function MenuBrowser() {
     <article key={p.id} className={s.card} data-reveal style={{ ["--reveal-delay" as string]: `${(i % 4) * 0.05}s` }}>
       <button type="button" className={s.cardBtn} onClick={() => setOpen({ product: p })} aria-label={`Voir ${p.name}`}>
         <span className={s.photo}>
-          <Visual image={p.image} illustration={p.illustration} alt={p.name} sizes="(max-width: 600px) 50vw, 280px" />
+          <Visual image={p.image} cutout={p.cutout} illustration={p.illustration} alt={p.name} sizes="(max-width: 600px) 50vw, 280px" />
         </span>
         {(p.badges?.length || p.toConfirm) && (
           <span className={s.badges}>
@@ -293,7 +293,7 @@ export function MenuBrowser() {
               onClick={() => scrollToTarget(`#${c.id}`, 0)}
             >
               <span className={s.tabImg} aria-hidden="true">
-                <Visual illustration={c.illustration} alt="" sizes="72px" />
+                <Visual image={c.image} cutout={c.cutout} illustration={c.illustration} alt="" sizes="72px" />
               </span>
               <span className={s.tabLabel}>{c.name}</span>
             </button>

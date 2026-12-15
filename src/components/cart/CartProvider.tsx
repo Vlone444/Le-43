@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { productsById } from "@/content/menu";
+import { productsById, productVisual } from "@/content/menu";
 import { cleanSelections, optionLabels, unitPrice, validateSelections, type CartItemInput, type Selections } from "@/lib/pricing";
 
 export type CartItem = CartItemInput & { key: string };
@@ -13,6 +13,7 @@ export type CartLine = CartItem & {
   options: string[];
   illustration: NonNullable<ReturnType<typeof productsById.get>>["illustration"];
   image?: string;
+  cutout?: boolean;
 };
 
 type CartContextValue = {
@@ -119,7 +120,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         const p = productsById.get(it.productId);
         if (!p) return [];
         const unit = unitPrice(p, it.selections);
-        return [{ ...it, name: p.name, unitPrice: unit, total: unit * it.quantity, options: optionLabels(p, it.selections), illustration: p.illustration, image: p.image }];
+        return [{ ...it, name: p.name, unitPrice: unit, total: unit * it.quantity, options: optionLabels(p, it.selections), illustration: p.illustration, ...productVisual(p, it.selections) }];
       }),
     [items],
   );

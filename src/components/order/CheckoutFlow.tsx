@@ -158,7 +158,7 @@ export function CheckoutFlow() {
       <ul>
         {cart.lines.map((l) => (
           <li key={l.key}>
-            <ProductVisual image={l.image} illustration={l.illustration} alt={l.name} className={s.thumb} sizes="56px" />
+            <ProductVisual image={l.image} cutout={l.cutout} illustration={l.illustration} alt={l.name} className={s.thumb} sizes="56px" />
             <div>
               <strong>
                 {l.quantity} × {l.name}

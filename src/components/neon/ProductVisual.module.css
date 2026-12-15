@@ -25,3 +25,8 @@
   object-fit: cover;
   transition: transform 0.8s var(--ease-out);
 }
+.img.cut {
+  padding: 8%;
+  object-fit: contain;
+  filter: drop-shadow(0 10px 14px rgb(0 0 0 / 0.28));
+}

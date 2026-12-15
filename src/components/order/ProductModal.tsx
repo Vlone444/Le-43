@@ -2,8 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import Image from "next/image";
 import { ProductVisual } from "@/components/neon/ProductVisual";
-import { BADGE_LABELS, type OptionGroup, type Product } from "@/content/menu";
+import { BADGE_LABELS, productVisual, type OptionGroup, type Product } from "@/content/menu";
 import { eur } from "@/lib/money";
 import { defaultSelections, isGroupVisible, unitPrice, validateSelections, type Selections } from "@/lib/pricing";
 import { lockScroll, unlockScroll } from "@/lib/smooth-scroll-store";
@@ -73,7 +74,7 @@ export function ProductModal({
       </button>
       <div ref={panel} className={s.panel} role="dialog" aria-modal="true" aria-labelledby="pm-title" tabIndex={-1}>
         <div className={s.scroll} data-lenis-prevent>
-          <ProductVisual image={product.image} illustration={product.illustration} alt={product.name} className={s.visual} sizes="(max-width: 700px) 100vw, 560px" />
+          <ProductVisual {...productVisual(product, selections)} illustration={product.illustration} alt={product.name} className={s.visual} sizes="(max-width: 700px) 100vw, 560px" />
           <div className={s.body}>
             {!!product.badges?.length && (
               <div className={s.badges}>
@@ -105,6 +106,11 @@ export function ProductModal({
                         <label key={c.id} className={`${s.choice} ${on ? s.on : ""}`}>
                           <input type={g.type === "single" ? "radio" : "checkbox"} name={`${product.id}-${g.id}`} checked={on} onChange={() => toggle(g, c.id)} />
                           <span className={s.mark} aria-hidden="true" />
+                          {c.image && (
+                            <span className={s.cImg} aria-hidden="true">
+                              <Image src={c.image} alt="" fill sizes="32px" />
+                            </span>
+                          )}
                           <span className={s.cLabel}>{c.label}</span>
                           {!!c.price && <span className={s.cPrice}>+{eur(c.price)}</span>}
                         </label>
