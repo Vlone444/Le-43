@@ -13,11 +13,12 @@
   "images": {
     "binding": "IMAGES"
   },
-  // Commandes : base D1, créée automatiquement au premier déploiement
+  // Commandes : base D1 (Europe de l'Ouest)
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "le-43-commandes",
+      "database_id": "cb5ba33f-3240-4ce7-8df8-a3e84658bcd1",
       "migrations_dir": "migrations"
     }
   ],
