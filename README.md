@@ -126,10 +126,11 @@ Le site peut tourner sur Cloudflare Workers grâce à `@opennextjs/cloudflare` (
 Réglages du projet dans Cloudflare (Workers Builds, dépôt GitHub relié) :
 
 - **Nom du Worker** : `le-43` (doit être le même que `name` dans `wrangler.jsonc`).
-- **Branche** : celle qui contient le site (aujourd'hui `claude/cool-ride-hhqme5`).
+- **Branche** : `main` (le site y a été fusionné).
 - **Commande de build** : `npx opennextjs-cloudflare build`
 - **Commande de déploiement** : `npx opennextjs-cloudflare deploy` (et pas `npx wrangler deploy`, qui n'installe pas le cache des pages statiques).
-- **Variables de build** : `SITE_NOINDEX=1` tant que c'est une version de test, `PUBLIC_BASE_URL` = l'adresse du site (ex. `https://le-43.<compte>.workers.dev`).
+- **Variables de build** : `SITE_NOINDEX=1` tant que c'est une version de test. L'adresse du site vient de `site.url` (`src/content/site.ts`) ; `PUBLIC_BASE_URL` la remplace si elle est définie.
+- **Base D1** : `le-43-commandes` (Europe de l'Ouest), identifiant fixé dans `wrangler.jsonc`. Le jeton des builds Cloudflare n'a pas besoin de l'accès D1.
 - **Secrets du Worker** (Réglages › Variables et secrets) : `SUMUP_API_KEY`, `SUMUP_MERCHANT_CODE`, `KITCHEN_PIN`, `KITCHEN_SESSION_SECRET`, quand ils seront prêts.
 
 En local : `npm run cf:preview` (construit puis lance le site comme sur Cloudflare, avec une base D1 locale) ; `npm run cf:deploy` pour déployer depuis un poste connecté à Cloudflare.

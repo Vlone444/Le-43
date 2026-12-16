@@ -6,6 +6,8 @@
 
 export const site = {
   name: "Le 43",
+  /** Adresse du site en ligne (Cloudflare). À remplacer par le nom de domaine quand il sera pris. */
+  url: "https://le-43.sofiane48003.workers.dev",
   legalName: "Le 43", // À CONFIRMER : raison sociale exacte (mentions légales)
   baseline: "Smash burgers · Panuozzo · Pizzas",
   halal: true,

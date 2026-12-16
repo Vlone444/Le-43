@@ -10,7 +10,8 @@ import { fullAddress, site } from "@/content/site";
 
 const baseUrl =
   process.env.PUBLIC_BASE_URL ||
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : null) ||
+  (process.env.NODE_ENV === "production" ? site.url : "http://localhost:3000");
 /** Version de test : SITE_NOINDEX=1 empêche Google d'indexer le site. */
 const noIndex = process.env.SITE_NOINDEX === "1";
 
