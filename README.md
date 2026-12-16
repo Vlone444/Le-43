@@ -119,6 +119,21 @@ Pour un son d'alarme personnalisé, on peut passer un fichier audio à `OrderAla
 - **Commandes et écran cuisine : provisoires.** Les commandes sont stockées dans `/tmp`, qui n'est pas partagé entre les serveurs de Vercel et s'efface. L'écran cuisine reste verrouillé tant que `KITCHEN_PIN` et `KITCHEN_SESSION_SECRET` ne sont pas définis. Tout ça sera branché avec Supabase.
 - Le plan Vercel gratuit (Hobby) est réservé aux usages non commerciaux. Pour le vrai lancement avec commandes payantes, passer en Pro ou changer d'hébergeur.
 
+### Cloudflare (Workers, adaptateur OpenNext)
+
+Le site peut tourner sur Cloudflare Workers grâce à `@opennextjs/cloudflare` (`wrangler.jsonc`, `open-next.config.ts`). Les commandes y sont stockées dans une base **D1** (`le-43-commandes`, liaison `DB`), créée automatiquement au premier déploiement ; les tables sont créées au premier appel (même schéma que `migrations/0001_orders.sql`). Les numéros de ticket du jour sont protégés contre les doublons.
+
+Réglages du projet dans Cloudflare (Workers Builds, dépôt GitHub relié) :
+
+- **Nom du Worker** : `le-43` (doit être le même que `name` dans `wrangler.jsonc`).
+- **Branche** : celle qui contient le site (aujourd'hui `claude/cool-ride-hhqme5`).
+- **Commande de build** : `npx opennextjs-cloudflare build`
+- **Commande de déploiement** : `npx opennextjs-cloudflare deploy` (et pas `npx wrangler deploy`, qui n'installe pas le cache des pages statiques).
+- **Variables de build** : `SITE_NOINDEX=1` tant que c'est une version de test, `PUBLIC_BASE_URL` = l'adresse du site (ex. `https://le-43.<compte>.workers.dev`).
+- **Secrets du Worker** (Réglages › Variables et secrets) : `SUMUP_API_KEY`, `SUMUP_MERCHANT_CODE`, `KITCHEN_PIN`, `KITCHEN_SESSION_SECRET`, quand ils seront prêts.
+
+En local : `npm run cf:preview` (construit puis lance le site comme sur Cloudflare, avec une base D1 locale) ; `npm run cf:deploy` pour déployer depuis un poste connecté à Cloudflare.
+
 ### Options
 
 - **Hébergement Node avec disque** (VPS, Render, Railway, Fly.io…) : `npm run build` puis `npm start`. Les commandes sont enregistrées dans `DATA_DIR/orders.json` (conservées 60 jours).
