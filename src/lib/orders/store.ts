@@ -1,14 +1,14 @@
 /**
- * Stockage des commandes — implémentation « fichier JSON ».
+ * Stockage des commandes.
  *
- * Simple et sans dépendance : parfait pour un seul restaurant hébergé sur un
- * serveur Node avec disque persistant (VPS, Railway, Render, o2switch…).
- * ⚠️ Sur un hébergement « serverless » (Vercel, Netlify) le disque n'est pas
- * persistant : remplacer cette implémentation par une base (Postgres/Supabase,
- * Redis…) en gardant la même interface `OrderStore`.
+ * - Sur Cloudflare (liaison `DB` dans wrangler.jsonc) : base D1, voir d1-store.ts.
+ * - Ailleurs : fichier JSON, parfait pour un serveur Node avec disque persistant
+ *   (VPS, Railway, Render…). ⚠️ Sur Vercel/Netlify le disque n'est pas persistant.
  */
 import { promises as fs } from "node:fs";
 import path from "node:path";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { D1OrderStore, type D1Like } from "./d1-store";
 import type { Order } from "./types";
 
 export interface OrderStore {
@@ -91,7 +91,18 @@ class JsonFileStore implements OrderStore {
 
 const globalForStore = globalThis as unknown as { __le43Store?: OrderStore };
 
+/** Base D1 si le site tourne sur Cloudflare avec la liaison `DB`, sinon rien. */
+function d1Binding(): D1Like | undefined {
+  try {
+    return (getCloudflareContext().env as unknown as { DB?: D1Like }).DB;
+  } catch {
+    return undefined; // pas sur Cloudflare (next dev, next start, Vercel…)
+  }
+}
+
 export function getStore(): OrderStore {
+  const db = d1Binding();
+  if (db) return new D1OrderStore(db);
   if (!globalForStore.__le43Store) {
     // Sur Vercel, seul /tmp est inscriptible (et non partagé entre instances) : solution
     // provisoire pour les essais, en attendant la base de données (Supabase).

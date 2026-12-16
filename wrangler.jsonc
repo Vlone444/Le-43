@@ -1,0 +1,27 @@
+{
+  // Hébergement Cloudflare Workers (adaptateur OpenNext). Voir README › « Cloudflare ».
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "le-43",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  // Optimisation des photos (next/image) par Cloudflare Images
+  "images": {
+    "binding": "IMAGES"
+  },
+  // Commandes : base D1, créée automatiquement au premier déploiement
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "le-43-commandes",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}
