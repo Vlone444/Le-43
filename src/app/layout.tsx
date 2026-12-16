@@ -37,8 +37,8 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-/** Script exécuté avant l'affichage : palette mémorisée + préchargeur déjà vu. */
-const bootScript = `try{var d=document.documentElement;d.dataset.js='1';var q=new URLSearchParams(location.search).get('palette');var p=q||localStorage.getItem('le43-palette-v2');if(q)localStorage.setItem('le43-palette-v2',q);if(p&&p!=='le43')d.dataset.palette=p;if(sessionStorage.getItem('le43-preloaded')||location.pathname!=='/')d.dataset.preloaded='1';}catch(e){}`;
+/** Script exécuté avant l'affichage : palette mémorisée ; pas d'intro vidéo hors de la page d'accueil. */
+const bootScript = `try{var d=document.documentElement;d.dataset.js='1';var q=new URLSearchParams(location.search).get('palette');var p=q||localStorage.getItem('le43-palette-v2');if(q)localStorage.setItem('le43-palette-v2',q);if(p&&p!=='le43')d.dataset.palette=p;if(location.pathname!=='/')d.dataset.preloaded='1';}catch(e){}`;
 
 const jsonLd = {
   "@context": "https://schema.org",

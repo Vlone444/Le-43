@@ -86,8 +86,8 @@ export const site = {
     logoLarge: "/brand/logo-43.webp",
     /** Logo rond « Le 43 · Smash burger · Pizza · Sandwich · Authentique » */
     badge: "/brand/badge-43.webp",
-    /** Vidéo de préchargement (la couronne tombe sur le 43 et s'allume) */
-    preloadVideo: { webm: "/media/preload-43.webm", mp4: "/media/preload-43.mp4" } as { webm: string; mp4: string } | null,
+    /** Vidéo d'intro (la couronne tombe sur le 43 et s'allume) : 2,4 s, déjà accélérée à l'encodage, et sa première image */
+    preloadVideo: { webm: "/media/intro-43.webm", mp4: "/media/intro-43.mp4", poster: "/media/intro-43-poster.webp" } as { webm: string; mp4: string; poster: string } | null,
     /** Fond du footer : dégradé bleu profond → flammes */
     footerBg: "/brand/footer-flammes.webp",
     /** Hero : produits détourés (fond transparent) posés autour des mots */

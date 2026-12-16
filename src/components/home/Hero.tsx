@@ -56,7 +56,7 @@ export function Hero() {
     }
     const go = () => window.setTimeout(() => setArmed(true), 250);
     window.addEventListener("le43:preloaded", go, { once: true });
-    const safety = window.setTimeout(() => setArmed(true), 9000);
+    const safety = window.setTimeout(() => setArmed(true), 5500);
     return () => {
       window.removeEventListener("le43:preloaded", go);
       window.clearTimeout(safety);

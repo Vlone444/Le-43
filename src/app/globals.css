@@ -485,7 +485,15 @@ select.input option {
   }
 }
 
-/* Préchargeur : masqué si déjà vu pendant la session (script inline dans <head>) */
-html[data-preloaded] .preloader {
+/* Blocs hors de l'écran : animations en pause (voir MotionRuntime) */
+[data-offscreen],
+[data-offscreen] * {
+  animation-play-state: paused !important;
+}
+
+/* Intro vidéo : seulement à l'arrivée sur l'accueil (voir Preloader) ; jamais sans JavaScript */
+html:not([data-js]) .preloader,
+html[data-intro="done"] .preloader,
+html[data-preloaded]:not([data-intro="leaving"]) .preloader {
   display: none;
 }

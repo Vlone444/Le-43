@@ -79,32 +79,60 @@ export function NeonTrail({ headRatio = 0.65 }: { headRatio?: number }) {
         return { ...p, tin: { x: (3 * dir) / n, y: 2 / n }, tout: { x: (3 * dir) / n, y: -2 / n }, dir };
       });
 
-      let d = `M ${pts[0].x} ${pts[0].y}`;
+      // Courbes de Bézier cubiques : on les garde pour échantillonner le tracé en JS
+      // (getPointAtLength sur un tracé de toute la page coûte des secondes sur mobile).
+      type Pt = { x: number; y: number };
+      const segs: [Pt, Pt, Pt, Pt][] = [];
       for (let i = 0; i < pts.length; i++) {
         const a = pts[i];
         if (a.loop) {
           // boucle en goutte : départ en bas dans le sens du trajet, retour par l'autre côté
           const r = a.loop;
-          d += ` C ${a.x + 2.4 * r * a.dir} ${a.y + 1.6 * r}, ${a.x - 2.4 * r * a.dir} ${a.y + 1.6 * r}, ${a.x} ${a.y}`;
+          segs.push([a, { x: a.x + 2.4 * r * a.dir, y: a.y + 1.6 * r }, { x: a.x - 2.4 * r * a.dir, y: a.y + 1.6 * r }, a]);
         }
         const b = pts[i + 1];
         if (!b) break;
         const dist = Math.hypot(b.x - a.x, b.y - a.y);
         const k = Math.max(40, Math.min(dist * 0.5, Math.abs(b.y - a.y) * 0.6 + 40));
-        d += ` C ${a.x + a.tout.x * k} ${a.y + a.tout.y * k}, ${b.x - b.tin.x * k} ${b.y - b.tin.y * k}, ${b.x} ${b.y}`;
+        segs.push([a, { x: a.x + a.tout.x * k, y: a.y + a.tout.y * k }, { x: b.x - b.tin.x * k, y: b.y - b.tin.y * k }, b]);
       }
+      const f = (v: number) => Math.round(v * 10) / 10;
+      const d = `M ${f(pts[0].x)} ${f(pts[0].y)}` + segs.map(([, c1, c2, e]) => ` C ${f(c1.x)} ${f(c1.y)}, ${f(c2.x)} ${f(c2.y)}, ${f(e.x)} ${f(e.y)}`).join("");
 
-      tubes.forEach((p) => p.setAttribute("d", d));
-      const ref = tubes[0];
-      len = ref.getTotalLength();
+      // Polyligne fine le long des courbes, avec la longueur cumulée
+      const poly: { l: number; x: number; y: number }[] = [{ l: 0, x: pts[0].x, y: pts[0].y }];
+      for (const [p0, p1, p2, p3] of segs) {
+        const rough = Math.hypot(p1.x - p0.x, p1.y - p0.y) + Math.hypot(p2.x - p1.x, p2.y - p1.y) + Math.hypot(p3.x - p2.x, p3.y - p2.y);
+        const n = Math.max(8, Math.ceil(rough / 3));
+        for (let j = 1; j <= n; j++) {
+          const t = j / n;
+          const u = 1 - t;
+          const x = u * u * u * p0.x + 3 * u * u * t * p1.x + 3 * u * t * t * p2.x + t * t * t * p3.x;
+          const y = u * u * u * p0.y + 3 * u * u * t * p1.y + 3 * u * t * t * p2.y + t * t * t * p3.y;
+          const prev = poly[poly.length - 1];
+          poly.push({ l: prev.l + Math.hypot(x - prev.x, y - prev.y), x, y });
+        }
+      }
+      len = poly[poly.length - 1].l;
+      tubes.forEach((p) => {
+        p.setAttribute("d", d);
+        // les longueurs de tirets sont exprimées dans notre unité de longueur
+        p.setAttribute("pathLength", String(len));
+      });
       const n = Math.max(240, Math.round(len / 8));
       step = len / n;
       let reach = -Infinity;
+      let j = 0;
       samples = Array.from({ length: n + 1 }, (_, i) => {
         const l = step * i;
-        const p = ref.getPointAtLength(l);
-        reach = Math.max(reach, p.y); // ordonnée maximale atteinte jusque-là (croissante)
-        return { l, x: p.x, y: p.y, reach };
+        while (j < poly.length - 2 && poly[j + 1].l < l) j++;
+        const a = poly[j];
+        const b = poly[j + 1] ?? a;
+        const k = b.l > a.l ? Math.min(1, Math.max(0, (l - a.l) / (b.l - a.l))) : 0;
+        const x = a.x + (b.x - a.x) * k;
+        const y = a.y + (b.y - a.y) * k;
+        reach = Math.max(reach, y); // ordonnée maximale atteinte jusque-là (croissante)
+        return { l, x, y, reach };
       });
       tubes.forEach((p) => (p.style.strokeDasharray = `${len} ${len}`));
       if (reduce) cur = len;
@@ -173,20 +201,29 @@ export function NeonTrail({ headRatio = 0.65 }: { headRatio?: number }) {
       started = true;
     };
     window.addEventListener("le43:preloaded", start, { once: true });
-    const safety = window.setTimeout(start, 9000);
+    const safety = window.setTimeout(start, 5500);
 
+    // Reconstructions regroupées : une seule par image, même si plusieurs causes arrivent ensemble
+    let pending = 0;
+    const schedule = () => {
+      if (!pending) pending = requestAnimationFrame(() => {
+        pending = 0;
+        build();
+      });
+    };
     build();
     raf = requestAnimationFrame(loop);
-    const ro = new ResizeObserver(() => build());
+    const ro = new ResizeObserver(schedule);
     ro.observe(host);
-    window.addEventListener("load", build);
-    void document.fonts?.ready.then(build);
+    window.addEventListener("load", schedule);
+    void document.fonts?.ready.then(schedule);
 
     return () => {
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(pending);
       window.clearTimeout(safety);
       ro.disconnect();
-      window.removeEventListener("load", build);
+      window.removeEventListener("load", schedule);
       window.removeEventListener("le43:preloaded", start);
     };
   }, [headRatio]);

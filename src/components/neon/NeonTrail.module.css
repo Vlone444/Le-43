@@ -56,4 +56,8 @@
   .trail {
     --tw: 0.72;
   }
+  /* Halo très diffus à peine visible en petit : un calque de moins à repeindre au scroll */
+  .aura {
+    display: none;
+  }
 }

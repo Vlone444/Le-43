@@ -20,7 +20,7 @@ export function BrandBand() {
     </span>
   ));
   return (
-    <div className={s.wrap} aria-hidden="true">
+    <div className={s.wrap} aria-hidden="true" data-anim-zone>
       <div className={s.checker} />
       <div className={s.band}>
         <div className={s.track}>
