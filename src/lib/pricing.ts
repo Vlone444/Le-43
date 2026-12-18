@@ -27,7 +27,9 @@ export class PricingError extends Error {}
 
 export function isGroupVisible(group: OptionGroup, selections: Selections) {
   if (!group.visibleWhen) return true;
-  return (selections[group.visibleWhen.group] ?? []).includes(group.visibleWhen.choice);
+  const { group: other, choice } = group.visibleWhen;
+  const wanted = Array.isArray(choice) ? choice : [choice];
+  return (selections[other] ?? []).some((id) => wanted.includes(id));
 }
 
 /** Sélections par défaut : premier choix des groupes « single » obligatoires. */

@@ -33,8 +33,8 @@ export type OptionGroup = {
   /** Nombre max de choix (multi) */
   max?: number;
   choices: OptionChoice[];
-  /** N'afficher ce groupe que si un autre groupe a ce choix sélectionné */
-  visibleWhen?: { group: string; choice: string };
+  /** N'afficher ce groupe que si un autre groupe a l'un de ces choix sélectionné */
+  visibleWhen?: { group: string; choice: string | string[] };
 };
 
 export type Badge = "signature" | "populaire" | "epice" | "nouveau" | "etudiant";
@@ -123,6 +123,43 @@ function burgerFormula(menuExtra: number): OptionGroup {
   };
 }
 
+/** Formule d'un panuozzo : seul, ou en menu (frites maison + boisson 33 cl).
+ *  Même économie que les menus burgers (frites + canette vendues à part = 6,90 €). À CONFIRMER par Le 43. */
+const PANUOZZO_MENU_EXTRA = 350;
+const panuozzoFormula: OptionGroup = {
+  id: "formule",
+  label: "Formule",
+  type: "single",
+  required: true,
+  choices: [
+    { id: "seul", label: "Panuozzo seul" },
+    { id: "menu", label: "En menu : frites maison + boisson 33 cl", price: PANUOZZO_MENU_EXTRA },
+  ],
+};
+
+/** Pizza : de 1 à 3 boissons 33 cl en plus, au prix de la canette (le nombre choisi ouvre autant de choix de boisson). */
+const CAN_PRICE = 290;
+const pizzaFormula: OptionGroup = {
+  id: "formule",
+  label: "Boissons avec la pizza",
+  type: "single",
+  required: true,
+  choices: [
+    { id: "seule", label: "Pizza seule" },
+    { id: "b1", label: "+ 1 boisson 33 cl", price: CAN_PRICE },
+    { id: "b2", label: "+ 2 boissons 33 cl", price: CAN_PRICE * 2 },
+    { id: "b3", label: "+ 3 boissons 33 cl", price: CAN_PRICE * 3 },
+  ],
+};
+const pizzaDrink = (n: 1 | 2 | 3): OptionGroup => ({
+  id: n === 1 ? "boisson" : `boisson${n}`,
+  label: `Boisson ${n} (33 cl)`,
+  type: "single",
+  required: true,
+  choices: CANS,
+  visibleWhen: { group: "formule", choice: (["b1", "b2", "b3"] as const).slice(n - 1) },
+});
+
 const menuDrink: OptionGroup = {
   id: "boisson",
   label: "Boisson du menu (33 cl)",
@@ -195,7 +232,7 @@ const panuozzo = (p: Omit<Product, "category" | "illustration" | "price"> & { pr
   ...p,
   category: "panuozzo",
   illustration: "panuozzo",
-  optionGroups: [...groups, panuozzoExtras],
+  optionGroups: [panuozzoFormula, menuDrink, ...groups, panuozzoExtras],
 });
 
 const pizza = (section: "Base tomate" | "Base crème fraîche", id: string, name: string, description: string, price: number, badges?: Badge[]): Product => ({
@@ -207,7 +244,7 @@ const pizza = (section: "Base tomate" | "Base crème fraîche", id: string, name
   price,
   illustration: "pizza",
   badges,
-  optionGroups: [pizzaExtras],
+  optionGroups: [pizzaFormula, pizzaDrink(1), pizzaDrink(2), pizzaDrink(3), pizzaExtras],
 });
 
 const side = (p: Omit<Product, "category">): Product => ({ ...p, category: "accompagnements-desserts" });
