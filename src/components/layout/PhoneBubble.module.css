@@ -1,0 +1,64 @@
+/* Sous la bannière du panier (60), les fiches produit (300) et le menu (70+) */
+.bubble {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  z-index: 55;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 56px;
+  min-width: 56px;
+  padding: 0 16px;
+  border-radius: 999px;
+  color: #fff;
+  background: linear-gradient(135deg, #ff8a3d, #f2621a);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.45), 0 0 0 1px rgb(255 255 255 / 0.12) inset;
+  text-decoration: none;
+  transition: bottom 0.3s var(--ease-out, ease), transform 0.25s, box-shadow 0.25s;
+}
+.bubble:hover,
+.bubble:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 34px rgb(0 0 0 / 0.5), 0 0 24px rgb(242 98 26 / 0.5);
+}
+.bubble:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+.bubble:active {
+  transform: scale(0.95);
+}
+/* Le numéro n'apparaît qu'au survol (ordinateur) : sur téléphone, un appui appelle directement */
+.number {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  transition: max-width 0.35s var(--ease-out, ease), margin 0.35s;
+}
+@media (hover: hover) {
+  .bubble:hover .number,
+  .bubble:focus-visible .number {
+    max-width: 160px;
+    margin-left: 10px;
+  }
+}
+/* Pages de commande : au-dessus de la bannière « Voir le panier » (bas : 14 px + 60 px sur téléphone, 26 px + 60 px sur ordinateur) */
+.raised {
+  bottom: calc(88px + env(safe-area-inset-bottom));
+}
+@media (min-width: 901px) {
+  .raised {
+    right: 26px;
+    bottom: 100px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bubble,
+  .number {
+    transition-duration: 0.01s;
+  }
+}
