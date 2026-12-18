@@ -83,3 +83,24 @@ export async function createCheckout(params: {
 export async function getCheckout(id: string) {
   return call<SumUpCheckout>(`/checkouts/${encodeURIComponent(id)}`);
 }
+
+/**
+ * Test de connexion en lecture seule (aucun paiement créé) : liste les checkouts d'une référence qui n'existe pas.
+ * 200 = clé valide avec le droit « paiements en ligne » ; 401 = clé fausse ; 403 = droit manquant.
+ */
+export async function pingSumUp(): Promise<{ ok: boolean; message: string }> {
+  if (!process.env.SUMUP_API_KEY) return { ok: false, message: "Clé API absente." };
+  try {
+    const res = await fetch(`${API}/checkouts?checkout_reference=le43-test-connexion`, {
+      headers: { Authorization: `Bearer ${process.env.SUMUP_API_KEY}`, Accept: "application/json" },
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (res.ok) return { ok: true, message: "SumUp répond : la clé est valide." };
+    if (res.status === 401) return { ok: false, message: "SumUp refuse la clé (401) : elle est fausse, révoquée ou mal recopiée." };
+    if (res.status === 403) return { ok: false, message: "La clé n'a pas le droit de gérer les paiements en ligne (403). Vérifier que les paiements en ligne sont activés sur le compte SumUp." };
+    return { ok: false, message: `SumUp a répondu ${res.status}.` };
+  } catch (e) {
+    return { ok: false, message: `SumUp injoignable (${(e as Error).name === "TimeoutError" ? "délai dépassé" : "erreur réseau"}).` };
+  }
+}

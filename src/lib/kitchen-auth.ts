@@ -52,3 +52,8 @@ export async function isKitchenAuthed() {
   const jar = await cookies();
   return verifySessionValue(jar.get(KITCHEN_COOKIE)?.value);
 }
+
+/** L'écran cuisine est utilisable : code d'accès et secret de session définis. */
+export function kitchenConfigured() {
+  return (process.env.KITCHEN_PIN ?? "").length >= 4 && (process.env.KITCHEN_SESSION_SECRET ?? "").length >= 16;
+}

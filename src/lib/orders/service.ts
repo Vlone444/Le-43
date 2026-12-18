@@ -7,6 +7,8 @@ import { site } from "@/content/site";
 import { canOrderNow, earliestPickup, isOpenAt, parisDateKey, pickupSlots } from "@/lib/hours";
 import { priceCart, type CartItemInput } from "@/lib/pricing";
 import { createCheckout, getCheckout, sumupMode, type SumUpCheckout } from "@/lib/sumup";
+import { kitchenConfigured } from "@/lib/kitchen-auth";
+import { pushToPos } from "@/lib/pos";
 import { getStore } from "./store";
 import type { Order, OrderStatus } from "./types";
 
@@ -60,6 +62,11 @@ export async function createOrder(input: CreateOrderInput, baseUrl: string) {
   if (priced.total < 100) throw new OrderError("Montant minimum : 1 €.");
 
   const mode = sumupMode();
+  // Garde-fou : jamais de vrai paiement si la cuisine ne peut pas voir les commandes (code d'accès manquant)
+  if (mode === "live" && process.env.NODE_ENV === "production" && !kitchenConfigured()) {
+    console.error("[orders] SumUp est actif mais KITCHEN_PIN / KITCHEN_SESSION_SECRET manquent : commande refusée");
+    throw new OrderError("La commande en ligne est momentanément indisponible. Appelle le restaurant.", 503);
+  }
   const order: Order = {
     id: newOrderId(),
     createdAt: now.toISOString(),
@@ -102,7 +109,7 @@ function nextTicketNumber(all: Order[], at: Date) {
 }
 
 async function markPaid(orderId: string, info: { transactionCode?: string; status?: string }) {
-  return getStore().update(orderId, (o, all) => {
+  const paid = await getStore().update(orderId, (o, all) => {
     if (o.status !== "pending_payment" && o.status !== "payment_failed") return undefined; // déjà traitée
     const now = new Date();
     o.status = "paid";
@@ -112,6 +119,8 @@ async function markPaid(orderId: string, info: { transactionCode?: string; statu
     if (info.transactionCode) o.payment.transactionCode = info.transactionCode;
     return o;
   });
+  // Premier passage seulement (sinon `paid` est vide) : envoi vers la caisse / l'imprimante si l'une est branchée
+  return paid ? pushToPos(paid) : paid;
 }
 
 /**

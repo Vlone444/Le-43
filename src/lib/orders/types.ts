@@ -27,6 +27,8 @@ export type Order = {
     status?: string;
     transactionCode?: string;
   };
+  /** Envoi de la commande vers une caisse / imprimante (voir src/lib/pos) : absent tant qu'aucune n'est branchée */
+  pos?: { provider: string; status: "sent" | "failed"; attempts: number; at: string; externalId?: string; error?: string };
   paidAt?: string;
   acceptedAt?: string;
   readyAt?: string;

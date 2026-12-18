@@ -111,3 +111,8 @@ export function getStore(): OrderStore {
   }
   return globalForStore.__le43Store;
 }
+
+/** Où sont enregistrées les commandes (pour la page de diagnostic). */
+export function storeKind(): "d1" | "fichier" {
+  return d1Binding() ? "d1" : "fichier";
+}
