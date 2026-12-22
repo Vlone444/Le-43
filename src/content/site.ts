@@ -94,18 +94,17 @@ export const site = {
     heroPizza: "/media/hero-pizza.webp",
     heroBurger: "/media/hero-burger.webp",
     /**
-     * Vidéo insérée au milieu du texte « Notre histoire » : reel Instagram de MYRA (@mysiam_),
-     * affiché avec le lecteur officiel d'Instagram. Pour une vidéo hébergée sur le site à la
-     * place, vider `instagram` et renseigner `src` (MP4 dans public/media/, format vertical).
+     * Vidéo du milieu du texte « Notre histoire » : reel Instagram de MYRA (@mysiam_). Elle n'est jamais lue
+     * sur le site : on montre sa première image (`poster`) avec le pseudo en surimpression, et la flèche
+     * ouvre le reel sur Instagram.
      */
     /** Photo de la devanture (section « Le 43, c'est ici ») */
     storefront: "/media/devanture.webp",
     storyVideo: {
       instagram: "https://www.instagram.com/reel/DfpstbHoUiv/",
-      src: "/media/histoire-myra.mp4",
       poster: "/media/histoire-myra-poster.webp",
       credit: "MYRA (@mysiam_)",
-    } as { instagram: string; src: string; poster: string; credit: string },
+    } as { instagram: string; poster: string; credit: string },
     heroPanuozzo: "/media/hero-panuozzo.webp",
   },
 

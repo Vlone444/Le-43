@@ -10,6 +10,7 @@ import { site } from "@/content/site";
 import { eur } from "@/lib/money";
 import { isGroupVisible, type Selections } from "@/lib/pricing";
 import { ProductModal } from "./ProductModal";
+import { UpsellSheet, hasDessert, hasDrink, type UpsellKind } from "./UpsellSheet";
 import s from "./CartReview.module.css";
 
 /** Complète les groupes obligatoires qui deviennent visibles (ex. boisson quand on passe en menu). */
@@ -32,6 +33,19 @@ export function CartReview({ onNext, closedNote }: { onNext: () => void; closedN
   const cart = useCart();
   const [editing, setEditing] = useState<CartLine | null>(null);
   const count = cart.count;
+  // Boisson puis dessert proposés avant le paiement s'il n'y en a pas dans le panier (une seule fois chacun)
+  const [upsell, setUpsell] = useState<UpsellKind | null>(null);
+  const declined = useRef({ boisson: false, dessert: false });
+  const proceed = () => {
+    if (!hasDrink(cart.lines) && !declined.current.boisson) return setUpsell("boisson");
+    if (!hasDessert(cart.lines) && !declined.current.dessert) return setUpsell("dessert");
+    setUpsell(null);
+    onNext();
+  };
+  const decline = (kind: UpsellKind) => {
+    declined.current[kind] = true;
+    proceed();
+  };
 
   return (
     <div className={s.wrap}>
@@ -78,7 +92,7 @@ export function CartReview({ onNext, closedNote }: { onNext: () => void; closedN
           <strong>{eur(cart.total)}</strong>
         </div>
         {closedNote && <p className={s.closed}>{closedNote}</p>}
-        <button type="button" className={s.cta} onClick={onNext}>
+        <button type="button" className={s.cta} onClick={proceed}>
           Commander sur <SumUpLogo className={s.sumup} />
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M5 12h14M13 6l6 6-6 6" />
@@ -87,6 +101,10 @@ export function CartReview({ onNext, closedNote }: { onNext: () => void; closedN
         <p className={s.hint}>Heure de retrait et paiement à l&apos;étape suivante.</p>
         <PaymentLogos methods={site.payment.methods} className={s.logos} />
       </aside>
+
+      {upsell && (
+        <UpsellSheet kind={upsell} onNo={() => decline(upsell)} onContinue={proceed} onClose={() => setUpsell(null)} />
+      )}
 
       {editing && productsById.get(editing.productId) && (
         <ProductModal

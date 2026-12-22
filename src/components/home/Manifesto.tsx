@@ -62,148 +62,53 @@ function Words({ idx }: { idx: number[] }) {
 const range = (a: number, b: number) => Array.from({ length: b - a }, (_, k) => a + k);
 
 /**
- * Vidéo verticale au cœur du texte.
- * - Fichier MP4 (`storyVideo.src`) : lecture automatique, muette et en boucle, en permanence.
- * - Sinon, lecteur Instagram recadré sur la vidéo seule (lecture au clic : Instagram n'autorise pas l'autoplay).
+ * Vidéo verticale au cœur du texte, sans lecture ni lecteur intégré : la première image de la vidéo
+ * avec le pseudo Instagram de la créatrice en surimpression ; la flèche ouvre son reel sur Instagram.
  */
 function StoryVideo() {
-  const { instagram, src, poster, credit } = site.media.storyVideo;
-  const ref = useRef<HTMLVideoElement>(null);
-  const [muted, setMuted] = useState(true);
-  const [reduce, setReduce] = useState(false);
-
-  useEffect(() => {
-    const v = ref.current;
-    if (!v) return;
-    const rm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    setReduce(rm);
-    if (rm) return;
-    v.muted = true;
-    let started = false;
-    const start = () => {
-      started = true;
-      v.play().catch(() => {});
-    };
-    // Rien n'est téléchargé avant l'approche de la section (preload="none") ;
-    // ensuite, lecture muette en boucle, sans arrêt
-    const io = new IntersectionObserver(
-      ([e]) => {
-        if (e.isIntersecting) {
-          start();
-          io.disconnect();
-        }
-      },
-      { rootMargin: "200px 0px" },
-    );
-    io.observe(v);
-    // Relance si le navigateur l'a mise en pause (onglet masqué, économie d'énergie…)
-    const resume = () => {
-      if (started && document.visibilityState === "visible" && v.paused) v.play().catch(() => {});
-    };
-    document.addEventListener("visibilitychange", resume);
-    v.addEventListener("pause", resume);
-    return () => {
-      io.disconnect();
-      document.removeEventListener("visibilitychange", resume);
-      v.removeEventListener("pause", resume);
-    };
-  }, []);
-
-  const handle = credit.match(/@[\w.]+/)?.[0];
-  const caption =
-    credit &&
-    (instagram ? (
-      <a className={s.credit} href={instagram} target="_blank" rel="noopener noreferrer">
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-          <rect x="3" y="3" width="18" height="18" rx="5" />
-          <circle cx="12" cy="12" r="4" />
-          <circle cx="17.5" cy="6.5" r="0.6" fill="currentColor" />
+  const { instagram, poster, credit } = site.media.storyVideo;
+  const handle = credit.match(/@[\w.]+/)?.[0] ?? credit;
+  const name = credit.replace(/\s*\(.*\)\s*$/, "").trim();
+  const frame = (
+    <>
+      {poster && <img className={s.poster} src={poster} alt="" loading="lazy" decoding="async" />}
+      <span className={s.shade} aria-hidden="true" />
+      <span className={s.account}>
+        <span className={s.avatar} aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2">
+            <rect x="3" y="3" width="18" height="18" rx="5" />
+            <circle cx="12" cy="12" r="4" />
+            <circle cx="17.5" cy="6.5" r="0.6" fill="currentColor" />
+          </svg>
+        </span>
+        <span className={s.who}>
+          <strong>{handle}</strong>
+          {name && name !== handle && <small>{name}</small>}
+        </span>
+      </span>
+      <span className={s.play} aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor">
+          <path d="M8 5.5v13l11-6.5-11-6.5Z" />
         </svg>
-        {handle ?? credit} sur Instagram
-      </a>
-    ) : (
-      <span className={s.credit}>{credit}</span>
-    ));
-
-  if (src) {
-    return (
-      <figure className={s.video}>
-        <div className={s.frame}>
-          <video
-            ref={ref}
-            src={src}
-            poster={poster || undefined}
-            muted={muted}
-            loop
-            playsInline
-            preload="none"
-            controls={reduce}
-            aria-label={credit ? `Vidéo de ${credit} au 43` : "Vidéo au 43"}
-          />
-          {!reduce && (
-            <button
-              type="button"
-              className={`${s.sound} ${muted ? s.isMuted : ""}`}
-              onClick={() => {
-                const v = ref.current;
-                if (!v) return;
-                v.muted = !v.muted;
-                setMuted(v.muted);
-                v.play().catch(() => {});
-              }}
-              aria-pressed={!muted}
-              aria-label={muted ? "Activer le son" : "Couper le son"}
-            >
-              {muted ? (
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M11 5 6 9H3v6h3l5 4V5Z" />
-                  <path d="m22 9-6 6M16 9l6 6" />
-                </svg>
-              ) : (
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M11 5 6 9H3v6h3l5 4V5Z" />
-                  <path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" />
-                </svg>
-              )}
-              <span aria-hidden="true">{muted ? "Activer le son" : "Couper le son"}</span>
-            </button>
-          )}
-        </div>
-        {caption && <figcaption>{caption}</figcaption>}
-      </figure>
-    );
-  }
-
-  if (instagram) {
-    return (
-      <figure className={s.video}>
-        <div className={`${s.frame} ${s.insta}`}>
-          <iframe
-            src={`${instagram.replace(/\/?$/, "/")}embed/`}
-            title={credit ? `Vidéo Instagram de ${credit} au 43` : "Vidéo Instagram au 43"}
-            loading="lazy"
-            scrolling="no"
-            allow="autoplay; encrypted-media; picture-in-picture; clipboard-write"
-            allowFullScreen
-          />
-        </div>
-        {caption && <figcaption>{caption}</figcaption>}
-      </figure>
-    );
-  }
+      </span>
+      <span className={s.cue} aria-hidden="true">
+        Voir la vidéo sur Instagram
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M7 17 17 7M9 7h8v8" />
+        </svg>
+      </span>
+    </>
+  );
 
   return (
     <figure className={s.video}>
-      <div className={`${s.frame} ${s.placeholder}`}>
-        <span className={s.play} aria-hidden="true">
-          <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor">
-            <path d="M8 5.5v13l11-6.5-11-6.5Z" />
-          </svg>
-        </span>
-      </div>
-      <figcaption>
-        <span className={s.credit}>La vidéo arrive bientôt</span>
-      </figcaption>
+      {instagram ? (
+        <a className={`${s.frame} ${s.link}`} href={instagram} target="_blank" rel="noopener noreferrer" aria-label={`Voir la vidéo de ${credit} sur Instagram (s’ouvre dans un nouvel onglet)`}>
+          {frame}
+        </a>
+      ) : (
+        <div className={s.frame}>{frame}</div>
+      )}
     </figure>
   );
 }
