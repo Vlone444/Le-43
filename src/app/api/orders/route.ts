@@ -3,6 +3,8 @@ import { z } from "zod";
 import { createOrder, OrderError } from "@/lib/orders/service";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { SumUpError } from "@/lib/sumup";
+import { productsById } from "@/content/menu";
+import { isKitchenAuthed } from "@/lib/kitchen-auth";
 
 export const dynamic = "force-dynamic";
 
@@ -45,6 +47,10 @@ export async function POST(req: Request) {
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Données invalides." }, { status: 400 });
+  }
+  // Article d'essai : réservé au dashboard, sinon n'importe qui pourrait faire sonner la cuisine pour 1 €
+  if (parsed.data.items.some((i) => productsById.get(i.productId)?.staffOnly) && !(await isKitchenAuthed())) {
+    return NextResponse.json({ error: "Article réservé au restaurant : connecte-toi d'abord au dashboard." }, { status: 403 });
   }
   const baseUrl = (process.env.PUBLIC_BASE_URL || new URL(req.url).origin).replace(/\/$/, "");
   try {

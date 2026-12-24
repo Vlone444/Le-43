@@ -3,6 +3,7 @@
  */
 import "server-only";
 import { randomBytes } from "node:crypto";
+import { isTestCart } from "@/content/menu";
 import { site } from "@/content/site";
 import { canOrderNow, earliestPickup, isOpenAt, parisDateKey, pickupSlots } from "@/lib/hours";
 import { priceCart, type CartItemInput } from "@/lib/pricing";
@@ -51,7 +52,7 @@ function resolvePickup(pickup: CreateOrderInput["pickup"], now: Date) {
 
 export async function createOrder(input: CreateOrderInput, baseUrl: string) {
   const now = new Date();
-  if (input.pickup.mode === "asap" && !canOrderNow(now)) {
+  if (input.pickup.mode === "asap" && !canOrderNow(now) && !isTestCart(input.items)) {
     throw new OrderError("Le restaurant est fermé pour le moment. Choisis un créneau plus tard.");
   }
   let priced;

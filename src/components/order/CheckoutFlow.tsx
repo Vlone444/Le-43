@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { useCart } from "@/components/cart/CartProvider";
 import { PaymentLogos } from "@/components/cart/PaymentLogos";
 import { ProductVisual } from "@/components/neon/ProductVisual";
+import { isTestCart } from "@/content/menu";
 import { fullAddress, site } from "@/content/site";
 import { canOrderNow, earliestPickup, formatTime, pickupSlots } from "@/lib/hours";
 import { eur } from "@/lib/money";
@@ -77,7 +78,7 @@ export function CheckoutFlow() {
   }, []);
 
   const slots = now ? pickupSlots(now) : [];
-  const openNow = now ? canOrderNow(now) : true;
+  const openNow = isTestCart(cart.items) || (now ? canOrderNow(now) : true);
   useEffect(() => {
     if (!openNow) setMode("slot");
   }, [openNow]);

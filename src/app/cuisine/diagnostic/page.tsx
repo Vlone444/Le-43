@@ -1,5 +1,5 @@
 import { headers } from "next/headers";
-import { PhoneTest } from "@/components/dashboard/PhoneTest";
+import { PaymentTest, PhoneTest } from "@/components/dashboard/PhoneTest";
 import s from "@/components/dashboard/dashboard.module.css";
 import { parisDateKey } from "@/lib/hours";
 import { isKitchenAuthed, kitchenConfigured } from "@/lib/kitchen-auth";
@@ -117,6 +117,16 @@ export default async function DiagnosticPage() {
           </ul>
         </section>
       ))}
+
+      <h2 className={s.groupTitle}>Essai complet</h2>
+      <ul className={s.group}>
+        <li>
+          <PaymentTest />
+        </li>
+      </ul>
+      <p className={s.foot}>
+        {live ? "Vrai paiement de 1 € (le minimum de SumUp), à rembourser ensuite dans SumUp." : "Paiement simulé, sans argent réel."} Remplace le panier de cet appareil.
+      </p>
     </div>
   );
 }

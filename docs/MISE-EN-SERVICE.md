@@ -34,6 +34,8 @@ Si le site passe sur un vrai nom de domaine : ajouter aussi la variable (type *T
    - *Accepter* → *Prête* → *Récupérée* ; la page de suivi du client suit en direct ;
    - rembourser le paiement depuis l'appli SumUp.
 
+Pour ce test réel, l'onglet **Diagnostic** a un bouton **Passer une commande test (1 €)** : article réservé au dashboard, invisible sur la carte, utilisable même restaurant fermé.
+
 ## 3 bis. Alerte sur les téléphones (ntfy)
 
 À chaque commande payée, une alerte avec le détail (numéro, heure de retrait, articles) arrive sur les téléphones abonnés.

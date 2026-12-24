@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { useCart, type CartLine } from "@/components/cart/CartProvider";
 import { PaymentLogos, SumUpLogo } from "@/components/cart/PaymentLogos";
 import { ProductVisual } from "@/components/neon/ProductVisual";
-import { productsById, type Product } from "@/content/menu";
+import { isTestCart, productsById, type Product } from "@/content/menu";
 import { site } from "@/content/site";
 import { eur } from "@/lib/money";
 import { isGroupVisible, type Selections } from "@/lib/pricing";
@@ -37,6 +37,7 @@ export function CartReview({ onNext, closedNote }: { onNext: () => void; closedN
   const [upsell, setUpsell] = useState<UpsellKind | null>(null);
   const declined = useRef({ boisson: false, dessert: false });
   const proceed = () => {
+    if (isTestCart(cart.items)) return onNext();
     if (!hasDrink(cart.lines) && !declined.current.boisson) return setUpsell("boisson");
     if (!hasDessert(cart.lines) && !declined.current.dessert) return setUpsell("dessert");
     setUpsell(null);

@@ -56,6 +56,8 @@ export type Product = {
   toConfirm?: boolean;
   /** Masquer temporairement (rupture) */
   unavailable?: boolean;
+  /** Réservé au restaurant : jamais sur la carte, et l'API refuse la commande sans session du dashboard */
+  staffOnly?: boolean;
 };
 
 export type CategoryId = "smash-burgers" | "panuozzo" | "pizzas" | "salades" | "accompagnements-desserts" | "boissons";
@@ -489,7 +491,24 @@ export function productVisual(p: Product, selections?: Record<string, string[]>)
   return { image: p.image, cutout: p.cutout };
 }
 
-export const productsById = new Map(products.map((p) => [p.id, p]));
+/**
+ * Article d'essai pour vérifier un vrai paiement de bout en bout (dashboard › Diagnostic).
+ * 1 € = montant minimum accepté par SumUp. Absent de `products`, donc de la carte.
+ */
+export const TEST_PRODUCT: Product = {
+  id: "article-test",
+  category: "accompagnements-desserts",
+  name: "Article test",
+  description: "Essai de paiement : ne pas préparer.",
+  price: 100,
+  illustration: "fries",
+  staffOnly: true,
+};
+
+export const productsById = new Map([...products, TEST_PRODUCT].map((p) => [p.id, p]));
+
+/** Le panier ne contient que l'article d'essai (pas de proposition boisson/dessert, ni de contrainte d'horaires). */
+export const isTestCart = (items: { productId: string }[]) => items.length > 0 && items.every((i) => i.productId === TEST_PRODUCT.id);
 
 export const categoriesById = new Map(categories.map((c) => [c.id, c]));
 
