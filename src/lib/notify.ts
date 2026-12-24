@@ -1,0 +1,67 @@
+/**
+ * Alerte sur téléphone à chaque commande payée, via ntfy (https://ntfy.sh, gratuit, sans compte).
+ *
+ * Mise en service : installer l'application « ntfy » sur chaque téléphone à prévenir et s'abonner à un nom
+ * secret (ex. « le43-cuisine-x7k29q »). Ce même nom se saisit dans le secret NTFY_TOPIC de Cloudflare.
+ * Le nom du sujet joue le rôle de mot de passe : il doit être long et impossible à deviner.
+ *
+ * Variables : NTFY_TOPIC (obligatoire pour activer), NTFY_SERVER (par défaut https://ntfy.sh), NTFY_TOKEN (si le serveur est protégé).
+ * Un échec d'envoi n'empêche jamais la commande d'arriver en cuisine : il est seulement noté dans les journaux.
+ */
+import "server-only";
+import { formatTime } from "@/lib/hours";
+import { eur } from "@/lib/money";
+import { ticketNumber, type Order } from "@/lib/orders/types";
+
+export function notifyConfigured() {
+  return Boolean(process.env.NTFY_TOPIC?.trim());
+}
+
+type Alert = { title: string; message: string; priority?: 1 | 2 | 3 | 4 | 5; tags?: string[]; click?: string };
+
+async function publish(alert: Alert): Promise<{ ok: boolean; message: string }> {
+  const topic = process.env.NTFY_TOPIC?.trim();
+  if (!topic) return { ok: false, message: "NTFY_TOPIC absent." };
+  const server = (process.env.NTFY_SERVER?.trim() || "https://ntfy.sh").replace(/\/$/, "");
+  try {
+    // Corps JSON : accepte les accents et les emojis (pas d'en-têtes HTTP à encoder)
+    const res = await fetch(server, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...(process.env.NTFY_TOKEN ? { Authorization: `Bearer ${process.env.NTFY_TOKEN}` } : {}) },
+      body: JSON.stringify({ topic, ...alert }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(8_000),
+    });
+    if (!res.ok) return { ok: false, message: `ntfy a répondu ${res.status}.` };
+    return { ok: true, message: "Alerte envoyée." };
+  } catch (e) {
+    return { ok: false, message: `ntfy injoignable (${(e as Error).name === "TimeoutError" ? "délai dépassé" : "erreur réseau"}).` };
+  }
+}
+
+/** Alerte de nouvelle commande payée. Ne lève jamais d'exception. */
+export async function notifyNewOrder(order: Order, kitchenUrl?: string): Promise<void> {
+  if (!notifyConfigured()) return;
+  const lines = order.lines.map((l) => `${l.quantity}× ${l.name}${l.options.length ? ` (${l.options.join(", ")})` : ""}`);
+  const when = order.pickup.mode === "asap" ? "dès que possible" : `retrait ${formatTime(order.pickup.at)}`;
+  const first = order.customer.name.split(/\s+/)[0] ?? "";
+  const res = await publish({
+    title: `Nouvelle commande ${ticketNumber(order.number)} · ${eur(order.total)}`,
+    message: [`${first} · ${when}`, ...lines, ...(order.note ? [`Note : ${order.note}`] : [])].join("\n"),
+    priority: 4,
+    tags: ["hamburger", "bell"],
+    ...(kitchenUrl ? { click: kitchenUrl } : {}),
+  });
+  if (!res.ok) console.error(`[notify] échec pour ${order.id} : ${res.message}`);
+}
+
+/** Alerte d'essai (bouton de la page de diagnostic). */
+export async function notifyTest(kitchenUrl?: string) {
+  return publish({
+    title: "Le 43 : essai de notification",
+    message: "Si tu lis ceci, les nouvelles commandes arriveront sur ce téléphone.",
+    priority: 3,
+    tags: ["white_check_mark"],
+    ...(kitchenUrl ? { click: kitchenUrl } : {}),
+  });
+}

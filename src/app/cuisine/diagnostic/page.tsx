@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import Link from "next/link";
 import { isKitchenAuthed, kitchenConfigured } from "@/lib/kitchen-auth";
 import { getStore, storeKind } from "@/lib/orders/store";
 import { getPos } from "@/lib/pos";
+import { notifyConfigured, notifyTest } from "@/lib/notify";
 import { parisDateKey } from "@/lib/hours";
 import { pingSumUp, resolveMerchantCode, sumupMode } from "@/lib/sumup";
 import s from "./diagnostic.module.css";
@@ -20,7 +22,18 @@ type Check = { label: string; ok: boolean | "warn"; detail?: string };
  * Vérifie la mise en service : à ouvrir sur /cuisine/diagnostic (connecté à la cuisine) après avoir saisi les clés.
  * N'affiche jamais une clé, seulement si elle est présente et si SumUp l'accepte.
  */
-export default async function DiagnosticPage() {
+export default async function DiagnosticPage({ searchParams }: { searchParams: Promise<{ essai?: string }> }) {
+  const { essai } = await searchParams;
+
+  async function sendTest() {
+    "use server";
+    if (!(await isKitchenAuthed())) return;
+    const h = await headers();
+    const base = (process.env.PUBLIC_BASE_URL || `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host") ?? ""}`).replace(/\/$/, "");
+    const r = await notifyTest(`${base}/cuisine`);
+    redirect(`/cuisine/diagnostic?essai=${r.ok ? "ok" : "ko"}`);
+  }
+
   if (!(await isKitchenAuthed())) {
     return (
       <main className={s.page}>
@@ -64,11 +77,12 @@ export default async function DiagnosticPage() {
     { label: "Connexion à SumUp", ok: ping ? ping.ok : false, detail: ping ? ping.message : "Non testée (pas de clé)." },
     { label: "Mode du site", ok: live ? true : "warn", detail: live ? "RÉEL : les paiements sont encaissés." : "SIMULATION : faux paiement, aucun argent encaissé." },
     { label: "Écran cuisine (KITCHEN_PIN + KITCHEN_SESSION_SECRET)", ok: kitchenConfigured(), detail: kitchenConfigured() ? "Code d'accès et secret de session définis." : "Manquants : tant que SumUp est actif, les commandes sont refusées." },
+    { label: "Alerte sur téléphone (NTFY_TOPIC)", ok: notifyConfigured() ? true : "warn", detail: notifyConfigured() ? "Activée : chaque commande payée envoie une alerte aux téléphones abonnés. Utilise le bouton d'essai ci-dessous." : "Non configurée : aucune alerte sur téléphone (l'écran cuisine sonne quand même)." },
     { label: "Adresse publique", ok: base.startsWith("https://") ? true : "warn", detail: `${base}${process.env.PUBLIC_BASE_URL ? "" : " (déduite de la page ; PUBLIC_BASE_URL n'est pas défini)"}. SumUp préviendra le site sur ${base}/api/sumup/webhook.` },
     { label: "Stockage des commandes", ok: storeKind() === "d1", detail: storeKind() === "d1" ? "Base Cloudflare D1." : "Fichier local (ne convient pas à la mise en ligne sur Cloudflare)." },
     { label: "Envoi vers une caisse / imprimante (POS_PROVIDER)", ok: pos ? (pos.isConfigured() ? true : "warn") : true, detail: pos ? `${pos.id} — ${pos.isConfigured() ? "configuré" : "clés manquantes"}.` : "Aucun branchement : l'écran cuisine suffit." },
   ];
-  const blocking = checks.slice(0, 5).some((c) => c.ok === false) || checks[6].ok === false;
+  const blocking = checks.some((c) => c.ok === false);
 
   return (
     <main className={s.page}>
@@ -91,6 +105,15 @@ export default async function DiagnosticPage() {
         Paiements SumUp encaissés aujourd&apos;hui : {paidToday}
         {posFailed > 0 && ` · ${posFailed} commande(s) non transmise(s) à la caisse`}
       </p>
+      {notifyConfigured() && (
+        <form action={sendTest}>
+          <button type="submit" className={s.btn}>
+            Envoyer une alerte d&apos;essai sur les téléphones
+          </button>
+          {essai === "ok" && <p className={s.good}>Alerte envoyée : elle doit arriver dans quelques secondes.</p>}
+          {essai === "ko" && <p className={s.bad}>L&apos;envoi a échoué : vérifier NTFY_TOPIC (et NTFY_SERVER si tu en utilises un).</p>}
+        </form>
+      )}
       <Link href="/cuisine" className={s.btn}>
         Retour à l&apos;écran cuisine
       </Link>

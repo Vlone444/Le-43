@@ -9,6 +9,7 @@ import { priceCart, type CartItemInput } from "@/lib/pricing";
 import { createCheckout, getCheckout, sumupMode, type SumUpCheckout } from "@/lib/sumup";
 import { kitchenConfigured } from "@/lib/kitchen-auth";
 import { pushToPos } from "@/lib/pos";
+import { notifyNewOrder } from "@/lib/notify";
 import { getStore } from "./store";
 import type { Order, OrderStatus } from "./types";
 
@@ -119,8 +120,11 @@ async function markPaid(orderId: string, info: { transactionCode?: string; statu
     if (info.transactionCode) o.payment.transactionCode = info.transactionCode;
     return o;
   });
-  // Premier passage seulement (sinon `paid` est vide) : envoi vers la caisse / l'imprimante si l'une est branchée
-  return paid ? pushToPos(paid) : paid;
+  // Premier passage seulement (sinon `paid` est vide) : alerte sur téléphone (ntfy) et envoi vers la caisse / l'imprimante si l'une est branchée
+  if (!paid) return paid;
+  const base = process.env.PUBLIC_BASE_URL?.replace(/\/$/, "");
+  const [withPos] = await Promise.all([pushToPos(paid), notifyNewOrder(paid, base ? `${base}/cuisine` : undefined)]);
+  return withPos;
 }
 
 /**

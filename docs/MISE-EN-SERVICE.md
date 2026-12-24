@@ -34,6 +34,17 @@ Si le site passe sur un vrai nom de domaine : ajouter aussi la variable (type *T
    - *Accepter* → *Prête* → *Récupérée* ; la page de suivi du client suit en direct ;
    - rembourser le paiement depuis l'appli SumUp.
 
+## 3 bis. Alerte sur les téléphones (ntfy)
+
+À chaque commande payée, une alerte avec le détail (numéro, heure de retrait, articles) arrive sur les téléphones abonnés.
+
+1. Choisir un nom secret, long et sans sens (ex. `le43-cuisine-x7k29qm4t`) : c'est lui qui protège les alertes, comme un mot de passe.
+2. Sur chaque téléphone à prévenir : installer l'application gratuite **ntfy** (App Store / Google Play), *S'abonner à un sujet*, saisir ce nom. Autoriser les notifications.
+3. Dans Cloudflare : secret `NTFY_TOPIC` = ce même nom, puis *Deploy*.
+4. Page `/cuisine/diagnostic` → bouton **Envoyer une alerte d'essai** : le téléphone doit sonner.
+
+Seul le prénom du client figure dans l'alerte (jamais le téléphone). Pour retirer quelqu'un : il se désabonne ; pour changer de mot de passe : nouveau nom dans le secret et dans les appareils.
+
 ## 4. Brancher une caisse ou une imprimante plus tard
 
 Le site est prêt : `src/lib/pos/index.ts` envoie chaque commande payée à un « adaptateur » choisi par la variable `POS_PROVIDER` (`none` par défaut, `log` pour tester, `sumup-pos` réservé à la caisse SumUp).
