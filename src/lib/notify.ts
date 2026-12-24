@@ -11,6 +11,7 @@
 import "server-only";
 import { formatTime } from "@/lib/hours";
 import { eur } from "@/lib/money";
+import { priceCart } from "@/lib/pricing";
 import { ticketNumber, type Order } from "@/lib/orders/types";
 
 export function notifyConfigured() {
@@ -39,29 +40,48 @@ async function publish(alert: Alert): Promise<{ ok: boolean; message: string }> 
   }
 }
 
-/** Alerte de nouvelle commande payée. Ne lève jamais d'exception. */
-export async function notifyNewOrder(order: Order, kitchenUrl?: string): Promise<void> {
-  if (!notifyConfigured()) return;
+type AlertOrder = Pick<Order, "number" | "customer" | "pickup" | "lines" | "total" | "note">;
+
+/** Contenu de l'alerte d'une commande (le même pour les vraies commandes et l'essai). */
+function orderAlert(order: AlertOrder, kitchenUrl?: string): Alert {
   const lines = order.lines.map((l) => `${l.quantity}× ${l.name}${l.options.length ? ` (${l.options.join(", ")})` : ""}`);
   const when = order.pickup.mode === "asap" ? "dès que possible" : `retrait ${formatTime(order.pickup.at)}`;
   const first = order.customer.name.split(/\s+/)[0] ?? "";
-  const res = await publish({
+  return {
     title: `Nouvelle commande ${ticketNumber(order.number)} · ${eur(order.total)}`,
     message: [`${first} · ${when}`, ...lines, ...(order.note ? [`Note : ${order.note}`] : [])].join("\n"),
     priority: 4,
     tags: ["hamburger", "bell"],
     ...(kitchenUrl ? { click: kitchenUrl } : {}),
-  });
+  };
+}
+
+/** Alerte de nouvelle commande payée. Ne lève jamais d'exception. */
+export async function notifyNewOrder(order: Order, kitchenUrl?: string): Promise<void> {
+  if (!notifyConfigured()) return;
+  const res = await publish(orderAlert(order, kitchenUrl));
   if (!res.ok) console.error(`[notify] échec pour ${order.id} : ${res.message}`);
 }
 
-/** Alerte d'essai (bouton de la page de diagnostic). */
+/**
+ * Alerte d'essai (bouton de la page de diagnostic) : une commande de smash burgers d'exemple, aux prix de la carte.
+ * Le titre commence par « ESSAI » pour que la cuisine ne la prépare pas ; rien n'est enregistré.
+ */
 export async function notifyTest(kitchenUrl?: string) {
-  return publish({
-    title: "Le 43 : essai de notification",
-    message: "Si tu lis ceci, les nouvelles commandes arriveront sur ce téléphone.",
-    priority: 3,
-    tags: ["white_check_mark"],
-    ...(kitchenUrl ? { click: kitchenUrl } : {}),
-  });
+  const { lines, total } = priceCart([
+    { productId: "le-43-authentique", selections: { formule: ["menu"], boisson: ["coca"], supplements: ["cheddar"] }, quantity: 1 },
+    { productId: "double-cheese", selections: { formule: ["seul"], supplements: [] }, quantity: 1 },
+  ]);
+  const alert = orderAlert(
+    {
+      number: 43,
+      customer: { name: "Client", phone: "" },
+      pickup: { mode: "slot", at: new Date(Date.now() + 20 * 60_000).toISOString() },
+      lines,
+      total,
+      note: "sans cornichons",
+    },
+    kitchenUrl,
+  );
+  return publish({ ...alert, title: `ESSAI · ${alert.title}` });
 }
