@@ -82,6 +82,9 @@ export function Footer() {
             <Link href="/mentions-legales">Mentions légales</Link>
             <Link href="/cgv">CGV</Link>
             <Link href="/confidentialite">Confidentialité</Link>
+            <Link href="/cuisine" prefetch={false} rel="nofollow">
+              Dashboard
+            </Link>
           </nav>
           {socials.length > 0 && (
             <ul className={s.socials}>

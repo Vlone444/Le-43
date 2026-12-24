@@ -27,8 +27,8 @@ Si le site passe sur un vrai nom de domaine : ajouter aussi la variable (type *T
 
 ## 3. Vérifier
 
-1. Ouvrir `https://<le-site>/cuisine`, entrer le code d'accès.
-2. Ouvrir `https://<le-site>/cuisine/diagnostic` : tout doit être **vert** (clé présente, *Connexion à SumUp* OK, mode RÉEL, cuisine OK, adresse en https, stockage D1). Le test de connexion est en lecture seule : il ne crée aucun paiement.
+1. Ouvrir `https://<le-site>/cuisine` (ou le lien *Dashboard* en bas du site), entrer le code d'accès.
+2. Ouvrir l'onglet **Diagnostic** (`/cuisine/diagnostic`) : tout doit être **vert** (clé présente, *Connexion à SumUp* OK, mode RÉEL, cuisine OK, adresse en https, stockage D1). Le test de connexion est en lecture seule : il ne crée aucun paiement.
 3. **Commande test réelle à petit prix** (une canette à 2 €), payée par carte sur le site :
    - la commande apparaît en cuisine avec l'alarme ;
    - *Accepter* → *Prête* → *Récupérée* ; la page de suivi du client suit en direct ;

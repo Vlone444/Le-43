@@ -1,15 +1,6 @@
-import type { Metadata } from "next";
-import { KitchenApp } from "@/components/kitchen/KitchenApp";
-import { isKitchenAuthed } from "@/lib/kitchen-auth";
+import { OrdersBoard } from "@/components/dashboard/OrdersBoard";
 
-export const metadata: Metadata = {
-  title: "Cuisine — Le 43",
-  robots: { index: false, follow: false },
-};
-
-export const dynamic = "force-dynamic";
-
-/** Écran cuisine : à ouvrir sur la tablette / le PC de la cuisine. */
-export default async function KitchenPage() {
-  return <KitchenApp initialAuthed={await isKitchenAuthed()} />;
+/** Commandes en cours : à laisser ouvert sur la tablette / le PC de la cuisine (données chargées via l'API protégée). */
+export default function OrdersPage() {
+  return <OrdersBoard />;
 }

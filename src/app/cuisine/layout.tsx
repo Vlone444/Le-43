@@ -1,0 +1,20 @@
+import type { Metadata, Viewport } from "next";
+import { DashboardShell } from "@/components/dashboard/DashboardShell";
+import { PinPad } from "@/components/dashboard/PinPad";
+import s from "@/components/dashboard/dashboard.module.css";
+import { isKitchenAuthed } from "@/lib/kitchen-auth";
+
+export const metadata: Metadata = {
+  title: { absolute: "Dashboard — Le 43" },
+  robots: { index: false, follow: false },
+};
+export const viewport: Viewport = { themeColor: "#f5f5f7", viewportFit: "cover" };
+export const dynamic = "force-dynamic";
+
+/**
+ * Tableau de bord du restaurant : commandes, réglages et diagnostic dans la même interface, derrière le même code.
+ * Chaque page vérifie aussi la session elle-même : le layout ne protège pas ses pages à lui seul.
+ */
+export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
+  return <div className={s.app}>{(await isKitchenAuthed()) ? <DashboardShell>{children}</DashboardShell> : <PinPad />}</div>;
+}
