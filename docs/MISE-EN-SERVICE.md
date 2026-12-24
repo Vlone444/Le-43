@@ -9,7 +9,7 @@
 | Quoi | Où le trouver | Nom du secret |
 |---|---|---|
 | **Clé API SumUp** (commence par `sup_sk_`) | Compte SumUp sur ordinateur → *Développeurs* → *Clés API* → créer une clé secrète | `SUMUP_API_KEY` |
-| **Code marchand** (ex. `MH4H92C7`) | Compte SumUp → *Profil* | `SUMUP_MERCHANT_CODE` |
+| **Code marchand** (ex. `MH4H92C7`) — *facultatif* : si le secret n'est pas défini, le site le lit tout seul auprès de SumUp avec la clé API | Compte SumUp → *Profil* | `SUMUP_MERCHANT_CODE` |
 | **Code d'accès de la cuisine** (au moins 4 chiffres, au choix) | À inventer et à donner à l'équipe | `KITCHEN_PIN` |
 | **Secret de session** (32 caractères au hasard, personne ne le retient) | Générer, par exemple avec `openssl rand -hex 32` | `KITCHEN_SESSION_SECRET` |
 

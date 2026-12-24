@@ -5,7 +5,7 @@ import { isKitchenAuthed, kitchenConfigured } from "@/lib/kitchen-auth";
 import { getStore, storeKind } from "@/lib/orders/store";
 import { getPos } from "@/lib/pos";
 import { parisDateKey } from "@/lib/hours";
-import { pingSumUp, sumupMode } from "@/lib/sumup";
+import { pingSumUp, resolveMerchantCode, sumupMode } from "@/lib/sumup";
 import s from "./diagnostic.module.css";
 
 export const metadata: Metadata = {
@@ -37,7 +37,8 @@ export default async function DiagnosticPage() {
   const origin = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host") ?? "localhost"}`;
   const base = (process.env.PUBLIC_BASE_URL || origin).replace(/\/$/, "");
   const apiKey = process.env.SUMUP_API_KEY ?? "";
-  const merchant = process.env.SUMUP_MERCHANT_CODE ?? "";
+  const resolved = apiKey ? await resolveMerchantCode() : null;
+  const merchant = resolved?.code ?? process.env.SUMUP_MERCHANT_CODE ?? "";
   const live = sumupMode() === "live";
   const ping = apiKey ? await pingSumUp() : null;
   const pos = getPos();
@@ -53,7 +54,13 @@ export default async function DiagnosticPage() {
 
   const checks: Check[] = [
     { label: "Clé API SumUp (SUMUP_API_KEY)", ok: Boolean(apiKey), detail: apiKey ? (apiKey.startsWith("sup_sk_") ? "Présente." : "Présente (format inhabituel : une clé secrète commence en général par sup_sk_).") : "Absente : le site est en mode simulation." },
-    { label: "Code marchand (SUMUP_MERCHANT_CODE)", ok: merchant ? (/^[A-Z0-9]{6,12}$/.test(merchant) ? true : "warn") : false, detail: merchant ? (/^[A-Z0-9]{6,12}$/.test(merchant) ? "Présent." : "Présent mais le format est inhabituel (ex. MH4H92C7).") : "Absent." },
+    {
+      label: "Code marchand",
+      ok: merchant ? (/^[A-Z0-9]{6,12}$/.test(merchant) ? true : "warn") : false,
+      detail: merchant
+        ? `${/^[A-Z0-9]{6,12}$/.test(merchant) ? "Trouvé" : "Trouvé mais le format est inhabituel (ex. MH4H92C7)"} ${resolved?.source === "api" ? "automatiquement auprès de SumUp avec la clé API (SUMUP_MERCHANT_CODE n'est pas nécessaire)." : "dans SUMUP_MERCHANT_CODE."}`
+        : resolved?.error ?? "Absent : ajouter la clé API (le code est alors lu automatiquement) ou SUMUP_MERCHANT_CODE.",
+    },
     { label: "Connexion à SumUp", ok: ping ? ping.ok : false, detail: ping ? ping.message : "Non testée (pas de clé)." },
     { label: "Mode du site", ok: live ? true : "warn", detail: live ? "RÉEL : les paiements sont encaissés." : "SIMULATION : faux paiement, aucun argent encaissé." },
     { label: "Écran cuisine (KITCHEN_PIN + KITCHEN_SESSION_SECRET)", ok: kitchenConfigured(), detail: kitchenConfigured() ? "Code d'accès et secret de session définis." : "Manquants : tant que SumUp est actif, les commandes sont refusées." },

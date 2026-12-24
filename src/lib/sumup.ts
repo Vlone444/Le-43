@@ -2,8 +2,9 @@
  * Client SumUp (paiements en ligne) — API Checkouts v0.1.
  * Doc : https://developer.sumup.com/online-payments/checkouts/card-widget
  *
- * Mode « simulation » automatique tant que SUMUP_API_KEY / SUMUP_MERCHANT_CODE
- * ne sont pas renseignés : tout le parcours fonctionne avec un faux paiement.
+ * Mode « simulation » automatique tant que SUMUP_API_KEY n'est pas renseignée :
+ * tout le parcours fonctionne avec un faux paiement.
+ * Le code marchand (SUMUP_MERCHANT_CODE) est facultatif : sans lui, il est lu auprès de SumUp avec la clé API.
  */
 import "server-only";
 
@@ -29,7 +30,36 @@ export class SumUpError extends Error {
 }
 
 export function sumupMode(): "live" | "mock" {
-  return process.env.SUMUP_API_KEY && process.env.SUMUP_MERCHANT_CODE ? "live" : "mock";
+  return process.env.SUMUP_API_KEY ? "live" : "mock";
+}
+
+let cachedMerchant: { key: string; code: string } | null = null;
+
+/**
+ * Code marchand : la variable SUMUP_MERCHANT_CODE si elle est définie, sinon celui du compte lié à la clé API
+ * (GET /v0.1/me), gardé en mémoire après la première lecture.
+ */
+export async function resolveMerchantCode(): Promise<{ code: string | null; source: "env" | "api" | "none"; error?: string }> {
+  const fromEnv = process.env.SUMUP_MERCHANT_CODE?.trim();
+  if (fromEnv) return { code: fromEnv, source: "env" };
+  const key = process.env.SUMUP_API_KEY;
+  if (!key) return { code: null, source: "none", error: "Clé API absente." };
+  if (cachedMerchant?.key === key) return { code: cachedMerchant.code, source: "api" };
+  try {
+    const res = await fetch(`${API}/me`, {
+      headers: { Authorization: `Bearer ${key}`, Accept: "application/json" },
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) return { code: null, source: "none", error: res.status === 401 ? "SumUp refuse la clé (401)." : `SumUp a répondu ${res.status} en cherchant le code marchand.` };
+    const j = (await res.json()) as { merchant_profile?: { merchant_code?: string }; account?: { merchant_code?: string }; merchant_code?: string };
+    const code = j.merchant_profile?.merchant_code ?? j.account?.merchant_code ?? j.merchant_code;
+    if (!code) return { code: null, source: "none", error: "SumUp n'a pas indiqué de code marchand pour cette clé : renseigner SUMUP_MERCHANT_CODE." };
+    cachedMerchant = { key, code };
+    return { code, source: "api" };
+  } catch (e) {
+    return { code: null, source: "none", error: `SumUp injoignable (${(e as Error).name === "TimeoutError" ? "délai dépassé" : "erreur réseau"}).` };
+  }
 }
 
 async function call<T>(pathname: string, init?: RequestInit): Promise<T> {
@@ -66,13 +96,15 @@ export async function createCheckout(params: {
   /** URL de retour navigateur (3-D Secure, moyens de paiement alternatifs) */
   redirectUrl?: string;
 }) {
+  const merchant = await resolveMerchantCode();
+  if (!merchant.code) throw new SumUpError(merchant.error ?? "Code marchand introuvable.");
   return call<SumUpCheckout>("/checkouts", {
     method: "POST",
     body: JSON.stringify({
       checkout_reference: params.reference,
       amount: Math.round(params.amountCents) / 100,
       currency: "EUR",
-      merchant_code: process.env.SUMUP_MERCHANT_CODE,
+      merchant_code: merchant.code,
       description: params.description,
       ...(params.returnUrl ? { return_url: params.returnUrl } : {}),
       ...(params.redirectUrl ? { redirect_url: params.redirectUrl } : {}),

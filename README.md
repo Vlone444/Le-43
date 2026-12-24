@@ -82,7 +82,7 @@ widget carte SumUp intégré à la page, puis le serveur **vérifie le paiement 
 valider la commande (le prix est toujours recalculé côté serveur à partir de la carte).
 
 1. Dans le tableau de bord SumUp : créer une clé API secrète (`sup_sk_…`) et relever le code marchand.
-2. Renseigner `SUMUP_API_KEY` et `SUMUP_MERCHANT_CODE` dans les variables d'environnement.
+2. Renseigner `SUMUP_API_KEY` dans les variables d'environnement (`SUMUP_MERCHANT_CODE` est facultatif : sans lui, le code marchand est lu automatiquement avec la clé).
 3. Renseigner `PUBLIC_BASE_URL` avec l'adresse publique **en https** du site : SumUp y envoie ses notifications (`/api/sumup/webhook`) et y redirige le client après une validation 3-D Secure.
 
 Dès que les deux clés sont présentes, le mode simulation se désactive tout seul.
@@ -131,7 +131,7 @@ Réglages du projet dans Cloudflare (Workers Builds, dépôt GitHub relié) :
 - **Commande de déploiement** : `npx opennextjs-cloudflare deploy` (et pas `npx wrangler deploy`, qui n'installe pas le cache des pages statiques).
 - **Variables de build** : `SITE_NOINDEX=1` tant que c'est une version de test. L'adresse du site vient de `site.url` (`src/content/site.ts`) ; `PUBLIC_BASE_URL` la remplace si elle est définie.
 - **Base D1** : `le-43-commandes` (Europe de l'Ouest), identifiant fixé dans `wrangler.jsonc`. Le jeton des builds Cloudflare n'a pas besoin de l'accès D1.
-- **Secrets du Worker** (Réglages › Variables et secrets) : `SUMUP_API_KEY`, `SUMUP_MERCHANT_CODE`, `KITCHEN_PIN`, `KITCHEN_SESSION_SECRET`, quand ils seront prêts.
+- **Secrets du Worker** (Réglages › Variables et secrets) : `SUMUP_API_KEY`, `KITCHEN_PIN`, `KITCHEN_SESSION_SECRET` (et `SUMUP_MERCHANT_CODE` si on veut le fixer à la main), quand ils seront prêts.
 
 En local : `npm run cf:preview` (construit puis lance le site comme sur Cloudflare, avec une base D1 locale) ; `npm run cf:deploy` pour déployer depuis un poste connecté à Cloudflare.
 
@@ -139,7 +139,7 @@ En local : `npm run cf:preview` (construit puis lance le site comme sur Cloudfla
 
 - **Hébergement Node avec disque** (VPS, Render, Railway, Fly.io…) : `npm run build` puis `npm start`. Les commandes sont enregistrées dans `DATA_DIR/orders.json` (conservées 60 jours).
 - **Vercel ou autre hébergement sans disque** : le fichier ne persiste pas. Remplacer le stockage par une base (Postgres, Supabase…) en implémentant l'interface `OrderStore` de `src/lib/orders/store.ts`.
-- Variables obligatoires en production : `PUBLIC_BASE_URL`, `SUMUP_API_KEY`, `SUMUP_MERCHANT_CODE`, `KITCHEN_PIN`, `KITCHEN_SESSION_SECRET` (chaîne aléatoire longue, par exemple `openssl rand -hex 32`).
+- Variables obligatoires en production : `PUBLIC_BASE_URL`, `SUMUP_API_KEY`, `KITCHEN_PIN`, `KITCHEN_SESSION_SECRET` (chaîne aléatoire longue, par exemple `openssl rand -hex 32`).
 
 ## Technique
 
