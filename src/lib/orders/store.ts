@@ -92,7 +92,7 @@ class JsonFileStore implements OrderStore {
 const globalForStore = globalThis as unknown as { __le43Store?: OrderStore };
 
 /** Base D1 si le site tourne sur Cloudflare avec la liaison `DB`, sinon rien. */
-function d1Binding(): D1Like | undefined {
+export function d1Binding(): D1Like | undefined {
   try {
     return (getCloudflareContext().env as unknown as { DB?: D1Like }).DB;
   } catch {
@@ -100,14 +100,19 @@ function d1Binding(): D1Like | undefined {
   }
 }
 
+/** Dossier des fichiers de données, hors Cloudflare. */
+export function dataDir() {
+  // Sur Vercel, seul /tmp est inscriptible (et non partagé entre instances) : solution
+  // provisoire pour les essais, en attendant la base de données (Supabase).
+  const dir = process.env.DATA_DIR || (process.env.VERCEL ? "/tmp/le43" : ".data");
+  return path.resolve(/*turbopackIgnore: true*/ process.cwd(), dir);
+}
+
 export function getStore(): OrderStore {
   const db = d1Binding();
   if (db) return new D1OrderStore(db);
   if (!globalForStore.__le43Store) {
-    // Sur Vercel, seul /tmp est inscriptible (et non partagé entre instances) : solution
-    // provisoire pour les essais, en attendant la base de données (Supabase).
-    const dir = process.env.DATA_DIR || (process.env.VERCEL ? "/tmp/le43" : ".data");
-    globalForStore.__le43Store = new JsonFileStore(path.resolve(/*turbopackIgnore: true*/ process.cwd(), dir));
+    globalForStore.__le43Store = new JsonFileStore(dataDir());
   }
   return globalForStore.__le43Store;
 }

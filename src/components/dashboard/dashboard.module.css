@@ -751,3 +751,20 @@ body:has(.app)::after {
     flex-wrap: wrap;
   }
 }
+
+.app .field {
+  flex: 1 1 200px;
+  min-width: 0;
+  max-width: 260px;
+  height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--d-fill);
+  color: var(--d-text);
+  font: inherit;
+  font-size: 16px; /* en dessous, l'iPhone zoome */
+}
+.result a {
+  color: var(--d-blue);
+}

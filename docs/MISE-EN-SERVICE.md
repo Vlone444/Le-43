@@ -34,18 +34,31 @@ Si le site passe sur un vrai nom de domaine : ajouter aussi la variable (type *T
    - *Accepter* → *Prête* → *Récupérée* ; la page de suivi du client suit en direct ;
    - rembourser le paiement depuis l'appli SumUp.
 
-Pour ce test réel, l'onglet **Diagnostic** a un bouton **Passer une commande test (1 €)** : article réservé au dashboard, invisible sur la carte, utilisable même restaurant fermé.
+Pour ce test réel, l'onglet **Diagnostic** a un bouton **Tester un vrai paiement (1 €)** : article réservé au dashboard, invisible sur la carte, utilisable même restaurant fermé.
 
-## 3 bis. Alerte sur les téléphones (ntfy)
+## 3 bis. Notifications de l'équipe
 
-À chaque commande payée, une alerte avec le détail (numéro, heure de retrait, articles) arrive sur les téléphones abonnés.
+Sur chaque téléphone, tablette ou PC à prévenir :
 
-1. Choisir un nom secret, long et sans sens (ex. `le43-cuisine-x7k29qm4t`) : c'est lui qui protège les alertes, comme un mot de passe.
-2. Sur chaque téléphone à prévenir : installer l'application gratuite **ntfy** (App Store / Google Play), *S'abonner à un sujet*, saisir ce nom. Autoriser les notifications.
-3. Dans Cloudflare : secret `NTFY_TOPIC` = ce même nom, puis *Deploy*.
-4. Page `/cuisine/diagnostic` → bouton **Envoyer une alerte d'essai** : le téléphone doit sonner.
+1. Ouvrir le dashboard et entrer le code. **Sur iPhone** : ouvrir le site dans Safari, *Partager* → *Sur l'écran d'accueil*, puis ouvrir le dashboard avec cette icône (Apple n'autorise les notifications que comme ça).
+2. Onglet **Réglages** → activer **Notifications sur cet appareil**, accepter la demande du navigateur.
 
-Seul le prénom du client figure dans l'alerte (jamais le téléphone). Pour retirer quelqu'un : il se désabonne ; pour changer de mot de passe : nouveau nom dans le secret et dans les appareils.
+L'alerte arrive même dashboard fermé. *Se déconnecter* la coupe sur l'appareil. Téléphone perdu : changer `KITCHEN_SESSION_SECRET` coupe tous les appareils, chacun réactive ensuite les siennes.
+Si aucun appareil n'est activé et que `NTFY_TOPIC` existe, l'alerte part par ntfy (secours).
+
+**Essayer sans payer** : onglet **Diagnostic** → **Simuler une commande (gratuit)**.
+
+## 3 ter. Mails aux clients (Brevo)
+
+Le client qui laisse son e-mail reçoit « Commande reçue » puis « Ta commande est prête ». Gratuit jusqu'à 300 mails par jour, sans nom de domaine.
+
+1. Créer un compte sur brevo.com, ajouter et valider une adresse d'expéditeur (*Expéditeurs, domaines et IP dédiées*).
+2. *SMTP et API* → *Clés API* : créer une clé.
+3. *Sécurité* → *IP autorisées* : désactiver le blocage pour les clés API (les adresses de Cloudflare changent sans arrêt).
+4. Cloudflare, secrets : `BREVO_API_KEY` et `MAIL_FROM` (l'adresse validée), puis *Deploy*.
+5. Diagnostic : *Mails aux clients* doit être « Actifs ».
+
+Avec une adresse gratuite (gmail.com…), Brevo remplace l'adresse visible par une adresse en `@brevosend.com` ; le nom « Le 43 » reste. Avec le futur nom de domaine : l'authentifier dans Brevo et changer `MAIL_FROM`.
 
 ## 4. Brancher une caisse ou une imprimante plus tard
 

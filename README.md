@@ -133,7 +133,7 @@ Réglages du projet dans Cloudflare (Workers Builds, dépôt GitHub relié) :
 - **Commande de déploiement** : `npx opennextjs-cloudflare deploy` (et pas `npx wrangler deploy`, qui n'installe pas le cache des pages statiques).
 - **Variables de build** : `SITE_NOINDEX=1` tant que c'est une version de test. L'adresse du site vient de `site.url` (`src/content/site.ts`) ; `PUBLIC_BASE_URL` la remplace si elle est définie.
 - **Base D1** : `le-43-commandes` (Europe de l'Ouest), identifiant fixé dans `wrangler.jsonc`. Le jeton des builds Cloudflare n'a pas besoin de l'accès D1.
-- **Secrets du Worker** (Réglages › Variables et secrets) : `SUMUP_API_KEY`, `KITCHEN_PIN`, `KITCHEN_SESSION_SECRET` (et `SUMUP_MERCHANT_CODE` si on veut le fixer à la main, `NTFY_TOPIC` pour les alertes sur téléphone), quand ils seront prêts.
+- **Secrets du Worker** (Réglages › Variables et secrets) : `SUMUP_API_KEY`, `KITCHEN_PIN`, `KITCHEN_SESSION_SECRET` (et `SUMUP_MERCHANT_CODE` si on veut le fixer à la main, `BREVO_API_KEY` et `MAIL_FROM` pour les mails aux clients, `NTFY_TOPIC` en alerte de secours), quand ils seront prêts.
 
 En local : `npm run cf:preview` (construit puis lance le site comme sur Cloudflare, avec une base D1 locale) ; `npm run cf:deploy` pour déployer depuis un poste connecté à Cloudflare.
 

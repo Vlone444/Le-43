@@ -11,6 +11,7 @@ import { priceCart, type CartItemInput } from "@/lib/pricing";
 import { createCheckout, getCheckout, sumupMode, type SumUpCheckout } from "@/lib/sumup";
 import { kitchenConfigured } from "@/lib/kitchen-auth";
 import { pushToPos } from "@/lib/pos";
+import { mailCustomer } from "@/lib/mail";
 import { notifyNewOrder } from "@/lib/notify";
 import { getStore } from "./store";
 import type { Order, OrderStatus } from "./types";
@@ -81,6 +82,7 @@ export async function createOrder(input: CreateOrderInput, baseUrl: string) {
     lines: priced.lines,
     total: priced.total,
     payment: { provider: mode === "live" ? "sumup" : "mock" },
+    origin: baseUrl,
   };
 
   if (mode === "live") {
@@ -122,12 +124,11 @@ async function markPaid(orderId: string, info: { transactionCode?: string; statu
     if (info.transactionCode) o.payment.transactionCode = info.transactionCode;
     return o;
   });
-  // Premier passage seulement (sinon `paid` est vide) : alerte sur téléphone (ntfy) et envoi vers la caisse / l'imprimante si l'une est branchée
+  // Premier passage seulement (sinon `paid` est vide) : alerte de l'équipe, mail au client et envoi vers la caisse / l'imprimante si l'une est branchée
   if (!paid) return paid;
-  const base = process.env.PUBLIC_BASE_URL?.replace(/\/$/, "");
-  // Après la réponse : les nouveaux essais ne font attendre ni le client ni SumUp
-  after(() => notifyNewOrder(paid, base ? `${base}/cuisine` : undefined));
-  return pushToPos(paid);
+  // Après la réponse : les envois ne font attendre ni le client ni SumUp
+  after(() => Promise.all([notifyNewOrder(paid), mailCustomer(paid, "received")]));
+  return paid.test ? paid : pushToPos(paid);
 }
 
 /**
@@ -179,6 +180,34 @@ export async function mockPay(orderId: string, outcome: "success" | "fail") {
   return (await markPaid(orderId, { transactionCode: `SIMU-${orderId.slice(-6).toUpperCase()}`, status: "PAID" })) ?? order;
 }
 
+/**
+ * Commande d'essai (diagnostic) : directement payée, sans SumUp. Tout le reste est réel : ticket, alarme,
+ * notifications, mails, suivi. Marquée « ESSAI » et jamais transmise à la caisse.
+ */
+export async function createTestOrder(baseUrl: string, email?: string) {
+  const now = new Date();
+  const { lines, total } = priceCart([
+    { productId: "le-43-authentique", selections: { formule: ["menu"], boisson: ["coca"], supplements: ["cheddar"] }, quantity: 1 },
+    { productId: "double-cheese", selections: { formule: ["seul"], supplements: [] }, quantity: 1 },
+  ]);
+  const order: Order = {
+    id: newOrderId(),
+    createdAt: now.toISOString(),
+    updatedAt: now.toISOString(),
+    status: "pending_payment",
+    customer: { name: "Essai", phone: site.phone, email },
+    pickup: { mode: "asap", at: new Date(now.getTime() + site.ordering.prepMinutes * 60_000).toISOString() },
+    note: "ESSAI : ne pas préparer",
+    lines,
+    total,
+    payment: { provider: "mock" },
+    origin: baseUrl,
+    test: true,
+  };
+  await getStore().insert(order);
+  return (await markPaid(order.id, { status: "PAID" })) ?? order;
+}
+
 const KITCHEN_FLOW: Partial<Record<OrderStatus, OrderStatus[]>> = {
   paid: ["preparing", "ready", "cancelled"],
   preparing: ["ready", "paid", "cancelled"],
@@ -187,16 +216,20 @@ const KITCHEN_FLOW: Partial<Record<OrderStatus, OrderStatus[]>> = {
 };
 
 export async function setKitchenStatus(orderId: string, status: OrderStatus) {
+  let firstReady = false;
   const updated = await getStore().update(orderId, (o) => {
     if (!KITCHEN_FLOW[o.status]?.includes(status)) throw new OrderError(`Transition impossible (${o.status} → ${status}).`, 409);
     const now = new Date().toISOString();
     o.status = status;
     if (status === "preparing" && !o.acceptedAt) o.acceptedAt = now;
+    // Un seul mail « prête », même si la cuisine revient en arrière puis valide à nouveau
+    firstReady = status === "ready" && !o.readyAt;
     if (status === "ready") o.readyAt = now;
     if (status === "completed") o.completedAt = now;
     return o;
   });
   if (!updated) throw new OrderError("Commande introuvable.", 404);
+  if (firstReady) after(() => mailCustomer(updated, "ready"));
   return updated;
 }
 

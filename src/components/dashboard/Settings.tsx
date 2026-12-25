@@ -1,14 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useDashboard } from "./DashboardShell";
+import type { PushState } from "./usePush";
 import s from "./dashboard.module.css";
+
+const PUSH_HELP: Record<Exclude<PushState, "on" | "off">, string> = {
+  checking: "Vérification…",
+  unsupported: "Non disponibles sur ce navigateur : essaie avec Chrome.",
+  install: "Sur iPhone : bouton Partager, puis « Sur l'écran d'accueil ». Ouvre ensuite le dashboard avec cette icône et reviens ici.",
+  blocked: "Bloquées : autorise-les pour ce site dans les réglages du navigateur, puis recharge la page.",
+};
 
 /** Réglages de l'appareil (mémorisés sur cette tablette / ce PC uniquement). */
 export function Settings() {
   const d = useDashboard();
-  const [perm, setPerm] = useState<NotificationPermission | "absent" | null>(null);
-  useEffect(() => setPerm("Notification" in window ? Notification.permission : "absent"), []);
+  const { push } = d;
 
   return (
     <div className={s.narrow}>
@@ -18,27 +24,26 @@ export function Settings() {
       <ul className={s.group}>
         <Toggle label="Son" detail="Sonne jusqu'à ce que la commande soit acceptée." on={d.soundOn} onChange={d.toggleSound} />
         <Toggle label="Impression automatique" detail="Imprime un ticket à chaque commande, sur l'imprimante de cet appareil." on={d.autoPrint} onChange={d.toggleAutoPrint} />
-        <li className={s.cell}>
-          <div className={s.cellText}>
-            <strong>Notifications de cet appareil</strong>
-            <small>
-              {perm === "granted"
-                ? "Activées quand le dashboard est en arrière-plan."
-                : perm === "denied"
-                  ? "Bloquées : à autoriser dans les réglages du navigateur."
-                  : perm === "absent"
-                    ? "Non disponibles sur ce navigateur."
-                    : "Prévient aussi quand le dashboard est en arrière-plan."}
-            </small>
-          </div>
-          {perm === "default" && (
-            <button type="button" className={s.linkBtn} onClick={() => Notification.requestPermission().then(setPerm)}>
-              Autoriser
-            </button>
-          )}
-        </li>
+        {push.state === "on" || push.state === "off" ? (
+          <Toggle
+            label="Notifications sur cet appareil"
+            detail="Prévient à chaque commande, même navigateur fermé ou téléphone verrouillé."
+            on={push.state === "on"}
+            onChange={push.state === "on" ? push.disable : push.enable}
+          />
+        ) : (
+          <li className={s.cell}>
+            <div className={s.cellText}>
+              <strong>Notifications sur cet appareil</strong>
+              <small>{PUSH_HELP[push.state]}</small>
+            </div>
+          </li>
+        )}
       </ul>
-      <p className={s.foot}>Ces réglages ne concernent que cet appareil.</p>
+      <p className={s.foot}>
+        {push.error ? <span className={s.red}>{push.error} </span> : null}
+        Ces réglages ne concernent que cet appareil.
+      </p>
 
       <ul className={s.group}>
         <li>

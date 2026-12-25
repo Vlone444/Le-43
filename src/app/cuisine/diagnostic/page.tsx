@@ -1,11 +1,12 @@
 import { headers } from "next/headers";
-import { PaymentTest, PhoneTest } from "@/components/dashboard/PhoneTest";
+import { PaymentTest, SimulateOrder } from "@/components/dashboard/Tests";
 import s from "@/components/dashboard/dashboard.module.css";
 import { parisDateKey } from "@/lib/hours";
 import { isKitchenAuthed, kitchenConfigured } from "@/lib/kitchen-auth";
-import { notifyConfigured } from "@/lib/notify";
+import { mailConfigured, pingMail } from "@/lib/mail";
 import { getStore, storeKind } from "@/lib/orders/store";
 import { getPos } from "@/lib/pos";
+import { listDevices } from "@/lib/push/store";
 import { pingSumUp, resolveMerchantCode, sumupMode } from "@/lib/sumup";
 
 type Check = { label: string; ok: boolean | "warn"; value: string; detail?: string };
@@ -20,12 +21,14 @@ export default async function DiagnosticPage() {
   const apiKey = process.env.SUMUP_API_KEY ?? "";
   const live = sumupMode() === "live";
   const pos = getPos();
-  const [resolved, ping, all] = await Promise.all([
+  const [resolved, ping, all, devices, mail] = await Promise.all([
     apiKey ? resolveMerchantCode() : null,
     apiKey ? pingSumUp() : null,
     getStore()
       .list()
       .catch(() => null),
+    listDevices().catch(() => []),
+    mailConfigured() ? pingMail() : null,
   ]);
   const merchant = resolved?.code ?? process.env.SUMUP_MERCHANT_CODE ?? "";
   const merchantOk = /^[A-Z0-9]{6,12}$/.test(merchant);
@@ -34,7 +37,7 @@ export default async function DiagnosticPage() {
   const posFailed = all?.filter((o) => o.pos?.status === "failed").length ?? 0;
   const d1 = storeKind() === "d1";
 
-  const groups: { title: string; checks: Check[]; phone?: boolean }[] = [
+  const groups: { title: string; checks: Check[] }[] = [
     {
       title: "Paiement",
       checks: [
@@ -56,10 +59,20 @@ export default async function DiagnosticPage() {
     },
     {
       title: "Alertes",
-      phone: notifyConfigured(),
       checks: [
         { label: "Accès au dashboard", ok: kitchenConfigured(), value: kitchenConfigured() ? "Protégé" : "Non configuré", detail: kitchenConfigured() ? undefined : "KITCHEN_PIN ou KITCHEN_SESSION_SECRET manque : les commandes réelles sont refusées." },
-        { label: "Alerte sur téléphone", ok: notifyConfigured() ? true : "warn", value: notifyConfigured() ? "Active" : "Inactive", detail: notifyConfigured() ? undefined : "Ajouter NTFY_TOPIC dans Cloudflare." },
+        {
+          label: "Notifications de l'équipe",
+          ok: devices.length ? true : "warn",
+          value: devices.length ? `${devices.length} appareil${devices.length > 1 ? "s" : ""}` : "Aucun appareil",
+          detail: devices.length ? undefined : "À activer dans Réglages, sur chaque téléphone à prévenir.",
+        },
+        {
+          label: "Mails aux clients",
+          ok: mail?.ok ? true : "warn",
+          value: mail ? (mail.ok ? "Actifs" : "En échec") : "Inactifs",
+          detail: mail ? (mail.ok ? undefined : mail.message) : "Ajouter BREVO_API_KEY et MAIL_FROM dans Cloudflare.",
+        },
         {
           label: "Caisse ou imprimante réseau",
           ok: pos ? (pos.isConfigured() && !posFailed ? true : "warn") : true,
@@ -109,16 +122,17 @@ export default async function DiagnosticPage() {
                 <span className={s.value}>{c.value}</span>
               </li>
             ))}
-            {g.phone && (
-              <li>
-                <PhoneTest />
-              </li>
-            )}
           </ul>
         </section>
       ))}
 
-      <h2 className={s.groupTitle}>Essai complet</h2>
+      <h2 className={s.groupTitle}>Essais</h2>
+      <ul className={s.group}>
+        <li>
+          <SimulateOrder mail={mailConfigured()} />
+        </li>
+      </ul>
+      <p className={s.foot}>Fausse commande déjà payée, marquée « ESSAI » : alarme, notifications, mails et suivi se déclenchent comme pour une vraie.</p>
       <ul className={s.group}>
         <li>
           <PaymentTest />

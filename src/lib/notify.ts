@@ -1,7 +1,7 @@
 /**
- * Alerte sur téléphone à chaque commande payée, via ntfy (https://ntfy.sh, gratuit, sans compte).
+ * Alerte de l'équipe à chaque commande payée : notifications du site (src/lib/push), avec ntfy (https://ntfy.sh) en secours.
  *
- * Mise en service : installer l'application « ntfy » sur chaque téléphone à prévenir et s'abonner à un nom
+ * ntfy (facultatif) : installer l'application « ntfy » sur chaque téléphone à prévenir et s'abonner à un nom
  * secret (ex. « le43-cuisine-x7k29q »). Ce même nom se saisit dans le secret NTFY_TOPIC de Cloudflare.
  * Le nom du sujet joue le rôle de mot de passe : il doit être long et impossible à deviner.
  *
@@ -11,7 +11,7 @@
 import "server-only";
 import { formatTime } from "@/lib/hours";
 import { eur } from "@/lib/money";
-import { priceCart } from "@/lib/pricing";
+import { pushToTeam } from "@/lib/push/send";
 import { ticketNumber, type Order } from "@/lib/orders/types";
 
 export function notifyConfigured() {
@@ -48,15 +48,13 @@ async function publish(alert: Alert): Promise<{ ok: boolean; message: string; re
   }
 }
 
-type AlertOrder = Pick<Order, "number" | "customer" | "pickup" | "lines" | "total" | "note">;
-
-/** Contenu de l'alerte d'une commande (le même pour les vraies commandes et l'essai). */
-function orderAlert(order: AlertOrder, kitchenUrl?: string): Alert {
+/** Contenu de l'alerte : seul le prénom du client y figure. */
+function orderAlert(order: Order, kitchenUrl?: string): Alert {
   const lines = order.lines.map((l) => `${l.quantity}× ${l.name}${l.options.length ? ` (${l.options.join(", ")})` : ""}`);
   const when = order.pickup.mode === "asap" ? "dès que possible" : `retrait ${formatTime(order.pickup.at)}`;
   const first = order.customer.name.split(/\s+/)[0] ?? "";
   return {
-    title: `Nouvelle commande ${ticketNumber(order.number)} · ${eur(order.total)}`,
+    title: `${order.test ? "ESSAI · " : ""}Nouvelle commande ${ticketNumber(order.number)} · ${eur(order.total)}`,
     message: [`${first} · ${when}`, ...lines, ...(order.note ? [`Note : ${order.note}`] : [])].join("\n"),
     priority: 4,
     tags: ["hamburger", "bell"],
@@ -67,10 +65,14 @@ function orderAlert(order: AlertOrder, kitchenUrl?: string): Alert {
 /** Attentes avant chaque nouvel essai (en tout moins de 30 s, la limite de Cloudflare après la réponse). */
 const RETRY_MS = [3_000, 6_000, 11_000];
 
-/** Alerte de nouvelle commande payée. Ne lève jamais d'exception. */
-export async function notifyNewOrder(order: Order, kitchenUrl?: string): Promise<void> {
+/**
+ * Prévient l'équipe d'une nouvelle commande payée : notifications du site d'abord, ntfy seulement si aucun
+ * appareil n'a pu être prévenu (sinon tout arriverait en double). Ne lève jamais d'exception.
+ */
+export async function notifyNewOrder(order: Order): Promise<void> {
+  const alert = orderAlert(order, order.origin ? `${order.origin}/cuisine` : undefined);
+  if (await pushToTeam({ title: alert.title, body: alert.message, url: "/cuisine", tag: order.id })) return;
   if (!notifyConfigured()) return;
-  const alert = orderAlert(order, kitchenUrl);
   let res = await publish(alert);
   for (const ms of RETRY_MS) {
     if (res.ok || !res.retry) break;
@@ -78,27 +80,4 @@ export async function notifyNewOrder(order: Order, kitchenUrl?: string): Promise
     res = await publish(alert);
   }
   if (!res.ok) console.error(`[notify] échec pour ${order.id} : ${res.message}`);
-}
-
-/**
- * Alerte d'essai (bouton de la page de diagnostic) : une commande de smash burgers d'exemple, aux prix de la carte.
- * Le titre commence par « ESSAI » pour que la cuisine ne la prépare pas ; rien n'est enregistré.
- */
-export async function notifyTest(kitchenUrl?: string) {
-  const { lines, total } = priceCart([
-    { productId: "le-43-authentique", selections: { formule: ["menu"], boisson: ["coca"], supplements: ["cheddar"] }, quantity: 1 },
-    { productId: "double-cheese", selections: { formule: ["seul"], supplements: [] }, quantity: 1 },
-  ]);
-  const alert = orderAlert(
-    {
-      number: 43,
-      customer: { name: "Client", phone: "" },
-      pickup: { mode: "slot", at: new Date(Date.now() + 20 * 60_000).toISOString() },
-      lines,
-      total,
-      note: "sans cornichons",
-    },
-    kitchenUrl,
-  );
-  return publish({ ...alert, title: `ESSAI · ${alert.title}` });
 }

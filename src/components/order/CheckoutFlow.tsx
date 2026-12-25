@@ -30,7 +30,7 @@ const Lock = () => (
 type Payment = { orderId: string; total: number; provider: "sumup" | "mock"; checkoutId?: string };
 const PROFILE_KEY = "le43-profile";
 
-export function CheckoutFlow() {
+export function CheckoutFlow({ mail }: { mail: boolean }) {
   const cart = useCart();
   const router = useRouter();
   const [name, setName] = useState("");
@@ -306,7 +306,7 @@ export function CheckoutFlow() {
             />
           </div>
           <div className={`field ${s.full}`}>
-            <label htmlFor="co-email">E-mail (facultatif)</label>
+            <label htmlFor="co-email">E-mail (facultatif{mail && ", pour savoir quand c'est prêt"})</label>
             <input id="co-email" className="input" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
           </div>
         </div>

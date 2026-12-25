@@ -29,6 +29,10 @@ export type Order = {
   };
   /** Envoi de la commande vers une caisse / imprimante (voir src/lib/pos) : absent tant qu'aucune n'est branchée */
   pos?: { provider: string; status: "sent" | "failed"; attempts: number; at: string; externalId?: string; error?: string };
+  /** Adresse du site au moment de la commande (liens dans les mails) */
+  origin?: string;
+  /** Commande simulée depuis le diagnostic : aucun paiement */
+  test?: boolean;
   paidAt?: string;
   acceptedAt?: string;
   readyAt?: string;

@@ -1,0 +1,12 @@
+{
+  "id": "/cuisine",
+  "name": "Le 43 — Dashboard",
+  "short_name": "Le 43",
+  "lang": "fr",
+  "start_url": "/cuisine",
+  "scope": "/cuisine",
+  "display": "standalone",
+  "background_color": "#f5f5f7",
+  "theme_color": "#f5f5f7",
+  "icons": [{ "src": "/dashboard-icon.png", "sizes": "512x512", "type": "image/png" }]
+}

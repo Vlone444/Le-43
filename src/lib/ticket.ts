@@ -1,10 +1,9 @@
 /** Ticket de cuisine au format imprimante thermique 80 mm. */
 import { site } from "@/content/site";
+import { esc } from "@/lib/html";
 import { formatTime } from "@/lib/hours";
 import { eur } from "@/lib/money";
 import { ticketNumber, type Order } from "@/lib/orders/types";
-
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 export function ticketHtml(o: Order) {
   const lines = o.lines

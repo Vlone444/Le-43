@@ -7,6 +7,9 @@ import { isKitchenAuthed } from "@/lib/kitchen-auth";
 export const metadata: Metadata = {
   title: { absolute: "Dashboard — Le 43" },
   robots: { index: false, follow: false },
+  // Installable sur l'écran d'accueil : obligatoire sur iPhone pour recevoir les notifications
+  manifest: "/dashboard.webmanifest",
+  appleWebApp: { capable: true, title: "Le 43" },
 };
 export const viewport: Viewport = { themeColor: "#f5f5f7", viewportFit: "cover" };
 export const dynamic = "force-dynamic";

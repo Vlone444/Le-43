@@ -9,6 +9,7 @@ import { eur } from "@/lib/money";
 import { ticketNumber, type Order, type OrderStatus } from "@/lib/orders/types";
 import { printTicket } from "@/lib/ticket";
 import { Icon } from "./icons";
+import { usePush } from "./usePush";
 import s from "./dashboard.module.css";
 
 const POLL_MS = 4000;
@@ -24,6 +25,7 @@ type Dashboard = {
   toggleAutoPrint: () => void;
   testAlarm: () => void;
   setStatus: (o: Order, status: OrderStatus) => void;
+  push: ReturnType<typeof usePush>;
   logout: () => void;
 };
 
@@ -48,6 +50,7 @@ const TABS = [
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
+  const push = usePush();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [mode, setMode] = useState<"live" | "mock" | null>(null);
@@ -124,10 +127,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         if (fresh.length) {
           setFlash(fresh[fresh.length - 1]);
           if (autoPrintRef.current) fresh.forEach((o, i) => window.setTimeout(() => printTicket(o), i * 1500));
-          if ("Notification" in window && Notification.permission === "granted" && document.visibilityState !== "visible") {
-            new Notification(`Nouvelle commande ${ticketNumber(fresh[0].number)}`, { body: `${fresh[0].customer.name} — ${eur(fresh[0].total)}` });
-          }
-        }
+                  }
       }
       known.current = ids;
     } catch {
@@ -202,12 +202,14 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       },
       testAlarm: () => unlock().then(() => alarm.current?.ring()),
       setStatus,
+      push,
       logout: async () => {
+        await push.disable(); // un appareil déconnecté ne reçoit plus d'alertes
         await fetch("/api/kitchen/logout", { method: "POST" }).catch(() => {});
         router.refresh();
       },
     };
-  }, [orders, loaded, online, now, soundOn, autoPrint, unlock, setStatus, router]);
+  }, [orders, loaded, online, now, soundOn, autoPrint, unlock, setStatus, push, router]);
 
   return (
     <Ctx.Provider value={value}>
