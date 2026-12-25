@@ -31,7 +31,7 @@ type MockPayment = { orderId: string; total: number };
 /** Champ obligatoire */
 const Req = () => (
   <span className={s.req} aria-hidden="true">
-    #
+    *
   </span>
 );
 const PROFILE_KEY = "le43-profile";
