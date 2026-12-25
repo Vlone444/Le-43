@@ -9,12 +9,12 @@ const API = "/api/kitchen/push";
 const supported = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
 const registration = () => navigator.serviceWorker.getRegistration("/cuisine");
 
-const send = async (method: "POST" | "DELETE", body: unknown) => {
-  const res = await fetch(API, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+const send = async (method: "POST" | "DELETE", body: unknown, query = "") => {
+  const res = await fetch(API + query, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
   if (!res.ok) throw new Error((await res.json().catch(() => null))?.error || "Le serveur n'a pas répondu.");
 };
 
-async function subscribe() {
+async function subscribe(hello = false) {
   const reg = await navigator.serviceWorker.register("/push-sw.js", { scope: "/cuisine" });
   const { key } = (await (await fetch(API, { cache: "no-store" })).json()) as { key?: string };
   if (!key) throw new Error("Le serveur n'est pas configuré.");
@@ -29,7 +29,7 @@ async function subscribe() {
     sub = null;
   }
   sub ??= await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
-  await send("POST", sub.toJSON());
+  await send("POST", sub.toJSON(), hello ? "?hello=1" : "");
 }
 
 export function usePush() {
@@ -55,7 +55,7 @@ export function usePush() {
     try {
       const perm = await Notification.requestPermission();
       if (perm !== "granted") return setState(perm === "denied" ? "blocked" : "off");
-      await subscribe();
+      await subscribe(true);
       setState("on");
     } catch (e) {
       setState("off");

@@ -9,6 +9,7 @@ import { eur } from "@/lib/money";
 import { ticketNumber, type Order, type OrderStatus } from "@/lib/orders/types";
 import { printTicket } from "@/lib/ticket";
 import { Icon } from "./icons";
+import { PushPrompt } from "./PushPrompt";
 import { usePush } from "./usePush";
 import s from "./dashboard.module.css";
 
@@ -252,6 +253,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           </button>
         </p>
       )}
+
+      <PushPrompt push={push} />
 
       <main className={s.main}>{children}</main>
 

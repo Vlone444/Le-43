@@ -83,6 +83,10 @@ async function sendTo(device: PushDevice, payload: string): Promise<boolean> {
   return false;
 }
 
+/** Notification de confirmation, envoyée à l'appareil qui vient d'être activé. */
+export const pushHello = (device: PushDevice) =>
+  sendTo(device, JSON.stringify({ title: "Notifications activées", body: "Les nouvelles commandes arriveront ici, même téléphone verrouillé.", url: "/cuisine", tag: "le43-activation" }));
+
 /** Prévient tous les appareils activés. Renvoie le nombre d'envois acceptés. Ne lève jamais d'exception. */
 export async function pushToTeam(message: PushMessage): Promise<number> {
   try {

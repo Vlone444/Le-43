@@ -773,3 +773,39 @@ body:has(.app)::after {
 .result a {
   color: var(--d-blue);
 }
+
+/* ─── Invitation à activer les notifications ──────────── */
+.prompt {
+  max-width: 640px;
+  margin: 20px auto 0;
+  padding: 18px 20px 14px;
+  border-radius: 18px;
+  background: var(--d-card);
+  box-shadow: 0 0 0 2px var(--d-blue);
+}
+.prompt > strong {
+  font-size: 18px;
+}
+.prompt p {
+  margin: 6px 0 0;
+  color: var(--d-text-2);
+}
+.prompt ol {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding-left: 22px;
+  list-style: decimal;
+}
+.prompt > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  margin-top: 14px;
+}
+@media (max-width: 680px) {
+  .prompt {
+    margin: 16px 16px 0;
+  }
+}

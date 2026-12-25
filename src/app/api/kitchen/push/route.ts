@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { isKitchenAuthed } from "@/lib/kitchen-auth";
-import { pushPublicKey } from "@/lib/push/send";
+import { pushHello, pushPublicKey } from "@/lib/push/send";
 import { removeDevice, saveDevice } from "@/lib/push/store";
 
 export const dynamic = "force-dynamic";
@@ -23,7 +23,12 @@ export async function POST(req: Request) {
   if (!(await isKitchenAuthed())) return denied();
   const parsed = schema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "Ce navigateur n'est pas pris en charge." }, { status: 400 });
-  await saveDevice({ ...parsed.data, origin: (process.env.PUBLIC_BASE_URL || new URL(req.url).origin).replace(/\/$/, "") });
+  const device = { ...parsed.data, origin: (process.env.PUBLIC_BASE_URL || new URL(req.url).origin).replace(/\/$/, "") };
+  await saveDevice(device);
+  // ?hello=1 : activation à l'instant (et pas simple réenregistrement à l'ouverture)
+  if (new URL(req.url).searchParams.has("hello") && !(await pushHello(device))) {
+    return NextResponse.json({ error: "le service de notifications a refusé l'envoi. Réessaie dans une minute." }, { status: 502 });
+  }
   return NextResponse.json({ ok: true });
 }
 

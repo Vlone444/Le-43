@@ -7,7 +7,7 @@ import s from "./dashboard.module.css";
 const PUSH_HELP: Record<Exclude<PushState, "on" | "off">, string> = {
   checking: "Vérification…",
   unsupported: "Non disponibles sur ce navigateur : essaie avec Chrome.",
-  install: "Sur iPhone : bouton Partager, puis « Sur l'écran d'accueil ». Ouvre ensuite le dashboard avec cette icône et reviens ici.",
+  install: "Impossible dans un onglet sur iPhone : bouton Partager, puis « Sur l'écran d'accueil ». Ouvre ensuite l'icône « Le 43 » et reviens ici.",
   blocked: "Bloquées : autorise-les pour ce site dans les réglages du navigateur, puis recharge la page.",
 };
 
