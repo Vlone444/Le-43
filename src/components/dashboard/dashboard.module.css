@@ -752,10 +752,15 @@ body:has(.app)::after {
   }
 }
 
+.app .stack {
+  flex-wrap: wrap;
+}
+.app .stack .cellText {
+  flex: 1 1 200px;
+}
 .app .field {
   flex: 1 1 200px;
   min-width: 0;
-  max-width: 260px;
   height: 40px;
   padding: 0 12px;
   border: 0;

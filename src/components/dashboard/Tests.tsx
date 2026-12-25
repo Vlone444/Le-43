@@ -12,7 +12,7 @@ export function SimulateOrder({ mail }: { mail: boolean }) {
   return (
     <form action={action}>
       {mail && (
-        <div className={s.cell}>
+        <div className={`${s.cell} ${s.stack}`}>
           <label className={s.cellText} htmlFor="sim-email">
             <strong>Ton e-mail</strong>
             <small>Facultatif : pour recevoir les mails du client.</small>

@@ -44,7 +44,7 @@ function content(order: Order, kind: MailKind) {
   const first = order.customer.name.split(/\s+/)[0] ?? "";
   const time = formatTime(order.pickup.at);
   const track = order.origin ? `${order.origin}/commande/${order.id}` : null;
-  const title = kind === "ready" ? "Ta commande est prête !" : "Commande reçue";
+  const title = kind === "ready" ? "Ta commande est prête\u00a0!" : "Commande reçue";
   const lead =
     kind === "ready"
       ? `${first}, ta commande t'attend au comptoir. Donne ton numéro ou ton nom.`
