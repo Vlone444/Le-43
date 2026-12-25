@@ -1,6 +1,6 @@
 /**
  * Client SumUp (paiements en ligne) — API Checkouts v0.1.
- * Doc : https://developer.sumup.com/online-payments/checkouts/card-widget
+ * Doc : https://developer.sumup.com/online-payments/checkouts/hosted-checkout/ (page de paiement hébergée par SumUp)
  *
  * Mode « simulation » automatique tant que SUMUP_API_KEY n'est pas renseignée :
  * tout le parcours fonctionne avec un faux paiement.
@@ -16,6 +16,8 @@ export type SumUpCheckout = {
   amount: number;
   currency: string;
   status: "PENDING" | "PAID" | "FAILED" | "EXPIRED" | string;
+  /** Page de paiement SumUp où envoyer le client (valable 30 min) */
+  hosted_checkout_url?: string;
   transaction_code?: string;
   transactions?: { id: string; transaction_code?: string; status?: string; amount?: number }[];
 };
@@ -106,6 +108,7 @@ export async function createCheckout(params: {
       currency: "EUR",
       merchant_code: merchant.code,
       description: params.description,
+      hosted_checkout: { enabled: true },
       ...(params.returnUrl ? { return_url: params.returnUrl } : {}),
       ...(params.redirectUrl ? { redirect_url: params.redirectUrl } : {}),
     }),

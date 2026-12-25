@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useCart } from "@/components/cart/CartProvider";
-import { PaymentLogos } from "@/components/cart/PaymentLogos";
+import { PaymentLogos, SumUpLogo } from "@/components/cart/PaymentLogos";
 import { ProductVisual } from "@/components/neon/ProductVisual";
 import { isTestCart } from "@/content/menu";
 import { fullAddress, site } from "@/content/site";
@@ -12,7 +12,6 @@ import { canOrderNow, earliestPickup, formatTime, pickupSlots } from "@/lib/hour
 import { eur } from "@/lib/money";
 import { CartReview } from "./CartReview";
 import { PENDING_ORDER_KEY } from "./OrderTracker";
-import { SumUpCardWidget } from "./SumUpCardWidget";
 import s from "./CheckoutFlow.module.css";
 
 const Arrow = () => (
@@ -27,10 +26,17 @@ const Lock = () => (
   </svg>
 );
 
-type Payment = { orderId: string; total: number; provider: "sumup" | "mock"; checkoutId?: string };
+/** Paiement simulé (sans clés SumUp). En réel, le client part directement sur la page de paiement SumUp. */
+type MockPayment = { orderId: string; total: number };
+/** Champ obligatoire */
+const Req = () => (
+  <span className={s.req} aria-hidden="true">
+    #
+  </span>
+);
 const PROFILE_KEY = "le43-profile";
 
-export function CheckoutFlow({ mail }: { mail: boolean }) {
+export function CheckoutFlow() {
   const cart = useCart();
   const router = useRouter();
   const [name, setName] = useState("");
@@ -43,7 +49,7 @@ export function CheckoutFlow({ mail }: { mail: boolean }) {
   const [now, setNow] = useState<Date | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [payment, setPayment] = useState<Payment | null>(null);
+  const [payment, setPayment] = useState<MockPayment | null>(null);
   const [payError, setPayError] = useState<string | null>(null);
   // Étape 1 : panier ; étape 2 : infos (#infos dans l'adresse, pour que « retour » ramène au panier) ; étape 3 : paiement
   const [step, setStep] = useState<"cart" | "infos">("cart");
@@ -76,6 +82,13 @@ export function CheckoutFlow({ mail }: { mail: boolean }) {
       if (p.email) setEmail(p.email);
     } catch {}
     return () => window.clearInterval(t);
+  }, []);
+
+  // Retour en arrière depuis SumUp : le navigateur ressort la page telle quelle, avec le bouton encore occupé
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => e.persisted && setBusy(false);
+    window.addEventListener("pageshow", onShow);
+    return () => window.removeEventListener("pageshow", onShow);
   }, []);
 
   const slots = now ? pickupSlots(now) : [];
@@ -127,31 +140,17 @@ export function CheckoutFlow({ mail }: { mail: boolean }) {
         // Retrouvé par la page de suivi : la validation 3-D Secure y ramène directement, sans repasser ici
         localStorage.setItem(PENDING_ORDER_KEY, data.orderId);
       } catch {}
-      setPayment({ orderId: data.orderId, total: data.total, provider: data.payment.provider, checkoutId: data.payment.checkoutId });
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } catch (err) {
-      setError((err as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const confirmAndGo = async (orderId: string) => {
-    setBusy(true);
-    setPayError(null);
-    // Le serveur revérifie auprès de SumUp (quelques essais, le statut peut mettre une seconde à passer)
-    for (let i = 0; i < 6; i++) {
-      const res = await fetch(`/api/orders/${orderId}/verify`, { method: "POST" });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok && ["paid", "preparing", "ready", "completed"].includes(data.status)) {
-        cart.clear();
-        router.replace(`/commande/${orderId}`);
+      if (data.payment.url) {
+        window.location.assign(data.payment.url); // le bouton reste occupé jusqu'au départ vers SumUp
         return;
       }
-      await new Promise((r) => setTimeout(r, 1500));
+      setPayment({ orderId: data.orderId, total: data.total });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      setBusy(false);
+    } catch (err) {
+      setError((err as Error).message);
+      setBusy(false);
     }
-    setBusy(false);
-    router.replace(`/commande/${orderId}`);
   };
 
   const mockPay = async (outcome: "success" | "fail") => {
@@ -172,7 +171,7 @@ export function CheckoutFlow({ mail }: { mail: boolean }) {
   };
 
   const summary = (
-    <aside className={s.summary} aria-label="Récapitulatif">
+    <aside className={`${s.summary} ${payment ? "" : s.desktopOnly}`} aria-label="Récapitulatif">
       <h2>
         Ta commande <span>({cart.count} article{cart.count > 1 ? "s" : ""})</span>
       </h2>
@@ -217,33 +216,27 @@ export function CheckoutFlow({ mail }: { mail: boolean }) {
               Paiement
             </h1>
           </div>
-          {payment.provider === "sumup" && payment.checkoutId ? (
-            <div className={s.payBox}>
-              <SumUpCardWidget checkoutId={payment.checkoutId} onSuccess={() => confirmAndGo(payment.orderId)} onFailure={(m) => setPayError(m)} />
+          <div className={s.mock}>
+            <span className={s.badge}>Mode simulation</span>
+            <p>
+              SumUp n&apos;est pas encore connecté (clés API absentes) : <strong>aucun paiement réel</strong>. Ce mode permet de tester tout le
+              parcours, jusqu&apos;à l&apos;alarme en cuisine.
+            </p>
+            <div className={s.fakeCard} aria-hidden="true">
+              <span>SumUp</span>
+              <span>•••• •••• •••• 4242</span>
+              <span>12/30</span>
             </div>
-          ) : (
-            <div className={s.mock}>
-              <span className={s.badge}>Mode simulation</span>
-              <p>
-                SumUp n&apos;est pas encore connecté (clés API absentes) : <strong>aucun paiement réel</strong>. Ce mode permet de tester tout le
-                parcours, jusqu&apos;à l&apos;alarme en cuisine.
-              </p>
-              <div className={s.fakeCard} aria-hidden="true">
-                <span>SumUp</span>
-                <span>•••• •••• •••• 4242</span>
-                <span>12/30</span>
-              </div>
-              <div className={s.mockBtns}>
-                <button type="button" className={s.cta} disabled={busy} onClick={() => mockPay("success")}>
-                  Payer {eur(payment.total)} (test)
-                  <Arrow />
-                </button>
-                <button type="button" className={s.ghost} disabled={busy} onClick={() => mockPay("fail")}>
-                  Simuler un refus
-                </button>
-              </div>
+            <div className={s.mockBtns}>
+              <button type="button" className={s.cta} disabled={busy} onClick={() => mockPay("success")}>
+                Payer {eur(payment.total)} (test)
+                <Arrow />
+              </button>
+              <button type="button" className={s.ghost} disabled={busy} onClick={() => mockPay("fail")}>
+                Simuler un refus
+              </button>
             </div>
-          )}
+          </div>
           {busy && <p className={s.info}>Vérification du paiement…</p>}
           {payError && (
             <p className={s.error} role="alert">
@@ -261,13 +254,7 @@ export function CheckoutFlow({ mail }: { mail: boolean }) {
   }
 
   if (step === "cart") {
-    const closedNote =
-      now && !openNow
-        ? slots.length
-          ? `Le restaurant est fermé pour le moment : tu pourras choisir un créneau à partir de ${slots[0].label.toLowerCase()}.`
-          : "Le restaurant est fermé et aucun créneau n'est disponible pour le moment."
-        : null;
-    return <CartReview onNext={goInfos} closedNote={closedNote} />;
+    return <CartReview onNext={goInfos} />;
   }
 
   return (
@@ -288,11 +275,13 @@ export function CheckoutFlow({ mail }: { mail: boolean }) {
 
         <div className={s.fields}>
           <div className="field">
-            <label htmlFor="co-name">Nom (pour l&apos;appel au comptoir)</label>
-            <input id="co-name" className="input" required autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
+            <label htmlFor="co-name">Prénom <Req /></label>
+            <input id="co-name" className="input" required autoComplete="given-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
           </div>
           <div className="field">
-            <label htmlFor="co-phone">Téléphone</label>
+            <label htmlFor="co-phone">
+              Téléphone <Req />
+            </label>
             <input
               id="co-phone"
               className="input"
@@ -306,20 +295,13 @@ export function CheckoutFlow({ mail }: { mail: boolean }) {
             />
           </div>
           <div className={`field ${s.full}`}>
-            <label htmlFor="co-email">E-mail (facultatif{mail && ", pour savoir quand c'est prêt"})</label>
+            <label htmlFor="co-email">E-mail</label>
             <input id="co-email" className="input" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
           </div>
         </div>
 
         <fieldset className={s.pickup}>
           <legend>Retrait</legend>
-          {now && !openNow && (
-            <p className={s.closedNote} role="status">
-              {slots.length
-                ? `Le restaurant est fermé pour le moment : ta commande sera préparée pour le créneau choisi (à partir de ${slots[0].label.toLowerCase()}).`
-                : "Le restaurant est fermé et aucun créneau n'est disponible pour le moment."}
-            </p>
-          )}
           <label className={`${s.radio} ${mode === "asap" ? s.on : ""} ${!openNow ? s.disabled : ""}`}>
             <span className={s.dot} aria-hidden="true" />
             <input type="radio" name="pickup" checked={mode === "asap"} disabled={!openNow} onChange={() => setMode("asap")} />
@@ -349,8 +331,8 @@ export function CheckoutFlow({ mail }: { mail: boolean }) {
         </fieldset>
 
         <div className="field">
-          <label htmlFor="co-note">Une précision pour la cuisine ? (facultatif)</label>
-          <textarea id="co-note" className="input" maxLength={300} placeholder="Sans oignons, sauce à part…" value={note} onChange={(e) => setNote(e.target.value)} />
+          <label htmlFor="co-note">Une précision pour la cuisine ?</label>
+          <textarea id="co-note" rows={1} className={`input ${s.note}`} maxLength={300} placeholder="Sans oignons, sauce à part…" value={note} onChange={(e) => setNote(e.target.value)} />
         </div>
 
         <label className={s.terms}>
@@ -374,9 +356,21 @@ export function CheckoutFlow({ mail }: { mail: boolean }) {
           </p>
         )}
 
+        <div className={s.mobileTotal}>
+          <span>
+            <strong>Total</strong> TVA incluse
+          </span>
+          <strong>{eur(cart.total)}</strong>
+        </div>
         <button type="submit" className={s.cta} disabled={busy || (mode === "slot" && !slot) || (mode === "asap" && !openNow)}>
-          {busy ? "Un instant…" : `Vers le paiement · ${eur(cart.total)}`}
-          {!busy && <Arrow />}
+          {busy ? (
+            "Ouverture de SumUp…"
+          ) : (
+            <>
+              Commander sur <SumUpLogo className={s.sumup} />
+              <Arrow />
+            </>
+          )}
         </button>
       </section>
       {summary}

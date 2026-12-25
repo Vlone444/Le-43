@@ -45,7 +45,7 @@
 }
 .sheet {
   display: grid;
-  gap: 24px;
+  gap: 18px;
   padding: 28px;
   border-radius: 24px;
   background: var(--c-bg);
@@ -210,16 +210,6 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
-.closedNote {
-  grid-column: 1 / -1;
-  margin: 0 0 4px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: var(--c-fill);
-  font-size: 13.5px;
-  line-height: 1.45;
-  color: var(--c-text);
-}
 
 /* CGV, erreurs, bouton */
 .terms {
@@ -264,17 +254,17 @@
   padding: 0 52px;
   border: 0;
   border-radius: 999px;
-  background: linear-gradient(90deg, #ff8a3d, #f2621a);
+  background: #000;
   color: #fff;
   font: inherit;
   font-size: 16.5px;
   font-weight: 600;
   text-align: center;
   cursor: pointer;
-  transition: filter 0.2s, transform 0.15s;
+  transition: background 0.2s, transform 0.15s;
 }
 .cta:hover {
-  filter: brightness(1.05);
+  background: #262626;
 }
 .cta:active {
   transform: scale(0.99);
@@ -287,7 +277,6 @@
   background: #d2d2d7;
   color: #fff;
   cursor: not-allowed;
-  filter: none;
   transform: none;
 }
 .cta svg {
@@ -451,13 +440,6 @@
 }
 
 /* Paiement */
-.payBox {
-  padding: 18px;
-  border-radius: 16px;
-  background: #fff;
-  color: #111;
-  box-shadow: inset 0 0 0 1px var(--c-line);
-}
 .mock {
   display: grid;
   gap: 18px;
@@ -515,9 +497,44 @@
   justify-self: center;
 }
 
+.req {
+  color: #d70015;
+}
+.sheet .note {
+  min-height: 48px;
+  height: 48px;
+  padding-block: 12px;
+}
+.cta .sumup {
+  position: static;
+  flex: none;
+  width: auto;
+  height: 19px;
+  margin-left: 8px;
+  fill: currentColor;
+  stroke: none;
+  transform: translateY(1px);
+}
+.mobileTotal {
+  display: none;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 14px;
+}
+.mobileTotal strong {
+  font-size: 18px;
+}
+
 @media (max-width: 960px) {
   .layout {
     grid-template-columns: 1fr;
+  }
+  /* Le détail vient d'être vu au panier et revient sur la page SumUp : ici, le total suffit */
+  .desktopOnly {
+    display: none;
+  }
+  .mobileTotal {
+    display: flex;
   }
   .summary {
     position: static;
@@ -532,9 +549,18 @@
     padding: 18px;
     border-radius: 20px;
   }
-  .fields,
+  .sheet {
+    gap: 14px;
+  }
+  .fields {
+    gap: 12px 10px;
+  }
   .pickup {
     grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .radio {
+    padding: 10px 14px;
   }
   .cta {
     font-size: 15.5px;

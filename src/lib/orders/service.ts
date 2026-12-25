@@ -7,8 +7,8 @@ import { isTestCart } from "@/content/menu";
 import { after } from "next/server";
 import { site } from "@/content/site";
 import { canOrderNow, earliestPickup, isOpenAt, parisDateKey, pickupSlots } from "@/lib/hours";
-import { priceCart, type CartItemInput } from "@/lib/pricing";
-import { createCheckout, getCheckout, sumupMode, type SumUpCheckout } from "@/lib/sumup";
+import { priceCart, type CartItemInput, type PricedLine } from "@/lib/pricing";
+import { createCheckout, getCheckout, sumupMode, SumUpError, type SumUpCheckout } from "@/lib/sumup";
 import { kitchenConfigured } from "@/lib/kitchen-auth";
 import { pushToPos } from "@/lib/pos";
 import { mailCustomer } from "@/lib/mail";
@@ -52,6 +52,12 @@ function resolvePickup(pickup: CreateOrderInput["pickup"], now: Date) {
   return { mode: "slot" as const, at: at.toISOString() };
 }
 
+/** Résumé affiché sur la page de paiement SumUp, sous le nom du restaurant. */
+function checkoutDescription(lines: PricedLine[]) {
+  const text = lines.map((l) => `${l.quantity}× ${l.name}`).join(", ");
+  return text.length > 200 ? `${text.slice(0, 199)}…` : text;
+}
+
 export async function createOrder(input: CreateOrderInput, baseUrl: string) {
   const now = new Date();
   if (input.pickup.mode === "asap" && !canOrderNow(now) && !isTestCart(input.items)) {
@@ -85,21 +91,24 @@ export async function createOrder(input: CreateOrderInput, baseUrl: string) {
     origin: baseUrl,
   };
 
+  let payUrl: string | undefined;
   if (mode === "live") {
     const https = baseUrl.startsWith("https://");
     const checkout = await createCheckout({
       reference: order.id,
       amountCents: order.total,
-      description: `Le 43 — commande à emporter (${order.customer.name})`.slice(0, 120),
+      description: checkoutDescription(order.lines),
       returnUrl: https ? `${baseUrl}/api/sumup/webhook` : undefined,
       redirectUrl: https ? `${baseUrl}/commande/${order.id}` : undefined,
     });
+    if (!checkout.hosted_checkout_url) throw new SumUpError("SumUp n'a pas fourni de page de paiement.");
     order.payment.checkoutId = checkout.id;
     order.payment.status = checkout.status;
+    payUrl = checkout.hosted_checkout_url;
   }
 
   await getStore().insert(order);
-  return order;
+  return { order, payUrl };
 }
 
 /** Vérifie qu'un checkout SumUp correspond bien à la commande (référence, montant, devise). */

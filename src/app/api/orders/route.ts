@@ -54,11 +54,11 @@ export async function POST(req: Request) {
   }
   const baseUrl = (process.env.PUBLIC_BASE_URL || new URL(req.url).origin).replace(/\/$/, "");
   try {
-    const order = await createOrder(parsed.data, baseUrl);
+    const { order, payUrl } = await createOrder(parsed.data, baseUrl);
     return NextResponse.json({
       orderId: order.id,
       total: order.total,
-      payment: { provider: order.payment.provider, checkoutId: order.payment.checkoutId },
+      payment: { provider: order.payment.provider, url: payUrl },
     });
   } catch (e) {
     if (e instanceof OrderError) return NextResponse.json({ error: e.message }, { status: e.status });

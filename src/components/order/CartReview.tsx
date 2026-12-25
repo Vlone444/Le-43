@@ -1,12 +1,11 @@
 "use client";
 
-import Link from "next/link";
 import { useRef, useState } from "react";
 import { useCart, type CartLine } from "@/components/cart/CartProvider";
 import { PaymentLogos, SumUpLogo } from "@/components/cart/PaymentLogos";
 import { ProductVisual } from "@/components/neon/ProductVisual";
 import { isTestCart, productsById, type Product } from "@/content/menu";
-import { site } from "@/content/site";
+import { mapsDirectionsUrl, site } from "@/content/site";
 import { eur } from "@/lib/money";
 import { isGroupVisible, type Selections } from "@/lib/pricing";
 import { ProductModal } from "./ProductModal";
@@ -25,11 +24,11 @@ function withRequired(product: Product, sel: Selections): Selections {
 const shortLabel = (label: string) => label.split(" : ")[0];
 
 /**
- * Panier final (étape 1 de la commande) : options et quantité modifiables directement,
- * suppression en glissant vers la gauche ou avec la quantité 0, retrait rattaché aux articles,
+ * Panier final (étape 1 de la commande) : options modifiables directement, suppression par la croix
+ * ou en glissant vers la gauche (la quantité se règle dans le panier latéral), retrait rattaché aux articles,
  * récapitulatif collé en bas avec le bouton « Commander ».
  */
-export function CartReview({ onNext, closedNote }: { onNext: () => void; closedNote?: string | null }) {
+export function CartReview({ onNext }: { onNext: () => void }) {
   const cart = useCart();
   const [editing, setEditing] = useState<CartLine | null>(null);
   const count = cart.count;
@@ -64,42 +63,38 @@ export function CartReview({ onNext, closedNote }: { onNext: () => void; closedN
           ))}
         </ul>
 
-        <Link href="/infos-pratiques#venir" className={s.pickup}>
+        <a href={mapsDirectionsUrl} target="_blank" rel="noopener noreferrer" className={s.pickup}>
           <svg className={s.pickupIcon} viewBox="0 0 24 24" aria-hidden="true">
             <path d="M4 10h16l-1.2-4.6A2 2 0 0 0 16.9 4H7.1a2 2 0 0 0-1.9 1.4L4 10Z" />
             <path d="M5 10v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9M9.5 20v-5h5v5" />
           </svg>
           <span>
-            Retrait au comptoir au {site.name}, {site.address.street}.
-            <strong> Prêt en ~{site.ordering.prepMinutes} min</strong>
+            Retrait au comptoir, <u>voir l&apos;adresse</u>
+            <strong>Prêt en ~{site.ordering.prepMinutes} min</strong>
           </span>
-          <svg className={s.chev} viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M9 6l6 6-6 6" />
-          </svg>
-        </Link>
-
-        <p className={s.swipeHint}>Astuce : glisse un article vers la gauche pour le retirer.</p>
+        </a>
       </section>
 
       <aside className={s.summary} aria-label="Total de la commande">
-        <div className={s.lineRow}>
-          <span>Retrait au comptoir</span>
-          <span>Gratuit</span>
-        </div>
         <div className={s.totalRow}>
           <span>
             <strong>Total</strong> TVA incluse
           </span>
           <strong>{eur(cart.total)}</strong>
         </div>
-        {closedNote && <p className={s.closed}>{closedNote}</p>}
         <button type="button" className={s.cta} onClick={proceed}>
           Commander sur <SumUpLogo className={s.sumup} />
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M5 12h14M13 6l6 6-6 6" />
           </svg>
         </button>
-        <p className={s.hint}>Heure de retrait et paiement à l&apos;étape suivante.</p>
+        <p className={s.secure}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="5" y="11" width="14" height="10" rx="2.5" />
+            <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+          </svg>
+          Paiement sécurisé par {site.payment.provider}
+        </p>
         <PaymentLogos methods={site.payment.methods} className={s.logos} />
       </aside>
 
@@ -189,11 +184,14 @@ function Item({ line, onEdit }: { line: CartLine; onEdit: () => void }) {
         onPointerUp={onUp}
         onPointerCancel={onUp}
       >
-        <ProductVisual image={line.image} cutout={line.cutout} illustration={line.illustration} alt={line.name} className={s.thumb} sizes="(max-width: 700px) 96px, 120px" />
+        <ProductVisual image={line.image} cutout={line.cutout} illustration={line.illustration} alt={line.name} className={s.thumb} sizes="80px" />
         <div className={s.info}>
           <div className={s.top}>
             <div>
-              <h2 className={s.name}>{line.name}</h2>
+              <h2 className={s.name}>
+                {line.quantity > 1 && `${line.quantity} × `}
+                {line.name}
+              </h2>
               <p className={s.price}>
                 {eur(line.total)}
                 {line.quantity > 1 && <small> · {eur(line.unitPrice)} l&apos;unité</small>}
@@ -206,38 +204,23 @@ function Item({ line, onEdit }: { line: CartLine; onEdit: () => void }) {
             </button>
           </div>
 
-          <div className={s.controls}>
-            {singles.map((g) => (
-              <label key={g.id} className={s.select}>
-                <span className="sr-only">{g.label}</span>
-                <select value={line.selections[g.id]?.[0] ?? ""} onChange={(e) => setSingle(g.id, e.target.value)}>
-                  {g.choices.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {shortLabel(c.label)}
-                      {c.price ? ` (+${eur(c.price)})` : ""}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            ))}
-            <label className={s.select}>
-              <span className="sr-only">Quantité</span>
-              <select
-                value={line.quantity}
-                onChange={(e) => {
-                  const q = Number(e.target.value);
-                  if (q === 0) removeLine();
-                  else cart.setQuantity(line.key, q);
-                }}
-              >
-                {Array.from({ length: 21 }, (_, q) => (
-                  <option key={q} value={q}>
-                    {q === 0 ? "0 (retirer)" : `Qté : ${q}`}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
+          {singles.length > 0 && (
+            <div className={s.controls}>
+              {singles.map((g) => (
+                <label key={g.id} className={s.select}>
+                  <span className="sr-only">{g.label}</span>
+                  <select value={line.selections[g.id]?.[0] ?? ""} onChange={(e) => setSingle(g.id, e.target.value)}>
+                    {g.choices.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {shortLabel(c.label)}
+                        {c.price ? ` (+${eur(c.price)})` : ""}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+            </div>
+          )}
 
           {multis.length > 0 && (
             <p className={s.extras}>

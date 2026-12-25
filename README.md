@@ -80,7 +80,7 @@ Les valeurs provisoires sont marquées `À CONFIRMER` ou `À COMPLÉTER` dans le
 ## Paiement SumUp
 
 Le site utilise l'API Online Payments de SumUp : le serveur crée un *checkout*, le client paie dans le
-widget carte SumUp intégré à la page, puis le serveur **vérifie le paiement auprès de SumUp** avant de
+page de paiement SumUp (carte, et Apple Pay / Google Pay si le compte y a droit), puis le serveur **vérifie le paiement auprès de SumUp** avant de
 valider la commande (le prix est toujours recalculé côté serveur à partir de la carte).
 
 1. Dans le tableau de bord SumUp : créer une clé API secrète (`sup_sk_…`) et relever le code marchand.
