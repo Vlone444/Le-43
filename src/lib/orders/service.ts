@@ -4,6 +4,7 @@
 import "server-only";
 import { randomBytes } from "node:crypto";
 import { isTestCart } from "@/content/menu";
+import { after } from "next/server";
 import { site } from "@/content/site";
 import { canOrderNow, earliestPickup, isOpenAt, parisDateKey, pickupSlots } from "@/lib/hours";
 import { priceCart, type CartItemInput } from "@/lib/pricing";
@@ -124,8 +125,9 @@ async function markPaid(orderId: string, info: { transactionCode?: string; statu
   // Premier passage seulement (sinon `paid` est vide) : alerte sur téléphone (ntfy) et envoi vers la caisse / l'imprimante si l'une est branchée
   if (!paid) return paid;
   const base = process.env.PUBLIC_BASE_URL?.replace(/\/$/, "");
-  const [withPos] = await Promise.all([pushToPos(paid), notifyNewOrder(paid, base ? `${base}/cuisine` : undefined)]);
-  return withPos;
+  // Après la réponse : les nouveaux essais ne font attendre ni le client ni SumUp
+  after(() => notifyNewOrder(paid, base ? `${base}/cuisine` : undefined));
+  return pushToPos(paid);
 }
 
 /**

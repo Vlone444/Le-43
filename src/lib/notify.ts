@@ -20,7 +20,7 @@ export function notifyConfigured() {
 
 type Alert = { title: string; message: string; priority?: 1 | 2 | 3 | 4 | 5; tags?: string[]; click?: string };
 
-async function publish(alert: Alert): Promise<{ ok: boolean; message: string }> {
+async function publish(alert: Alert): Promise<{ ok: boolean; message: string; retry?: boolean }> {
   const topic = process.env.NTFY_TOPIC?.trim();
   if (!topic) return { ok: false, message: "NTFY_TOPIC absent." };
   const server = (process.env.NTFY_SERVER?.trim() || "https://ntfy.sh").replace(/\/$/, "");
@@ -33,7 +33,15 @@ async function publish(alert: Alert): Promise<{ ok: boolean; message: string }> 
       cache: "no-store",
       signal: AbortSignal.timeout(8_000),
     });
-    if (!res.ok) return { ok: false, message: `ntfy a répondu ${res.status}.` };
+    if (!res.ok) {
+      // ntfy.sh limite les envois par adresse IP, et celles de Cloudflare sont partagées avec d'autres sites : un 429 peut arriver sans que Le 43 y soit pour rien
+      const code = ((await res.json().catch(() => null)) as { code?: number } | null)?.code;
+      return {
+        ok: false,
+        message: res.status === 429 ? `ntfy est saturé et a refusé l'envoi (429${code ? `, code ${code}` : ""}).` : `ntfy a répondu ${res.status}.`,
+        retry: res.status === 429 || res.status >= 500,
+      };
+    }
     return { ok: true, message: "Alerte envoyée." };
   } catch (e) {
     return { ok: false, message: `ntfy injoignable (${(e as Error).name === "TimeoutError" ? "délai dépassé" : "erreur réseau"}).` };
@@ -56,10 +64,19 @@ function orderAlert(order: AlertOrder, kitchenUrl?: string): Alert {
   };
 }
 
+/** Attentes avant chaque nouvel essai (en tout moins de 30 s, la limite de Cloudflare après la réponse). */
+const RETRY_MS = [3_000, 6_000, 11_000];
+
 /** Alerte de nouvelle commande payée. Ne lève jamais d'exception. */
 export async function notifyNewOrder(order: Order, kitchenUrl?: string): Promise<void> {
   if (!notifyConfigured()) return;
-  const res = await publish(orderAlert(order, kitchenUrl));
+  const alert = orderAlert(order, kitchenUrl);
+  let res = await publish(alert);
+  for (const ms of RETRY_MS) {
+    if (res.ok || !res.retry) break;
+    await new Promise((r) => setTimeout(r, ms));
+    res = await publish(alert);
+  }
   if (!res.ok) console.error(`[notify] échec pour ${order.id} : ${res.message}`);
 }
 

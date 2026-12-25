@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useCart } from "@/components/cart/CartProvider";
 import { fullAddress, mapsDirectionsUrl } from "@/content/site";
 import { formatTime } from "@/lib/hours";
 import { eur } from "@/lib/money";
@@ -17,6 +18,9 @@ const STEPS = [
 ] as const;
 
 const STEP_INDEX: Record<string, number> = { paid: 0, preparing: 1, ready: 2, completed: 3 };
+
+/** Commande partie au paiement depuis cet appareil : son panier est vidé dès qu'elle est payée. */
+export const PENDING_ORDER_KEY = "le43-pending-order";
 
 export function OrderTracker({ id }: { id: string }) {
   const [order, setOrder] = useState<PublicOrder | null>(null);
@@ -42,6 +46,19 @@ export function OrderTracker({ id }: { id: string }) {
       window.clearTimeout(timer);
     };
   }, [id]);
+
+  const { ready: cartReady, clear } = useCart();
+  const isPaid = !!order && order.status in STEP_INDEX;
+  useEffect(() => {
+    if (!cartReady || !isPaid) return;
+    try {
+      if (localStorage.getItem(PENDING_ORDER_KEY) !== id) return;
+      localStorage.removeItem(PENDING_ORDER_KEY);
+    } catch {
+      return;
+    }
+    clear();
+  }, [cartReady, isPaid, id, clear]);
 
   if (notFound) {
     return (

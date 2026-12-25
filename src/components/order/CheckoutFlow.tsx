@@ -11,6 +11,7 @@ import { fullAddress, site } from "@/content/site";
 import { canOrderNow, earliestPickup, formatTime, pickupSlots } from "@/lib/hours";
 import { eur } from "@/lib/money";
 import { CartReview } from "./CartReview";
+import { PENDING_ORDER_KEY } from "./OrderTracker";
 import { SumUpCardWidget } from "./SumUpCardWidget";
 import s from "./CheckoutFlow.module.css";
 
@@ -122,6 +123,10 @@ export function CheckoutFlow() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Erreur, réessaie.");
+      try {
+        // Retrouvé par la page de suivi : la validation 3-D Secure y ramène directement, sans repasser ici
+        localStorage.setItem(PENDING_ORDER_KEY, data.orderId);
+      } catch {}
       setPayment({ orderId: data.orderId, total: data.total, provider: data.payment.provider, checkoutId: data.payment.checkoutId });
       window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (err) {
@@ -301,7 +306,7 @@ export function CheckoutFlow() {
             />
           </div>
           <div className={`field ${s.full}`}>
-            <label htmlFor="co-email">E-mail (facultatif, pour le reçu)</label>
+            <label htmlFor="co-email">E-mail (facultatif)</label>
             <input id="co-email" className="input" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
           </div>
         </div>
