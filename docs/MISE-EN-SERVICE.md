@@ -43,7 +43,7 @@ Pour ce test réel, l'onglet **Diagnostic** a un bouton **Tester un vrai paiemen
 - **Jour férié, congés** : onglet *Réglages* → *Jours de fermeture exceptionnelle*. Les commandes déjà payées pour ce jour ne sont pas annulées toutes seules.
 - **Annuler** : bouton « ⋯ » du ticket → *Annuler et rembourser*.
 - **Rembourser une commande déjà remise** : onglet *Historique*, toucher la commande → **Rembourser**. Ou onglet *Commandes*, « Terminées récemment », bouton « ⋯ ».
-- **Qui peut rembourser** : Toute personne qui a le code du dashboard peut rembourser : le choisir long et le changer si quelqu'un part.
+- **Qui peut rembourser** : toute personne qui a le code du dashboard. Le choisir long et le changer si quelqu'un part.
 
 ## 3 ter. Notifications de l'équipe
 
@@ -51,9 +51,9 @@ Sur chaque téléphone, tablette ou PC à prévenir :
 
 1. Ouvrir le dashboard et entrer le code. **Sur iPhone** : ouvrir le site dans Safari, *Partager* → *Sur l'écran d'accueil*, puis ouvrir le dashboard avec cette icône (Apple n'autorise les notifications que comme ça).
 2. Onglet **Réglages** → activer **Notifications sur cet appareil**, accepter la demande du navigateur.
+3. Même onglet → **Tester la notification**, puis verrouiller le téléphone : elle arrive dans la dizaine de secondes.
 
 L'alerte arrive même dashboard fermé. *Se déconnecter* la coupe sur l'appareil. Téléphone perdu : changer `KITCHEN_SESSION_SECRET` coupe tous les appareils, chacun réactive ensuite les siennes.
-3. Même onglet → **Tester la notification**, puis verrouiller le téléphone : elle arrive dans la dizaine de secondes.
 
 Chaque appareil confirme la réception. Si aucun ne confirme dans les 10 secondes et que `NTFY_TOPIC` existe, l'alerte part aussi par ntfy (secours). Un appareil qui n'a pas confirmé la dernière alerte recrée son lien à la prochaine ouverture du dashboard. Une seule icône « Le 43 » par téléphone : chaque ajout à l'écran d'accueil compte comme un nouvel appareil.
 
