@@ -437,3 +437,23 @@
   stroke: none;
   transform: translateY(1px);
 }
+
+/* Rupture ou pause */
+.soldOut {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #d70015;
+}
+.blocked {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #fff4d9;
+  color: #4a3200;
+  font-size: 14px;
+  font-weight: 500;
+}
+.cta:disabled {
+  opacity: 0.4;
+  cursor: default;
+}

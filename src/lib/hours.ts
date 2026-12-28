@@ -30,17 +30,30 @@ const toMin = (hhmm: string) => {
   return h * 60 + m;
 };
 
-/** Le restaurant est-il ouvert à cet instant ? (gère les créneaux qui passent minuit) */
-export function isOpenAt(d: Date) {
-  const { weekday, minutes } = parisParts(d);
-  const today = site.hours.find((h) => h.day === weekday);
-  const yesterday = site.hours.find((h) => h.day === (weekday + 6) % 7);
-  for (const [a, b] of today?.slots ?? []) {
+/** Jour suivant ou précédent d'une clé « 2026-12-31 » */
+export function addDays(key: string, n: number) {
+  const d = new Date(`${key}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Créneaux d'une journée ; aucun si c'est une fermeture exceptionnelle */
+function slotsOn(key: string, closedDays: readonly string[]) {
+  if (closedDays.includes(key)) return [];
+  const weekday = new Date(`${key}T12:00:00Z`).getUTCDay();
+  return site.hours.find((h) => h.day === weekday)?.slots ?? [];
+}
+
+/** Le restaurant est-il ouvert à cet instant ? (gère les créneaux qui passent minuit et les fermetures exceptionnelles) */
+export function isOpenAt(d: Date, closedDays: readonly string[] = []) {
+  const { minutes } = parisParts(d);
+  const key = parisDateKey(d);
+  for (const [a, b] of slotsOn(key, closedDays)) {
     const s = toMin(a);
     const e = toMin(b);
     if (e > s ? minutes >= s && minutes <= e : minutes >= s) return true;
   }
-  for (const [a, b] of yesterday?.slots ?? []) {
+  for (const [a, b] of slotsOn(addDays(key, -1), closedDays)) {
     const s = toMin(a);
     const e = toMin(b);
     if (e < s && minutes <= e) return true;
@@ -56,9 +69,32 @@ export function formatDay(d: Date | string) {
   return dayFmt.format(typeof d === "string" ? new Date(d) : d);
 }
 
+/** « 2026-12-31 » → « jeudi 31 décembre » (ou « 31 décembre ») */
+export function formatDayKey(key: string, weekday = true) {
+  return new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC", ...(weekday ? { weekday: "long" } : {}), day: "numeric", month: "long" }).format(new Date(`${key}T12:00:00Z`));
+}
+const formatWeekday = (key: string) => new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC", weekday: "long" }).format(new Date(`${key}T12:00:00Z`));
+
 /** Clé de journée (heure de Paris), ex. "2026-12-13" */
 export function parisDateKey(d: Date) {
   return dateKeyFmt.format(d);
+}
+
+/** Fin de journée du restaurant : la nuit jusqu'à 5 h compte avec le service de la veille au soir. */
+const DAY_START_MS = 5 * 3_600_000;
+
+/** Journée de service (heure de Paris) : une commande de 00h30 appartient à la veille. */
+export function serviceDay(d: Date) {
+  return parisDateKey(new Date(d.getTime() - DAY_START_MS));
+}
+
+/** Début de la prochaine journée de service (5 h du matin, heure de Paris) */
+export function nextServiceDay(now = new Date()) {
+  const current = serviceDay(now);
+  const step = 15 * 60_000;
+  let t = Math.ceil(now.getTime() / step) * step;
+  while (serviceDay(new Date(t)) === current) t += step;
+  return new Date(t);
 }
 
 export function earliestPickup(now = new Date()) {
@@ -74,7 +110,7 @@ export const MAX_AHEAD_MS = 48 * 3_600_000; // lundi (fermé) → mardi midi
  * prochaine ouverture (ce soir ou demain), puis on s'arrête après
  * `maxHoursAhead` heures de créneaux.
  */
-export function pickupSlots(now = new Date()) {
+export function pickupSlots(now = new Date(), closedDays: readonly string[] = []) {
   const step = site.ordering.slotStep * 60_000;
   const start = Math.ceil(earliestPickup(now).getTime() / step) * step;
   const hardEnd = now.getTime() + MAX_AHEAD_MS;
@@ -88,7 +124,7 @@ export function pickupSlots(now = new Date()) {
   let first = 0;
   for (let t = start; t <= hardEnd; t += step) {
     const d = new Date(t);
-    if (site.ordering.enforceHours && !isOpenAt(d)) continue;
+    if (site.ordering.enforceHours && !isOpenAt(d, closedDays)) continue;
     if (!first) first = t;
     if (t > first + site.ordering.maxHoursAhead * 3_600_000) break;
     const isNight = parisParts(d).minutes < 4 * 60;
@@ -103,9 +139,9 @@ export function pickupSlots(now = new Date()) {
 }
 
 /** « Dès que possible » n'est proposé que si le restaurant est ouvert maintenant ET à l'heure de retrait. */
-export function canOrderNow(now = new Date()) {
+export function canOrderNow(now = new Date(), closedDays: readonly string[] = []) {
   if (!site.ordering.enforceHours) return true;
-  return isOpenAt(now) && isOpenAt(earliestPickup(now));
+  return isOpenAt(now, closedDays) && isOpenAt(earliestPickup(now), closedDays);
 }
 
 const hLabel = (hhmm: string) => {
@@ -114,24 +150,26 @@ const hLabel = (hhmm: string) => {
 };
 
 /** Statut affiché dans l'en-tête : « Ouvert · jusqu'à 23h » / « Fermé · ouvre à 19h ». */
-export function openStatus(now = new Date()) {
-  const { weekday, minutes } = parisParts(now);
-  const day = (d: number) => site.hours.find((h) => h.day === d)?.slots ?? [];
+export function openStatus(now = new Date(), closedDays: readonly string[] = []) {
+  const { minutes } = parisParts(now);
+  const key = parisDateKey(now);
+  const today = slotsOn(key, closedDays);
   // Ouvert : on cherche l'heure de fermeture du créneau en cours
-  for (const [a, b] of day(weekday)) {
+  for (const [a, b] of today) {
     const s = toMin(a);
     const e = toMin(b);
     if (e > s ? minutes >= s && minutes <= e : minutes >= s) return { open: true, label: `Ouvert · jusqu'à ${hLabel(b)}` };
   }
-  for (const [a, b] of day((weekday + 6) % 7)) {
+  for (const [a, b] of slotsOn(addDays(key, -1), closedDays)) {
     if (toMin(b) < toMin(a) && minutes <= toMin(b)) return { open: true, label: `Ouvert · jusqu'à ${hLabel(b)}` };
   }
   // Fermé : prochaine ouverture
-  const later = day(weekday).find(([a]) => toMin(a) > minutes);
+  const later = today.find(([a]) => toMin(a) > minutes);
   if (later) return { open: false, label: `Fermé · ouvre à ${hLabel(later[0])}` };
-  for (let i = 1; i <= 7; i++) {
-    const next = day((weekday + i) % 7)[0];
-    if (next) return { open: false, label: `Fermé · ouvre ${i === 1 ? "demain" : "bientôt"} à ${hLabel(next[0])}` };
+  for (let i = 1; i <= 60; i++) {
+    const day = addDays(key, i);
+    const next = slotsOn(day, closedDays)[0];
+    if (next) return { open: false, label: `Fermé · ouvre ${i === 1 ? "demain" : i < 7 ? formatWeekday(day) : `le ${formatDayKey(day, false)}`} à ${hLabel(next[0])}` };
   }
   return { open: false, label: "Fermé" };
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { MapConsent } from "@/components/home/MapConsent";
+import { ShopNotice } from "@/components/shop/ShopNotice";
 import { DeliverooLogo, GoogleMapsLogo, UberEatsLogo, WazeLogo } from "@/components/neon/DeliveryLogos";
 import fu from "@/components/home/FindUs.module.css";
 import { fullAddress, hoursForDisplay, mapsDirectionsUrl, mapsEmbedUrl, parkingDirectionsUrl, site, wazeUrl } from "@/content/site";
@@ -72,6 +73,7 @@ export default function InfosPage() {
           Infos <span className="neon-text-1">pratiques</span>
         </h1>
         <p className={s.lead}>Commander, se faire livrer, venir nous voir : tout ce qu&apos;il faut savoir avant de passer au 43.</p>
+        <ShopNotice className={s.shopNotice} />
         <nav className={s.jump} aria-label="Sur cette page">
           <a href="#livraison">Livraison</a>
           <a href="#faq">Questions fréquentes</a>

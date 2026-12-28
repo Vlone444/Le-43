@@ -809,3 +809,280 @@ body:has(.app)::after {
     margin: 16px 16px 0;
   }
 }
+
+/* ─── Pause, stock, historique, annulation ────────────── */
+.app .notice a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  text-decoration: underline;
+}
+@media (max-width: 520px) {
+  .app .notice {
+    display: block;
+    padding: 6px 16px;
+    font-size: 14px;
+  }
+  .app .notice a,
+  .app .notice button {
+    display: inline-block;
+    min-height: 32px;
+    margin-left: 6px;
+    line-height: 32px;
+  }
+}
+.app .noticeWarn {
+  background: #fff1dc;
+  color: #7a3a00;
+}
+.app .secondary {
+  gap: 8px;
+  color: var(--d-text);
+}
+.app .secondary:disabled,
+.app .destructive:disabled,
+.app .iconBtn:disabled,
+.app .linkBtn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.pauseBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-bottom: 24px;
+  padding: 12px 12px 12px 20px;
+  border-radius: 18px;
+  background: var(--d-card);
+}
+.pauseBar p {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.pauseBar i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.pauseBar strong {
+  font-weight: 600;
+}
+.pauseBar > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.app .pauseBar .linkBtn {
+  padding: 0 10px;
+}
+.app .cancelLate {
+  justify-self: center;
+  margin: -6px 0 -10px;
+}
+.capital::first-letter {
+  text-transform: uppercase;
+}
+.app .search {
+  width: 100%;
+  height: 48px;
+  background: var(--d-card);
+}
+.app .cell[role="switch"]:disabled {
+  opacity: 0.6;
+}
+.dayNav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.app .dayNav .iconBtn {
+  background: var(--d-card);
+}
+.dayNav label {
+  position: relative;
+  padding: 4px 12px;
+  text-align: center;
+  cursor: pointer;
+}
+.dayNav label strong {
+  display: block;
+  font-size: 20px;
+  font-weight: 600;
+}
+.dayNav label small {
+  color: var(--d-blue);
+}
+/* Le vrai champ date recouvre le texte : un appui ouvre le calendrier de l'appareil */
+.dayNav input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.dayNav input::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.dayNav label:focus-within {
+  border-radius: 12px;
+  outline: 3px solid color-mix(in srgb, var(--d-blue) 55%, transparent);
+}
+.stats {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1.2fr;
+  gap: 1px;
+  margin: 0 0 12px;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--d-line);
+}
+.stats div {
+  padding: 16px 18px;
+  background: var(--d-card);
+}
+.stats dt {
+  font-size: 13px;
+  color: var(--d-text-2);
+}
+.stats dd {
+  margin: 2px 0 0;
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.stats + .foot {
+  margin-bottom: 0;
+}
+.app .historyList {
+  margin-top: 20px;
+}
+.historyList .cell > svg {
+  flex: none;
+  color: var(--d-text-2);
+  transition: transform 0.2s;
+}
+.historyList .cell[aria-expanded="true"] > svg {
+  transform: rotate(90deg);
+}
+.historyList .value {
+  color: var(--d-text);
+  font-variant-numeric: tabular-nums;
+}
+.app .struck {
+  color: var(--d-text-2);
+  text-decoration: line-through;
+}
+.chip {
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 7px;
+  background: var(--d-fill);
+  color: var(--d-text-2);
+  font-size: 12px;
+  font-style: normal;
+}
+.detail {
+  display: grid;
+  gap: 10px;
+  padding: 2px 16px 8px;
+}
+.app .detail ul {
+  display: grid;
+  gap: 8px;
+}
+.detail li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.detail a {
+  color: var(--d-blue);
+}
+.detailActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  border-top: 1px solid var(--d-line);
+}
+.app .dialog {
+  width: min(420px, calc(100% - 32px));
+  margin: auto;
+  padding: 26px 24px 20px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--d-card);
+  color: var(--d-text);
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.25);
+}
+.dialog::backdrop {
+  background: rgb(0 0 0 / 0.35);
+}
+.app .dialog h2 {
+  padding: 0;
+  font-size: 22px;
+  text-wrap: balance;
+}
+.dialog p {
+  margin-top: 10px;
+  color: var(--d-text-2);
+}
+.dialogActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 22px;
+}
+.dialogActions > * {
+  flex: 1 1 auto;
+  white-space: nowrap;
+}
+.app .destructive {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 12px;
+  background: var(--d-red);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+}
+@media (max-width: 1000px) {
+  .pauseBar {
+    width: min(640px, 100%);
+    margin-inline: auto;
+  }
+}
+@media (max-width: 520px) {
+  .pauseBar {
+    padding: 14px 16px;
+  }
+  .pauseBar > div,
+  .pauseBar > div > .secondary {
+    flex: 1 1 auto;
+  }
+  .stats {
+    grid-template-columns: 1fr 1fr;
+  }
+  .stats div:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+.app .linkBtn.red {
+  color: var(--d-red);
+}

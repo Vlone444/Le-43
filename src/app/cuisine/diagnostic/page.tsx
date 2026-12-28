@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import { PaymentTest, SimulateOrder } from "@/components/dashboard/Tests";
 import s from "@/components/dashboard/dashboard.module.css";
-import { parisDateKey } from "@/lib/hours";
+import { serviceDay } from "@/lib/hours";
 import { isKitchenAuthed, kitchenConfigured } from "@/lib/kitchen-auth";
 import { mailConfigured, pingMail } from "@/lib/mail";
 import { getStore, storeKind } from "@/lib/orders/store";
@@ -32,8 +32,8 @@ export default async function DiagnosticPage() {
   ]);
   const merchant = resolved?.code ?? process.env.SUMUP_MERCHANT_CODE ?? "";
   const merchantOk = /^[A-Z0-9]{6,12}$/.test(merchant);
-  const today = parisDateKey(new Date());
-  const paidToday = all?.filter((o) => o.paidAt && parisDateKey(new Date(o.paidAt)) === today && o.payment.provider === "sumup").length;
+  const today = serviceDay(new Date());
+  const paidToday = all?.filter((o) => o.paidAt && serviceDay(new Date(o.paidAt)) === today && o.payment.provider === "sumup").length;
   const posFailed = all?.filter((o) => o.pos?.status === "failed").length ?? 0;
   const d1 = storeKind() === "d1";
 
@@ -139,7 +139,7 @@ export default async function DiagnosticPage() {
         </li>
       </ul>
       <p className={s.foot}>
-        {live ? "Vrai paiement de 1 € (le minimum de SumUp), à rembourser ensuite dans SumUp." : "Paiement simulé, sans argent réel."} Remplace le panier de cet appareil.
+        {live ? "Vrai paiement de 1 € (le minimum de SumUp), à rembourser ensuite depuis Historique." : "Paiement simulé, sans argent réel."} Remplace le panier de cet appareil.
       </p>
     </div>
   );

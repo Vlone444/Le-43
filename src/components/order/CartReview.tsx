@@ -4,21 +4,23 @@ import { useRef, useState } from "react";
 import { useCart, type CartLine } from "@/components/cart/CartProvider";
 import { PaymentLogos, SumUpLogo } from "@/components/cart/PaymentLogos";
 import { ProductVisual } from "@/components/neon/ProductVisual";
+import { useShop } from "@/components/shop/ShopProvider";
 import { isTestCart, productsById, type Product } from "@/content/menu";
 import { mapsDirectionsUrl, site } from "@/content/site";
 import { eur } from "@/lib/money";
 import { isGroupVisible, type Selections } from "@/lib/pricing";
+import { isChoiceOut, type OutSet } from "@/lib/shop/state";
 import { ProductModal } from "./ProductModal";
-import { UpsellSheet, hasDessert, hasDrink, type UpsellKind } from "./UpsellSheet";
+import { UpsellSheet, hasDessert, hasDrink, upsellItems, type UpsellKind } from "./UpsellSheet";
 import s from "./CartReview.module.css";
 
 /** Complète les groupes obligatoires qui deviennent visibles (ex. boisson quand on passe en menu). */
-function withRequired(product: Product, sel: Selections): Selections {
-  const out = { ...sel };
+function withRequired(product: Product, sel: Selections, out: OutSet): Selections {
+  const next = { ...sel };
   for (const g of product.optionGroups ?? []) {
-    if (g.type === "single" && g.required && isGroupVisible(g, out) && !(out[g.id] ?? []).length) out[g.id] = [g.choices[0].id];
+    if (g.type === "single" && g.required && isGroupVisible(g, next) && !(next[g.id] ?? []).length) next[g.id] = [(g.choices.find((c) => !isChoiceOut(product, g, c, out)) ?? g.choices[0]).id];
   }
-  return out;
+  return next;
 }
 
 const shortLabel = (label: string) => label.split(" : ")[0];
@@ -32,13 +34,17 @@ export function CartReview({ onNext }: { onNext: () => void }) {
   const cart = useCart();
   const [editing, setEditing] = useState<CartLine | null>(null);
   const count = cart.count;
+  const { out, pausedLabel } = useShop();
+  const test = isTestCart(cart.items);
+  const paused = !!pausedLabel && !test;
+  const soldOut = cart.lines.some((l) => l.soldOut);
   // Boisson puis dessert proposés avant le paiement s'il n'y en a pas dans le panier (une seule fois chacun)
   const [upsell, setUpsell] = useState<UpsellKind | null>(null);
   const declined = useRef({ boisson: false, dessert: false });
   const proceed = () => {
-    if (isTestCart(cart.items)) return onNext();
-    if (!hasDrink(cart.lines) && !declined.current.boisson) return setUpsell("boisson");
-    if (!hasDessert(cart.lines) && !declined.current.dessert) return setUpsell("dessert");
+    if (test) return onNext();
+    if (!hasDrink(cart.lines) && !declined.current.boisson && upsellItems("boisson", out).length) return setUpsell("boisson");
+    if (!hasDessert(cart.lines) && !declined.current.dessert && upsellItems("dessert", out).length) return setUpsell("dessert");
     setUpsell(null);
     onNext();
   };
@@ -82,7 +88,12 @@ export function CartReview({ onNext }: { onNext: () => void }) {
           </span>
           <strong>{eur(cart.total)}</strong>
         </div>
-        <button type="button" className={s.cta} onClick={proceed}>
+        {(paused || soldOut) && (
+          <p className={s.blocked} role="status">
+            {paused ? `Commandes en pause. Le site reprend ${pausedLabel}.` : "Un article est épuisé. Change-le ou retire-le pour continuer."}
+          </p>
+        )}
+        <button type="button" className={s.cta} onClick={proceed} disabled={paused || soldOut}>
           Commander sur <SumUpLogo className={s.sumup} />
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M5 12h14M13 6l6 6-6 6" />
@@ -122,6 +133,7 @@ export function CartReview({ onNext }: { onNext: () => void }) {
 
 function Item({ line, onEdit }: { line: CartLine; onEdit: () => void }) {
   const cart = useCart();
+  const { out } = useShop();
   const product = productsById.get(line.productId);
   const [dx, setDx] = useState(0);
   const [leaving, setLeaving] = useState(false);
@@ -139,7 +151,7 @@ function Item({ line, onEdit }: { line: CartLine; onEdit: () => void }) {
   };
 
   const setSingle = (groupId: string, choiceId: string) => {
-    cart.update(line.key, withRequired(product, { ...line.selections, [groupId]: [choiceId] }));
+    cart.update(line.key, withRequired(product, { ...line.selections, [groupId]: [choiceId] }, out));
   };
 
   // Glisser vers la gauche (doigt ou stylet) pour supprimer
@@ -204,18 +216,23 @@ function Item({ line, onEdit }: { line: CartLine; onEdit: () => void }) {
             </button>
           </div>
 
+          {line.soldOut && <p className={s.soldOut}>{line.soldOut === line.name ? "Épuisé" : `Épuisé : ${line.soldOut}`}</p>}
+
           {singles.length > 0 && (
             <div className={s.controls}>
               {singles.map((g) => (
                 <label key={g.id} className={s.select}>
                   <span className="sr-only">{g.label}</span>
                   <select value={line.selections[g.id]?.[0] ?? ""} onChange={(e) => setSingle(g.id, e.target.value)}>
-                    {g.choices.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {shortLabel(c.label)}
-                        {c.price ? ` (+${eur(c.price)})` : ""}
-                      </option>
-                    ))}
+                    {g.choices.map((c) => {
+                      const gone = isChoiceOut(product, g, c, out);
+                      return (
+                        <option key={c.id} value={c.id} disabled={gone}>
+                          {shortLabel(c.label)}
+                          {gone ? " (épuisé)" : c.price ? ` (+${eur(c.price)})` : ""}
+                        </option>
+                      );
+                    })}
                   </select>
                 </label>
               ))}

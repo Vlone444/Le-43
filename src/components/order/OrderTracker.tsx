@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useCart } from "@/components/cart/CartProvider";
-import { fullAddress, mapsDirectionsUrl } from "@/content/site";
+import { fullAddress, mapsDirectionsUrl, site } from "@/content/site";
 import { formatTime } from "@/lib/hours";
 import { eur } from "@/lib/money";
 import type { PublicOrder } from "@/lib/orders/types";
@@ -106,7 +106,21 @@ export function OrderTracker({ id }: { id: string }) {
               <StateIcon kind="fail" />
               <p className={s.step}>Oups</p>
               <h1 className={s.title}>{order.status === "cancelled" ? "Commande annulée" : "Paiement refusé"}</h1>
-              <p className={s.lead}>Aucun montant n&apos;a été débité pour cette commande. Tu peux réessayer depuis la carte.</p>
+              {order.refund ? (
+                <p className={s.lead}>
+                  {order.refund.done ? (
+                    <>
+                      Désolé, le restaurant a dû annuler ta commande. Tu es remboursé de <strong>{eur(order.refund.amount)}</strong> sur le moyen de paiement utilisé, sous quelques jours selon ta banque.
+                    </>
+                  ) : (
+                    <>
+                      Désolé, le restaurant a dû annuler ta commande et s&apos;occupe de te rembourser {eur(order.refund.amount)}. Une question ? Appelle le <a href={`tel:${site.phone.replace(/\s/g, "")}`}>{site.phone}</a>.
+                    </>
+                  )}
+                </p>
+              ) : (
+                <p className={s.lead}>Aucun montant n&apos;a été débité pour cette commande. Tu peux réessayer depuis la carte.</p>
+              )}
               <Link href="/commander" className={s.cta}>
                 Revenir à la carte
               </Link>

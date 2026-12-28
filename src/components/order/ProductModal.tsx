@@ -5,7 +5,9 @@ import { createPortal } from "react-dom";
 import Image from "next/image";
 import { ProductVisual } from "@/components/neon/ProductVisual";
 import { BADGE_LABELS, productVisual, type OptionGroup, type Product } from "@/content/menu";
+import { useShop } from "@/components/shop/ShopProvider";
 import { eur } from "@/lib/money";
+import { isChoiceOut, isProductOut, soldOutLabel } from "@/lib/shop/state";
 import { defaultSelections, isGroupVisible, unitPrice, validateSelections, type Selections } from "@/lib/pricing";
 import { lockScroll, unlockScroll } from "@/lib/smooth-scroll-store";
 import s from "./ProductModal.module.css";
@@ -48,7 +50,12 @@ export function ProductModal({
     };
   }, [onClose]);
 
-  const errors = useMemo(() => validateSelections(product, selections), [product, selections]);
+  const { out } = useShop();
+  const soldOut = isProductOut(product, out);
+  const errors = useMemo(() => {
+    const missing = soldOutLabel(product, selections, out);
+    return [...validateSelections(product, selections), ...(missing ? [`« ${missing} » n'est plus disponible : choisis autre chose.`] : [])];
+  }, [product, selections, out]);
   const price = unitPrice(product, selections) * qty;
 
   const visibleGroups = (product.optionGroups ?? []).filter((g) => isGroupVisible(g, selections));
@@ -95,7 +102,8 @@ export function ProductModal({
     setTried(true);
     if (errors.length) {
       const missing = visibleGroups.find((g) => g.required && !(selections[g.id] ?? []).length);
-      if (missing) scrollToGroup(missing.id);
+      const gone = visibleGroups.find((g) => g.choices.some((c) => (selections[g.id] ?? []).includes(c.id) && isChoiceOut(product, g, c, out)));
+      if (missing ?? gone) scrollToGroup((missing ?? gone)!.id);
       return;
     }
     onAdd(selections, qty);
@@ -150,9 +158,10 @@ export function ProductModal({
                   <div className={s.choices}>
                     {g.choices.map((c) => {
                       const on = picked.includes(c.id);
+                      const gone = isChoiceOut(product, g, c, out);
                       return (
-                        <label key={c.id} className={`${s.choice} ${on ? s.on : ""}`}>
-                          <input type={g.type === "single" ? "radio" : "checkbox"} name={`${product.id}-${g.id}`} checked={on} onChange={() => toggle(g, c.id)} />
+                        <label key={c.id} className={`${s.choice} ${on ? s.on : ""} ${gone ? s.gone : ""}`}>
+                          <input type={g.type === "single" ? "radio" : "checkbox"} name={`${product.id}-${g.id}`} checked={on} disabled={gone && !on} onChange={() => toggle(g, c.id)} />
                           <span className={s.mark} aria-hidden="true" />
                           {c.image && (
                             <span className={s.cImg} aria-hidden="true">
@@ -160,7 +169,7 @@ export function ProductModal({
                             </span>
                           )}
                           <span className={s.cLabel}>{c.label}</span>
-                          {!!c.price && <span className={s.cPrice}>+{eur(c.price)}</span>}
+                          {gone ? <span className={s.cPrice}>Épuisé</span> : !!c.price && <span className={s.cPrice}>+{eur(c.price)}</span>}
                         </label>
                       );
                     })}
@@ -181,8 +190,8 @@ export function ProductModal({
               +
             </button>
           </div>
-          <button type="button" className={`btn btn-primary ${s.add}`} onClick={submit}>
-            {submitLabel} · {eur(price)}
+          <button type="button" className={`btn btn-primary ${s.add}`} onClick={submit} disabled={soldOut}>
+            {soldOut ? "Épuisé" : `${submitLabel} · ${eur(price)}`}
           </button>
         </div>
         {tried && errors.length > 0 && (

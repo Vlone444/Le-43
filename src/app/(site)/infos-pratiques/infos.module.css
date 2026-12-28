@@ -12,6 +12,10 @@
   font-size: 18px;
   color: var(--text-2);
 }
+.shopNotice {
+  width: fit-content;
+  margin-top: 20px;
+}
 .jump {
   display: flex;
   flex-wrap: wrap;

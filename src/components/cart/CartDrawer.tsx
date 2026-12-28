@@ -114,6 +114,7 @@ export function CartDrawer() {
                         <span className={s.price}>{eur(l.total)}</span>
                       </div>
                       {l.options.length > 0 && <p className={s.opts}>{l.options.join(" · ")}</p>}
+                      {l.soldOut && <p className={s.soldOut}>{l.soldOut === l.name ? "Épuisé" : `Épuisé : ${l.soldOut}`}</p>}
                       <div className={s.row}>
                         <div className={s.qty}>
                           <button type="button" onClick={() => setQuantity(l.key, l.quantity - 1)} aria-label={`Retirer un ${l.name}`}>

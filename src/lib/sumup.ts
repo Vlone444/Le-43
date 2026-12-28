@@ -8,7 +8,9 @@
  */
 import "server-only";
 
-const API = "https://api.sumup.com/v0.1";
+/** SUMUP_API_URL : seulement pour les essais avec un faux serveur SumUp */
+const HOST = process.env.SUMUP_API_URL || "https://api.sumup.com";
+const API = `${HOST}/v0.1`;
 
 export type SumUpCheckout = {
   id: string;
@@ -64,8 +66,8 @@ export async function resolveMerchantCode(): Promise<{ code: string | null; sour
   }
 }
 
-async function call<T>(pathname: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(`${API}${pathname}`, {
+async function call<T>(pathname: string, init?: RequestInit, version = "v0.1"): Promise<T> {
+  const res = await fetch(`${HOST}/${version}${pathname}`, {
     ...init,
     headers: {
       Authorization: `Bearer ${process.env.SUMUP_API_KEY}`,
@@ -82,7 +84,7 @@ async function call<T>(pathname: string, init?: RequestInit): Promise<T> {
     let detail = text.slice(0, 300);
     try {
       const j = JSON.parse(text);
-      detail = j.message || j.error_message || j.error_code || detail;
+      detail = j.message || j.detail || j.error_message || j.error_code || detail;
     } catch {}
     throw new SumUpError(`SumUp ${res.status} : ${detail}`, res.status);
   }
@@ -137,5 +139,62 @@ export async function pingSumUp(): Promise<{ ok: boolean; message: string }> {
     return { ok: false, message: `SumUp a répondu ${res.status}.` };
   } catch (e) {
     return { ok: false, message: `SumUp injoignable (${(e as Error).name === "TimeoutError" ? "délai dépassé" : "erreur réseau"}).` };
+  }
+}
+
+/* ─── Remboursement ───────────────────────────────────── */
+
+export type RefundResult = { ok: true; amount: number } | { ok: false; error: string };
+
+type Transaction = { simple_status?: string; events?: { type?: string; status?: string; amount?: number }[] };
+
+/** Montant déjà rendu au client (en centimes), ou null si SumUp ne permet pas de le lire. */
+async function refundedCents(merchant: string, transactionId: string, totalCents: number): Promise<number | null> {
+  try {
+    const t = await call<Transaction>(`/merchants/${encodeURIComponent(merchant)}/transactions?id=${encodeURIComponent(transactionId)}`, undefined, "v2.1");
+    const sum = (t.events ?? []).filter((e) => e.type === "REFUND" && e.status !== "FAILED").reduce((n, e) => n + Math.round(Math.abs(e.amount ?? 0) * 100), 0);
+    if (sum) return sum;
+    return t.simple_status === "REFUNDED" || t.simple_status === "CANCELLED" ? totalCents : 0;
+  } catch (e) {
+    console.error("[sumup] lecture de la transaction :", (e as Error).message);
+    return null;
+  }
+}
+
+/**
+ * Rembourse en entier un paiement. Deux règles pour ne jamais rembourser deux fois :
+ * l'état est relu avant chaque demande, et une réponse perdue (délai, erreur 5xx) est vérifiée au lieu d'être rejouée.
+ */
+export async function refundCheckout(params: { checkoutId: string; transactionId?: string; amountCents: number; retry: boolean }): Promise<RefundResult> {
+  const total = params.amountCents;
+  const merchant = (await resolveMerchantCode()).code;
+  if (!merchant) return { ok: false, error: "Code marchand SumUp introuvable." };
+  let id = params.transactionId;
+  if (!id) {
+    try {
+      id = (await getCheckout(params.checkoutId)).transactions?.find((t) => t.status === "SUCCESSFUL")?.id;
+    } catch (e) {
+      return { ok: false, error: `Paiement illisible chez SumUp (${(e as Error).message}).` };
+    }
+    if (!id) return { ok: false, error: "Aucun paiement réussi trouvé chez SumUp pour cette commande." };
+  }
+
+  const before = await refundedCents(merchant, id, total);
+  if (before !== null && before >= total) return { ok: true, amount: before };
+  if (before) return { ok: false, error: "Une partie a déjà été remboursée dans SumUp : terminer là-bas." };
+  if (before === null && params.retry) return { ok: false, error: "SumUp ne dit pas si la première demande est passée : vérifier dans l'appli SumUp avant de recommencer." };
+
+  try {
+    await call(`/merchants/${encodeURIComponent(merchant)}/payments/${encodeURIComponent(id)}/refunds`, { method: "POST", body: "{}" }, "v1.0");
+    return { ok: true, amount: total };
+  } catch (e) {
+    const status = e instanceof SumUpError ? e.status : undefined;
+    const after = await refundedCents(merchant, id, total);
+    if (after !== null && after >= total) return { ok: true, amount: after };
+    console.error("[sumup] remboursement :", (e as Error).message);
+    if (status === 401 || status === 403) return { ok: false, error: "SumUp n'autorise pas cette clé à rembourser : le faire dans l'appli SumUp." };
+    if (status === 409 || status === 422) return { ok: false, error: "SumUp refuse pour l'instant (paiement pas encore remboursable ou solde insuffisant). Réessayer plus tard ou le faire dans l'appli SumUp." };
+    if (status && status < 500) return { ok: false, error: `SumUp a refusé le remboursement (${status}).` };
+    return { ok: false, error: "SumUp n'a pas répondu à temps : vérifier avant de recommencer." };
   }
 }

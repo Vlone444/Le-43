@@ -24,6 +24,10 @@
   font-weight: 600;
   color: var(--text-2);
 }
+.shopNotice {
+  width: fit-content;
+  margin-top: 24px;
+}
 .apps {
   display: flex;
   flex-wrap: wrap;

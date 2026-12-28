@@ -349,6 +349,17 @@
   color: #fff;
   background: #d9341c;
 }
+.soldOut .photo,
+.soldOut .name,
+.soldOut .price {
+  opacity: 0.45;
+}
+.soldOut .photo {
+  filter: grayscale(1);
+}
+.soldOut .foot {
+  min-height: 62px;
+}
 .badgeMuted {
   color: #6b6258;
   background: #ece3d6;

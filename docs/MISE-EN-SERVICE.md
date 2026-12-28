@@ -32,11 +32,18 @@ Si le site passe sur un vrai nom de domaine : ajouter aussi la variable (type *T
 3. **Commande test réelle à petit prix** (une canette à 2 €), payée par carte sur le site :
    - la commande apparaît en cuisine avec l'alarme ;
    - *Accepter* → *Prête* → *Récupérée* ; la page de suivi du client suit en direct ;
-   - rembourser le paiement depuis l'appli SumUp.
+   - la rembourser depuis l'onglet **Historique** du dashboard : c'est ce qui prouve que la clé SumUp a le droit de rembourser. Si SumUp refuse, le faire dans l'appli SumUp puis toucher *Déjà remboursé dans SumUp*.
 
 Pour ce test réel, l'onglet **Diagnostic** a un bouton **Tester un vrai paiement (1 €)** : article réservé au dashboard, invisible sur la carte, utilisable même restaurant fermé.
 
-## 3 bis. Notifications de l'équipe
+## 3 bis. Au quotidien
+
+- **Rush ou fermeture anticipée** : onglet *Commandes* → **Mettre en pause** (30 min, 1 h ou jusqu'à demain 5 h). Un client déjà sur la page de paiement SumUp peut encore finir de payer.
+- **Rupture** : onglet *Stock*, éteindre le produit, la boisson, la sauce ou le supplément. Il reste « Épuisé » sur le site jusqu'à ce qu'on le rallume.
+- **Jour férié, congés** : onglet *Réglages* → *Jours de fermeture exceptionnelle*. Les commandes déjà payées pour ce jour ne sont pas annulées toutes seules.
+- **Annuler** : le bouton du ticket annule et rembourse. Toute personne qui a le code du dashboard peut rembourser : le choisir long et le changer si quelqu'un part.
+
+## 3 ter. Notifications de l'équipe
 
 Sur chaque téléphone, tablette ou PC à prévenir :
 

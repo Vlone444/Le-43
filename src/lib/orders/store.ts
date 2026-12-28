@@ -8,14 +8,19 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { serviceDay } from "@/lib/hours";
 import { D1OrderStore, type D1Like } from "./d1-store";
 import type { Order } from "./types";
 
 export interface OrderStore {
   get(id: string): Promise<Order | undefined>;
-  list(): Promise<Order[]>;
+  /** Commandes créées depuis cette date (par défaut : tout l'historique conservé) */
+  list(since?: Date): Promise<Order[]>;
+  /** Commandes payées pendant une journée de service (« 2026-12-31 ») */
+  listDay(day: string): Promise<Order[]>;
+  findByCheckout(checkoutId: string): Promise<Order | undefined>;
   insert(order: Order): Promise<void>;
-  /** Mise à jour atomique : `fn` reçoit la commande et renvoie la nouvelle version (ou undefined pour ne rien changer). */
+  /** Mise à jour atomique : `fn` reçoit la commande (et celles des derniers jours) et renvoie la nouvelle version (ou undefined pour ne rien changer). */
   update(id: string, fn: (o: Order, all: Order[]) => Order | undefined): Promise<Order | undefined>;
 }
 
@@ -63,8 +68,17 @@ class JsonFileStore implements OrderStore {
     return (await this.load()).get(id);
   }
 
-  async list() {
-    return [...(await this.load()).values()];
+  async list(since?: Date) {
+    const all = [...(await this.load()).values()];
+    return since ? all.filter((o) => new Date(o.createdAt) > since) : all;
+  }
+
+  async listDay(day: string) {
+    return (await this.list()).filter((o) => o.paidAt && serviceDay(new Date(o.paidAt)) === day);
+  }
+
+  async findByCheckout(checkoutId: string) {
+    return (await this.list()).find((o) => o.payment.checkoutId === checkoutId);
   }
 
   insert(order: Order) {

@@ -3,10 +3,12 @@
 import { useState } from "react";
 import { formatTime } from "@/lib/hours";
 import { eur } from "@/lib/money";
-import { ticketNumber, type Order, type OrderStatus } from "@/lib/orders/types";
+import { refundDue, ticketNumber, type Order, type OrderStatus } from "@/lib/orders/types";
 import { printTicket } from "@/lib/ticket";
+import { CancelDialog } from "./CancelDialog";
 import { useDashboard } from "./DashboardShell";
 import { Icon } from "./icons";
+import { PauseBar } from "./PauseBar";
 import s from "./dashboard.module.css";
 
 const COLS: { key: OrderStatus; title: string; empty: string; dot: string }[] = [
@@ -27,11 +29,14 @@ function duration(min: number) {
 export function OrdersBoard() {
   const { orders, loaded, setStatus } = useDashboard();
   const [showDone, setShowDone] = useState(false);
+  // Ouverte ici et non dans le ticket : il quitte sa colonne dès l'annulation, avant la réponse de SumUp
+  const [cancelling, setCancelling] = useState<Order | null>(null);
   const done = orders.filter((o) => o.status === "completed" || o.status === "cancelled").reverse();
 
   return (
     <>
       <h1 className="sr-only">Commandes</h1>
+      <PauseBar />
       <div className={s.cols}>
         {COLS.map((c) => {
           const list = orders.filter((o) => o.status === c.key);
@@ -44,7 +49,7 @@ export function OrdersBoard() {
               </h2>
               {list.length === 0 && <p className={s.empty}>{loaded ? c.empty : "Chargement…"}</p>}
               {list.map((o) => (
-                <Ticket key={o.id} o={o} />
+                <Ticket key={o.id} o={o} onCancel={() => setCancelling(o)} />
               ))}
             </section>
           );
@@ -66,7 +71,7 @@ export function OrdersBoard() {
                       {ticketNumber(o.number)} · {o.customer.name}
                     </strong>
                     <small>
-                      {eur(o.total)} · {o.status === "cancelled" ? "Annulée" : "Récupérée"}
+                      {eur(o.total)} · {o.status === "completed" ? "Récupérée" : o.refund?.status === "done" ? "Annulée et remboursée" : refundDue(o) ? "Annulée, à rembourser" : "Annulée"}
                     </small>
                   </div>
                   {o.status === "completed" && (
@@ -80,11 +85,13 @@ export function OrdersBoard() {
           )}
         </section>
       )}
+
+      {cancelling && <CancelDialog key={cancelling.id} order={cancelling} onClose={() => setCancelling(null)} />}
     </>
   );
 }
 
-function Ticket({ o }: { o: Order }) {
+function Ticket({ o, onCancel }: { o: Order; onCancel: () => void }) {
   const { now, setStatus } = useDashboard();
   const due = minutesFrom(o.pickup.at, now);
   const since = o.paidAt ? Math.max(0, -minutesFrom(o.paidAt, now)) : 0;
@@ -133,19 +140,15 @@ function Ticket({ o }: { o: Order }) {
       </div>
 
       <footer className={s.actions}>
+        {o.status !== "ready" && (
+          <button type="button" className={s.danger} onClick={onCancel}>
+            Annuler
+          </button>
+        )}
         {o.status === "paid" && (
-          <>
-            <button
-              type="button"
-              className={s.danger}
-              onClick={() => confirm("Annuler cette commande ? Pense à rembourser le client depuis SumUp.") && setStatus(o, "cancelled")}
-            >
-              Annuler
-            </button>
-            <button type="button" className={s.primary} onClick={() => setStatus(o, "preparing")}>
-              Accepter
-            </button>
-          </>
+          <button type="button" className={s.primary} onClick={() => setStatus(o, "preparing")}>
+            Accepter
+          </button>
         )}
         {o.status === "preparing" && (
           <button type="button" className={s.primary} onClick={() => setStatus(o, "ready")}>
@@ -163,6 +166,11 @@ function Ticket({ o }: { o: Order }) {
           </>
         )}
       </footer>
+      {o.status === "ready" && (
+        <button type="button" className={`${s.linkBtn} ${s.red} ${s.cancelLate}`} onClick={onCancel}>
+          Annuler la commande
+        </button>
+      )}
     </article>
   );
 }

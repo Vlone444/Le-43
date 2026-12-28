@@ -3,6 +3,7 @@ import { DeliverooLogo, UberEatsLogo } from "@/components/neon/DeliveryLogos";
 import { NeonTrail } from "@/components/neon/NeonTrail";
 import { Suspense } from "react";
 import { Featured, MenuBrowser } from "@/components/order/MenuBrowser";
+import { ShopNotice } from "@/components/shop/ShopNotice";
 import { site } from "@/content/site";
 import s from "./page.module.css";
 
@@ -46,6 +47,7 @@ export default function OrderPage() {
             </a>
           </div>
         </div>
+        <ShopNotice className={s.shopNotice} />
       </header>
       <Featured />
       <Suspense>

@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import { useCart } from "@/components/cart/CartProvider";
 import { PaymentLogos, SumUpLogo } from "@/components/cart/PaymentLogos";
 import { ProductVisual } from "@/components/neon/ProductVisual";
+import { useShop } from "@/components/shop/ShopProvider";
 import { isTestCart } from "@/content/menu";
 import { fullAddress, site } from "@/content/site";
 import { canOrderNow, earliestPickup, formatTime, pickupSlots } from "@/lib/hours";
@@ -91,8 +92,11 @@ export function CheckoutFlow() {
     return () => window.removeEventListener("pageshow", onShow);
   }, []);
 
-  const slots = now ? pickupSlots(now) : [];
-  const openNow = isTestCart(cart.items) || (now ? canOrderNow(now) : true);
+  const { closedDays, pausedLabel, refresh } = useShop();
+  const test = isTestCart(cart.items);
+  const paused = !!pausedLabel && !test;
+  const slots = now ? pickupSlots(now, closedDays) : [];
+  const openNow = test || (now ? canOrderNow(now, closedDays) : true);
   useEffect(() => {
     if (!openNow) setMode("slot");
   }, [openNow]);
@@ -150,6 +154,7 @@ export function CheckoutFlow() {
     } catch (err) {
       setError((err as Error).message);
       setBusy(false);
+      refresh(); // une pause ou une rupture vient peut-être de changer
     }
   };
 
@@ -356,13 +361,19 @@ export function CheckoutFlow() {
           </p>
         )}
 
+        {paused && !error && (
+          <p className={s.paused} role="status">
+            Commandes en pause. Le site reprend {pausedLabel}.
+          </p>
+        )}
+
         <div className={s.mobileTotal}>
           <span>
             <strong>Total</strong> TVA incluse
           </span>
           <strong>{eur(cart.total)}</strong>
         </div>
-        <button type="submit" className={s.cta} disabled={busy || (mode === "slot" && !slot) || (mode === "asap" && !openNow)}>
+        <button type="submit" className={s.cta} disabled={busy || paused || (mode === "slot" && !slot) || (mode === "asap" && !openNow)}>
           {busy ? (
             "Ouverture de SumUp…"
           ) : (

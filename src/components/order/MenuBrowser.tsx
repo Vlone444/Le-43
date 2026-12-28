@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useCart } from "@/components/cart/CartProvider";
+import { useShop } from "@/components/shop/ShopProvider";
 import { NeonFood } from "@/components/neon/NeonIcons";
 import {
   BADGE_LABELS,
@@ -21,6 +22,7 @@ import {
 import { site } from "@/content/site";
 import { eur } from "@/lib/money";
 import { defaultSelections, type Selections } from "@/lib/pricing";
+import { isProductOut } from "@/lib/shop/state";
 import { getLenis, scrollToTarget } from "@/lib/smooth-scroll-store";
 import { ProductModal } from "./ProductModal";
 import s from "./MenuBrowser.module.css";
@@ -129,9 +131,10 @@ function useDragScroll(ref: React.RefObject<HTMLElement | null>) {
 export function Featured() {
   const rowRef = useRef<HTMLOListElement>(null);
   useDragScroll(rowRef);
+  const { out } = useShop();
   const items = FEATURED.flatMap((f) => {
     const p = productsById.get(f.id);
-    return p && !p.unavailable ? [{ ...f, p }] : [];
+    return p && !p.unavailable && !isProductOut(p, out) ? [{ ...f, p }] : [];
   });
   if (!items.length) return null;
   return (
@@ -165,6 +168,7 @@ export function Featured() {
 /** Toute la carte sur une page : vignettes de catégories, sections, fiche produit, panier. */
 export function MenuBrowser() {
   const cart = useCart();
+  const { out } = useShop();
   const router = useRouter();
   const params = useSearchParams();
   const [active, setActive] = useState<string>(categories[0].id);
@@ -248,34 +252,43 @@ export function MenuBrowser() {
   };
   useEffect(() => () => window.clearTimeout(toastTimer.current), []);
 
-  const card = (p: Product, i: number) => (
-    <article key={p.id} className={s.card} data-reveal style={{ ["--reveal-delay" as string]: `${(i % 4) * 0.05}s` }}>
-      <button type="button" className={s.cardBtn} onClick={() => setOpen({ product: p })} aria-label={`Voir ${p.name}`}>
-        <span className={s.photo}>
-          <Visual image={p.image} cutout={p.cutout} illustration={p.illustration} alt={p.name} sizes="(max-width: 600px) 50vw, 280px" />
-        </span>
-        {(p.badges?.length || p.toConfirm) && (
-          <span className={s.badges}>
-            {p.badges?.map((b) => (
-              <span key={b} className={`${s.badge} ${b === "signature" || b === "epice" ? s.badgeHot : ""}`}>
-                {BADGE_LABELS[b]}
-              </span>
-            ))}
-            {p.toConfirm && <span className={`${s.badge} ${s.badgeMuted}`}>À confirmer</span>}
+  const card = (p: Product, i: number) => {
+    const soldOut = isProductOut(p, out);
+    return (
+      <article key={p.id} className={`${s.card} ${soldOut ? s.soldOut : ""}`} data-reveal style={{ ["--reveal-delay" as string]: `${(i % 4) * 0.05}s` }}>
+        <button type="button" className={s.cardBtn} onClick={() => setOpen({ product: p })} aria-label={`Voir ${p.name}${soldOut ? " (épuisé)" : ""}`}>
+          <span className={s.photo}>
+            <Visual image={p.image} cutout={p.cutout} illustration={p.illustration} alt={p.name} sizes="(max-width: 600px) 50vw, 280px" />
           </span>
-        )}
-        <h4 className={s.name}>{p.name}</h4>
-      </button>
-      <div className={s.foot}>
-        <span className={s.price}>{eur(p.price)}</span>
-        <button type="button" className={s.plus} onClick={() => quickAdd(p)} aria-label={`Ajouter ${p.name}`}>
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true">
-            <path d="M12 5v14M5 12h14" />
-          </svg>
+          {soldOut ? (
+            <span className={s.badges}>
+              <span className={`${s.badge} ${s.badgeMuted}`}>Épuisé</span>
+            </span>
+          ) : (p.badges?.length || p.toConfirm) && (
+            <span className={s.badges}>
+              {p.badges?.map((b) => (
+                <span key={b} className={`${s.badge} ${b === "signature" || b === "epice" ? s.badgeHot : ""}`}>
+                  {BADGE_LABELS[b]}
+                </span>
+              ))}
+              {p.toConfirm && <span className={`${s.badge} ${s.badgeMuted}`}>À confirmer</span>}
+            </span>
+          )}
+          <h4 className={s.name}>{p.name}</h4>
         </button>
-      </div>
-    </article>
-  );
+        <div className={s.foot}>
+          <span className={s.price}>{eur(p.price)}</span>
+          {!soldOut && (
+            <button type="button" className={s.plus} onClick={() => quickAdd(p)} aria-label={`Ajouter ${p.name}`}>
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+            </button>
+          )}
+        </div>
+      </article>
+    );
+  };
 
   return (
     <>

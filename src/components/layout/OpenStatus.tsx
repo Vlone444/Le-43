@@ -1,17 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useShop } from "@/components/shop/ShopProvider";
 import { openStatus } from "@/lib/hours";
 import s from "./Header.module.css";
 
 function useOpenStatus() {
   const [status, setStatus] = useState<ReturnType<typeof openStatus> | null>(null);
+  const { closedDays } = useShop();
   useEffect(() => {
-    const update = () => setStatus(openStatus());
+    const update = () => setStatus(openStatus(new Date(), closedDays));
     update();
     const t = window.setInterval(update, 60_000);
     return () => window.clearInterval(t);
-  }, []);
+  }, [closedDays]);
   return status;
 }
 

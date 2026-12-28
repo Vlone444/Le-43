@@ -5,7 +5,7 @@
  * (voir wrangler.jsonc). Chaque commande est une ligne : l'objet complet en JSON,
  * plus quelques colonnes pour chercher vite et éviter les doublons de numéro.
  */
-import { parisDateKey } from "@/lib/hours";
+import { addDays, serviceDay } from "@/lib/hours";
 import type { OrderStore } from "./store";
 import type { Order } from "./types";
 
@@ -29,13 +29,15 @@ const SCHEMA = [
 
 /** Historique conservé, comme pour le fichier JSON */
 const KEEP_DAYS = 60;
+/** Commandes relues pour attribuer un numéro : celles du jour suffisent (un lien de paiement expire en 30 min) */
+const RECENT_MS = 2 * 86_400_000;
 
 type Row = { data: string; version: number };
 
 let schemaReady: Promise<void> | null = null;
 
 function columns(o: Order) {
-  const paidDay = o.number && o.paidAt ? parisDateKey(new Date(o.paidAt)) : null;
+  const paidDay = o.number && o.paidAt ? serviceDay(new Date(o.paidAt)) : null;
   return [o.payment.checkoutId ?? null, paidDay, o.number ?? null, JSON.stringify(o)] as const;
 }
 
@@ -60,11 +62,23 @@ export class D1OrderStore implements OrderStore {
     return row ? (JSON.parse(row.data) as Order) : undefined;
   }
 
-  async list() {
+  async list(since = new Date(Date.now() - KEEP_DAYS * 86_400_000)) {
     await this.ready();
-    const since = new Date(Date.now() - KEEP_DAYS * 86_400_000).toISOString();
-    const { results } = await this.db.prepare("SELECT data FROM orders WHERE created_at > ? ORDER BY created_at").bind(since).all<Row>();
+    const { results } = await this.db.prepare("SELECT data FROM orders WHERE created_at > ? ORDER BY created_at").bind(since.toISOString()).all<Row>();
     return results.map((r) => JSON.parse(r.data) as Order);
+  }
+
+  async listDay(day: string) {
+    await this.ready();
+    // Le lendemain aussi : avant la journée de service, une commande de 00h30 était classée au jour du calendrier
+    const { results } = await this.db.prepare("SELECT data FROM orders WHERE paid_day IN (?, ?)").bind(day, addDays(day, 1)).all<Row>();
+    return results.map((r) => JSON.parse(r.data) as Order).filter((o) => o.paidAt && serviceDay(new Date(o.paidAt)) === day);
+  }
+
+  async findByCheckout(checkoutId: string) {
+    await this.ready();
+    const row = await this.db.prepare("SELECT data FROM orders WHERE checkout_id = ?").bind(checkoutId).first<Row>();
+    return row ? (JSON.parse(row.data) as Order) : undefined;
   }
 
   async insert(order: Order) {
@@ -89,12 +103,13 @@ export class D1OrderStore implements OrderStore {
       const row = await this.db.prepare("SELECT data, version FROM orders WHERE id = ?").bind(id).first<Row>();
       if (!row) return undefined;
       const current = JSON.parse(row.data) as Order;
-      const next = fn(structuredClone(current), await this.list());
+      const next = fn(structuredClone(current), await this.list(new Date(Date.now() - RECENT_MS)));
       if (!next) return current;
       next.updatedAt = new Date().toISOString();
       try {
         const res = await this.db
-          .prepare("UPDATE orders SET version = version + 1, checkout_id = ?, paid_day = ?, number = ?, data = ? WHERE id = ? AND version = ?")
+          // Le jour ne change plus une fois posé : il va de pair avec le numéro déjà donné au client
+          .prepare("UPDATE orders SET version = version + 1, checkout_id = ?, paid_day = COALESCE(paid_day, ?), number = ?, data = ? WHERE id = ? AND version = ?")
           .bind(...columns(next), id, row.version)
           .run();
         if (res.meta?.changes) return next;

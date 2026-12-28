@@ -180,6 +180,11 @@
   line-height: 1.4;
   color: var(--c-text-2);
 }
+.soldOut {
+  font-size: 13px;
+  font-weight: 600;
+  color: #d70015;
+}
 .qty {
   display: inline-flex;
   align-items: center;

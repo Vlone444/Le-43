@@ -4,9 +4,10 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { OrderAlarm } from "@/lib/alarm";
-import { formatTime } from "@/lib/hours";
+import { formatTime, serviceDay } from "@/lib/hours";
+import { isPaused, OPEN_SHOP, resumeLabel, type ShopState } from "@/lib/shop/state";
 import { eur } from "@/lib/money";
-import { ticketNumber, type Order, type OrderStatus } from "@/lib/orders/types";
+import { refundDue, ticketNumber, type Order, type OrderStatus } from "@/lib/orders/types";
 import { printTicket } from "@/lib/ticket";
 import { Icon } from "./icons";
 import { PushPrompt } from "./PushPrompt";
@@ -14,6 +15,13 @@ import { usePush } from "./usePush";
 import s from "./dashboard.module.css";
 
 const POLL_MS = 4000;
+
+/** Actions acceptées par /api/kitchen/shop */
+export type ShopAction =
+  | { action: "pause"; for: "30" | "60" | "tomorrow" }
+  | { action: "resume" }
+  | { action: "close" | "reopen"; day: string }
+  | { action: "stock"; key: string; out: boolean };
 
 type Dashboard = {
   orders: Order[];
@@ -26,6 +34,12 @@ type Dashboard = {
   toggleAutoPrint: () => void;
   testAlarm: () => void;
   setStatus: (o: Order, status: OrderStatus) => void;
+  /** Pause, fermetures et ruptures : les mêmes sur tous les appareils */
+  shop: ShopState;
+  /** Change un réglage du restaurant ; renvoie un message d'erreur, ou null si c'est enregistré */
+  setShop: (a: ShopAction) => Promise<string | null>;
+  /** Relit les commandes tout de suite */
+  reload: () => Promise<void>;
   push: ReturnType<typeof usePush>;
   logout: () => void;
 };
@@ -40,6 +54,8 @@ export function useDashboard() {
 
 const TABS = [
   { href: "/cuisine", label: "Commandes", icon: "orders" },
+  { href: "/cuisine/stock", label: "Stock", icon: "stock" },
+  { href: "/cuisine/historique", label: "Historique", icon: "history" },
   { href: "/cuisine/reglages", label: "Réglages", icon: "settings" },
   { href: "/cuisine/diagnostic", label: "Diagnostic", icon: "pulse" },
 ] as const;
@@ -53,6 +69,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const push = usePush();
   const [orders, setOrders] = useState<Order[]>([]);
+  const [shop, setShopState] = useState<ShopState>(OPEN_SHOP);
   const [loaded, setLoaded] = useState(false);
   const [mode, setMode] = useState<"live" | "mock" | null>(null);
   const [online, setOnline] = useState(true);
@@ -64,6 +81,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const alarm = useRef<OrderAlarm | null>(null);
   const known = useRef<Set<string> | null>(null);
   const autoPrintRef = useRef(autoPrint);
+  // Un réglage en cours d'envoi : une lecture partie avant lui ne doit pas remettre l'ancien état à l'écran
+  const shopEdits = useRef(0);
 
   useEffect(() => {
     autoPrintRef.current = autoPrint;
@@ -113,22 +132,24 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   }, [unlocked]);
 
   const poll = useCallback(async () => {
+    const edits = shopEdits.current;
     try {
       const res = await fetch("/api/kitchen/orders", { cache: "no-store" });
       if (res.status === 401) return router.refresh(); // session expirée → code d'accès
       if (!res.ok) throw new Error();
-      const data = (await res.json()) as { orders: Order[]; mode: "live" | "mock" };
+      const data = (await res.json()) as { orders: Order[]; shop: ShopState; mode: "live" | "mock" };
       setOnline(true);
       setLoaded(true);
       setMode(data.mode);
       setOrders(data.orders);
+      if (edits === shopEdits.current) setShopState(data.shop);
       const ids = new Set(data.orders.map((o) => o.id));
       if (known.current) {
         const fresh = data.orders.filter((o) => o.status === "paid" && !known.current!.has(o.id));
         if (fresh.length) {
           setFlash(fresh[fresh.length - 1]);
           if (autoPrintRef.current) fresh.forEach((o, i) => window.setTimeout(() => printTicket(o), i * 1500));
-                  }
+        }
       }
       known.current = ids;
     } catch {
@@ -180,6 +201,27 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     [poll],
   );
 
+  const setShop = useCallback(
+    async (a: ShopAction) => {
+      shopEdits.current++;
+      // Interrupteur : il bouge tout de suite, puis l'état enregistré fait foi
+      if (a.action === "stock") setShopState((p) => ({ ...p, out: a.out ? [...p.out, a.key] : p.out.filter((k) => k !== a.key) }));
+      let error: string | null = null;
+      try {
+        const res = await fetch("/api/kitchen/shop", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(a) });
+        if (res.status === 401) router.refresh();
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        if (!res.ok) error = data.error || "Réglage non enregistré. Réessaie.";
+      } catch {
+        error = "Pas de connexion : le réglage n'a pas été enregistré.";
+      }
+      shopEdits.current++;
+      await poll();
+      return error;
+    },
+    [poll, router],
+  );
+
   const value = useMemo<Dashboard>(() => {
     const store = (key: string, v: boolean) => {
       try {
@@ -203,6 +245,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       },
       testAlarm: () => unlock().then(() => alarm.current?.ring()),
       setStatus,
+      shop,
+      setShop,
+      reload: poll,
       push,
       logout: async () => {
         await push.disable(); // un appareil déconnecté ne reçoit plus d'alertes
@@ -210,7 +255,10 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         router.refresh();
       },
     };
-  }, [orders, loaded, online, now, soundOn, autoPrint, unlock, setStatus, push, router]);
+  }, [orders, loaded, online, now, soundOn, autoPrint, unlock, setStatus, shop, setShop, poll, push, router]);
+
+  const paused = isPaused(shop, new Date(now));
+  const due = orders.filter(refundDue);
 
   return (
     <Ctx.Provider value={value}>
@@ -251,6 +299,21 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           <button type="button" onClick={value.toggleSound}>
             Réactiver
           </button>
+        </p>
+      )}
+
+      {paused && (
+        <p className={`${s.notice} ${s.noticeWarn}`}>
+          Commandes en pause sur le site : reprise {resumeLabel(shop.pausedUntil!, new Date(now))}.
+          <button type="button" onClick={() => setShop({ action: "resume" }).then((e) => e && alert(e))}>
+            Reprendre maintenant
+          </button>
+        </p>
+      )}
+      {due.length > 0 && pathname !== "/cuisine/historique" && (
+        <p className={s.notice}>
+          {due.length === 1 ? `La commande ${ticketNumber(due[0].number)} est annulée mais pas remboursée (${eur(due[0].total)}).` : `${due.length} commandes annulées ne sont pas remboursées.`}
+          <Link href={`/cuisine/historique?jour=${serviceDay(new Date(due[0].paidAt!))}`}>Voir</Link>
         </p>
       )}
 

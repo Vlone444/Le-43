@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/cart/CartProvider";
 import { ProductVisual } from "@/components/neon/ProductVisual";
 import { productsById, productVisual, type Product } from "@/content/menu";
+import { useShop } from "@/components/shop/ShopProvider";
 import { eur } from "@/lib/money";
+import { isChoiceOut, isProductOut, type OutSet } from "@/lib/shop/state";
 import { isGroupVisible, defaultSelections, type Selections } from "@/lib/pricing";
 import s from "./UpsellSheet.module.css";
 
@@ -37,6 +39,11 @@ export function hasDessert(lines: { productId: string }[]) {
   return lines.some((l) => productsById.get(l.productId)?.section === "Desserts");
 }
 
+/** Produits encore disponibles à proposer (aucun : la proposition est sautée). */
+export function upsellItems(kind: UpsellKind, out: OutSet) {
+  return COPY[kind].ids.map((id) => productsById.get(id)).filter((p): p is Product => !!p && !p.unavailable && !isProductOut(p, out));
+}
+
 /**
  * Proposition de dernière minute avant le paiement : une boisson, puis un dessert, quand le panier n'en contient pas.
  * « Non merci » passe à la suite ; une fois un article ajouté, le bouton devient « Continuer ».
@@ -44,8 +51,9 @@ export function hasDessert(lines: { productId: string }[]) {
 export function UpsellSheet({ kind, onNo, onContinue, onClose }: { kind: UpsellKind; onNo: () => void; onContinue: () => void; onClose: () => void }) {
   const cart = useCart();
   const ref = useRef<HTMLDialogElement>(null);
-  const { title, text, ids } = COPY[kind];
-  const items = ids.map((id) => productsById.get(id)).filter((p): p is Product => !!p && !p.unavailable);
+  const { out } = useShop();
+  const { title, text } = COPY[kind];
+  const items = upsellItems(kind, out);
   const added = kind === "boisson" ? hasDrink(cart.lines) : hasDessert(cart.lines);
 
   useEffect(() => {
@@ -96,8 +104,12 @@ export function UpsellSheet({ kind, onNo, onContinue, onClose }: { kind: UpsellK
 
 function Row({ product }: { product: Product }) {
   const cart = useCart();
-  const [sel, setSel] = useState<Selections>(() => defaultSelections(product));
+  const { out } = useShop();
   const flavour = (product.optionGroups ?? []).find((g) => g.type === "single");
+  const left = (flavour?.choices ?? []).filter((c) => !isChoiceOut(product, flavour!, c, out));
+  const [picked, setSel] = useState<Selections>(() => defaultSelections(product));
+  // Le parfum choisi vient de s'épuiser : on passe au premier encore disponible
+  const sel = flavour && left.length && !left.some((c) => c.id === picked[flavour.id]?.[0]) ? { ...picked, [flavour.id]: [left[0].id] } : picked;
   const extra = flavour ? (flavour.choices.find((c) => c.id === sel[flavour.id]?.[0])?.price ?? 0) : 0;
   const visual = productVisual(product, sel);
   const inCart = cart.lines.filter((l) => l.productId === product.id).reduce((n, l) => n + l.quantity, 0);
@@ -111,7 +123,7 @@ function Row({ product }: { product: Product }) {
           <label className={s.select}>
             <span className="sr-only">{flavour.label}</span>
             <select value={sel[flavour.id]?.[0] ?? ""} onChange={(e) => setSel({ ...sel, [flavour.id]: [e.target.value] })}>
-              {flavour.choices.map((c) => (
+              {left.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.label}
                 </option>

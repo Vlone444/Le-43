@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { findByCheckoutId, syncPayment } from "@/lib/orders/service";
+import { syncPayment } from "@/lib/orders/service";
+import { getStore } from "@/lib/orders/store";
 
 export const dynamic = "force-dynamic";
 
@@ -20,7 +21,7 @@ export async function POST(req: Request) {
     return new NextResponse(null, { status: 204 });
   }
   try {
-    const order = await findByCheckoutId(body.id);
+    const order = await getStore().findByCheckout(body.id);
     if (order) await syncPayment(order.id);
   } catch (e) {
     console.error("[sumup webhook]", e);

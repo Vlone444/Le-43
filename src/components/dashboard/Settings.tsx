@@ -1,5 +1,6 @@
 "use client";
 
+import { ClosedDays } from "./ClosedDays";
 import { useDashboard } from "./DashboardShell";
 import type { PushState } from "./usePush";
 import s from "./dashboard.module.css";
@@ -11,7 +12,7 @@ const PUSH_HELP: Record<Exclude<PushState, "on" | "off">, string> = {
   blocked: "Bloquées : autorise-les pour ce site dans les réglages du navigateur, puis recharge la page.",
 };
 
-/** Réglages de l'appareil (mémorisés sur cette tablette / ce PC uniquement). */
+/** Réglages du restaurant (communs à tous) puis de l'appareil (mémorisés sur cette tablette / ce PC uniquement). */
 export function Settings() {
   const d = useDashboard();
   const { push } = d;
@@ -20,7 +21,9 @@ export function Settings() {
     <div className={s.narrow}>
       <h1 className={s.title}>Réglages</h1>
 
-      <h2 className={s.groupTitle}>Nouvelles commandes</h2>
+      <ClosedDays />
+
+      <h2 className={s.groupTitle}>Nouvelles commandes, sur cet appareil</h2>
       <ul className={s.group}>
         <Toggle label="Son" detail="Sonne jusqu'à ce que la commande soit acceptée." on={d.soundOn} onChange={d.toggleSound} />
         <Toggle label="Impression automatique" detail="Imprime un ticket à chaque commande, sur l'imprimante de cet appareil." on={d.autoPrint} onChange={d.toggleAutoPrint} />

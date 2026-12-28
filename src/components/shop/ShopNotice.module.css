@@ -1,0 +1,14 @@
+.notice {
+  display: grid;
+  gap: 4px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: #fff4d9;
+  color: #4a3200;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.4;
+}
+.notice p {
+  margin: 0;
+}

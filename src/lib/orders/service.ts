@@ -3,18 +3,20 @@
  */
 import "server-only";
 import { randomBytes } from "node:crypto";
-import { isTestCart } from "@/content/menu";
+import { isTestCart, productsById } from "@/content/menu";
 import { after } from "next/server";
 import { site } from "@/content/site";
-import { canOrderNow, earliestPickup, isOpenAt, parisDateKey, pickupSlots } from "@/lib/hours";
+import { canOrderNow, earliestPickup, isOpenAt, pickupSlots, serviceDay } from "@/lib/hours";
 import { priceCart, type CartItemInput, type PricedLine } from "@/lib/pricing";
-import { createCheckout, getCheckout, sumupMode, SumUpError, type SumUpCheckout } from "@/lib/sumup";
+import { createCheckout, getCheckout, refundCheckout, sumupMode, SumUpError, type SumUpCheckout } from "@/lib/sumup";
 import { kitchenConfigured } from "@/lib/kitchen-auth";
 import { pushToPos } from "@/lib/pos";
 import { mailCustomer } from "@/lib/mail";
 import { notifyNewOrder } from "@/lib/notify";
+import { isPaused, resumeLabel, soldOutLabel, type ShopState } from "@/lib/shop/state";
+import { getShop } from "@/lib/shop/store";
 import { getStore } from "./store";
-import type { Order, OrderStatus } from "./types";
+import { isRealPayment, refundDue, type Order, type OrderStatus } from "./types";
 
 export class OrderError extends Error {
   constructor(
@@ -37,7 +39,7 @@ function newOrderId() {
   return `o_${randomBytes(12).toString("base64url")}`;
 }
 
-function resolvePickup(pickup: CreateOrderInput["pickup"], now: Date) {
+function resolvePickup(pickup: CreateOrderInput["pickup"], now: Date, closedDays: string[]) {
   const earliest = earliestPickup(now);
   if (pickup.mode === "asap") return { mode: "asap" as const, at: earliest.toISOString() };
   if (!pickup.at) throw new OrderError("Choisis une heure de retrait.");
@@ -45,11 +47,22 @@ function resolvePickup(pickup: CreateOrderInput["pickup"], now: Date) {
   if (Number.isNaN(at.getTime())) throw new OrderError("Heure de retrait invalide.");
   if (at.getTime() < earliest.getTime() - 5 * 60_000) throw new OrderError("Ce créneau n'est plus disponible, choisis-en un autre.");
   // Tolérance de 5 min : le client a pu choisir son créneau juste avant qu'il expire
-  if (!pickupSlots(new Date(now.getTime() - 5 * 60_000)).some((x) => Math.abs(new Date(x.value).getTime() - at.getTime()) < 60_000)) {
-    if (site.ordering.enforceHours && !isOpenAt(at)) throw new OrderError("Le restaurant est fermé à cette heure-là.");
+  if (!pickupSlots(new Date(now.getTime() - 5 * 60_000), closedDays).some((x) => Math.abs(new Date(x.value).getTime() - at.getTime()) < 60_000)) {
+    if (site.ordering.enforceHours && !isOpenAt(at, closedDays)) throw new OrderError("Le restaurant est fermé à cette heure-là.");
     throw new OrderError("Ce créneau n'est plus disponible, choisis-en un autre.");
   }
   return { mode: "slot" as const, at: at.toISOString() };
+}
+
+/** Refuse une commande passée pendant une pause, ou qui contient un article épuisé entre-temps. */
+function checkShop(shop: ShopState, items: CartItemInput[], now: Date) {
+  if (isPaused(shop, now)) throw new OrderError(`Les commandes en ligne sont en pause. Elles reprennent ${resumeLabel(shop.pausedUntil!, now)}.`, 409);
+  const out = new Set(shop.out);
+  for (const item of items) {
+    const p = productsById.get(item.productId);
+    const label = p && soldOutLabel(p, item.selections, out);
+    if (label) throw new OrderError(label === p.name ? `${label} : épuisé. Retire-le de ton panier.` : `${p.name} : « ${label} » n'est plus disponible. Choisis autre chose.`, 409);
+  }
 }
 
 /** Résumé affiché sur la page de paiement SumUp, sous le nom du restaurant. */
@@ -60,7 +73,9 @@ function checkoutDescription(lines: PricedLine[]) {
 
 export async function createOrder(input: CreateOrderInput, baseUrl: string) {
   const now = new Date();
-  if (input.pickup.mode === "asap" && !canOrderNow(now) && !isTestCart(input.items)) {
+  const shop = await getShop();
+  if (!isTestCart(input.items)) checkShop(shop, input.items, now);
+  if (input.pickup.mode === "asap" && !canOrderNow(now, shop.closedDays) && !isTestCart(input.items)) {
     throw new OrderError("Le restaurant est fermé pour le moment. Choisis un créneau plus tard.");
   }
   let priced;
@@ -83,7 +98,7 @@ export async function createOrder(input: CreateOrderInput, baseUrl: string) {
     updatedAt: now.toISOString(),
     status: "pending_payment",
     customer: { name: input.customer.name, phone: input.customer.phone, email: input.customer.email || undefined },
-    pickup: resolvePickup(input.pickup, now),
+    pickup: resolvePickup(input.pickup, now, shop.closedDays),
     note: input.note || undefined,
     lines: priced.lines,
     total: priced.total,
@@ -117,12 +132,12 @@ function checkoutMatches(order: Order, c: SumUpCheckout) {
 }
 
 function nextTicketNumber(all: Order[], at: Date) {
-  const day = parisDateKey(at);
-  const max = all.filter((o) => o.number && o.paidAt && parisDateKey(new Date(o.paidAt)) === day).reduce((m, o) => Math.max(m, o.number ?? 0), 0);
+  const day = serviceDay(at);
+  const max = all.filter((o) => o.number && o.paidAt && serviceDay(new Date(o.paidAt)) === day).reduce((m, o) => Math.max(m, o.number ?? 0), 0);
   return max + 1;
 }
 
-async function markPaid(orderId: string, info: { transactionCode?: string; status?: string }) {
+async function markPaid(orderId: string, info: { transactionCode?: string; transactionId?: string; status?: string }) {
   const paid = await getStore().update(orderId, (o, all) => {
     if (o.status !== "pending_payment" && o.status !== "payment_failed") return undefined; // déjà traitée
     const now = new Date();
@@ -131,6 +146,7 @@ async function markPaid(orderId: string, info: { transactionCode?: string; statu
     o.number = nextTicketNumber(all, now);
     o.payment.status = info.status ?? "PAID";
     if (info.transactionCode) o.payment.transactionCode = info.transactionCode;
+    if (info.transactionId) o.payment.transactionId = info.transactionId;
     return o;
   });
   // Premier passage seulement (sinon `paid` est vide) : alerte de l'équipe, mail au client et envoi vers la caisse / l'imprimante si l'une est branchée
@@ -157,8 +173,8 @@ export async function syncPayment(orderId: string) {
     return order;
   }
   if (c.status === "PAID") {
-    const code = c.transaction_code ?? c.transactions?.find((t) => t.status === "SUCCESSFUL")?.transaction_code;
-    return (await markPaid(order.id, { transactionCode: code, status: c.status })) ?? order;
+    const tx = c.transactions?.find((t) => t.status === "SUCCESSFUL");
+    return (await markPaid(order.id, { transactionCode: c.transaction_code ?? tx?.transaction_code, transactionId: tx?.id, status: c.status })) ?? order;
   }
   if (c.status === "FAILED" || c.status === "EXPIRED") {
     return (
@@ -171,11 +187,6 @@ export async function syncPayment(orderId: string) {
     );
   }
   return order;
-}
-
-/** Retrouve la commande liée à un checkout (webhook). */
-export async function findByCheckoutId(checkoutId: string) {
-  return (await getStore().list()).find((o) => o.payment.checkoutId === checkoutId);
 }
 
 /** Paiement simulé (uniquement en mode simulation, sans clés SumUp). */
@@ -218,8 +229,8 @@ export async function createTestOrder(baseUrl: string, email?: string) {
 }
 
 const KITCHEN_FLOW: Partial<Record<OrderStatus, OrderStatus[]>> = {
-  paid: ["preparing", "ready", "cancelled"],
-  preparing: ["ready", "paid", "cancelled"],
+  paid: ["preparing", "ready"],
+  preparing: ["ready", "paid"],
   ready: ["completed", "preparing"],
   completed: ["ready"],
 };
@@ -242,14 +253,98 @@ export async function setKitchenStatus(orderId: string, status: OrderStatus) {
   return updated;
 }
 
-/** Commandes visibles en cuisine : payées et pas encore terminées + terminées des 3 dernières heures. */
+/** Une demande de remboursement sans réponse depuis plus longtemps est considérée comme interrompue */
+const REFUND_STALE_MS = 90_000;
+
+/**
+ * Annule une commande en cours et rembourse le client. L'annulation est enregistrée d'abord : si SumUp refuse,
+ * la commande reste signalée « à rembourser » dans le dashboard jusqu'à ce que ce soit réglé.
+ */
+export async function cancelOrder(orderId: string) {
+  let cancelled = false;
+  const order = await getStore().update(orderId, (o) => {
+    if (o.status === "cancelled") return undefined;
+    if (!["paid", "preparing", "ready"].includes(o.status)) throw new OrderError("Cette commande ne peut plus être annulée.", 409);
+    cancelled = true;
+    o.status = "cancelled";
+    o.cancelledAt = new Date().toISOString();
+    return o;
+  });
+  if (!order) throw new OrderError("Commande introuvable.", 404);
+  const final = refundDue(order) ? await refundOrder(orderId) : order;
+  if (cancelled) after(() => mailCustomer(final, "cancelled"));
+  return final;
+}
+
+/** Rembourse une commande payée en ligne, ou note qu'elle l'a déjà été dans SumUp (`manual`). */
+export async function refundOrder(orderId: string, { manual = false }: { manual?: boolean } = {}) {
+  let retry = false;
+  let go = false;
+  const order = await getStore().update(orderId, (o) => {
+    go = false; // `fn` peut être rejouée si quelqu'un d'autre écrit au même moment
+    if (!isRealPayment(o)) throw new OrderError("Aucun vrai paiement à rembourser sur cette commande.", 409);
+    if (o.refund?.status === "done") return undefined;
+    const now = new Date();
+    if (o.refund?.status === "pending" && now.getTime() - new Date(o.refund.at).getTime() < REFUND_STALE_MS) {
+      throw new OrderError("Remboursement déjà en cours : attends quelques secondes.", 409);
+    }
+    retry = !!o.refund;
+    go = true;
+    o.refund = manual ? { status: "done", amount: o.total, at: now.toISOString(), manual: true } : { status: "pending", amount: o.total, at: now.toISOString() };
+    return o;
+  });
+  if (!order) throw new OrderError("Commande introuvable.", 404);
+  if (!go || manual) return order;
+
+  let result: Awaited<ReturnType<typeof refundCheckout>>;
+  try {
+    result = await refundCheckout({ checkoutId: order.payment.checkoutId!, transactionId: order.payment.transactionId, amountCents: order.total, retry });
+  } catch (e) {
+    console.error("[refund]", e);
+    result = { ok: false, error: "Erreur inattendue : vérifier dans l'appli SumUp avant de recommencer." };
+  }
+  const at = new Date().toISOString();
+  return (
+    (await getStore().update(orderId, (o) => {
+      if (o.refund?.status === "done") return undefined;
+      o.refund = result.ok ? { status: "done", amount: result.amount, at } : { status: "failed", amount: o.total, at, error: result.error };
+      return o;
+    })) ?? order
+  );
+}
+
+/** Commandes payées d'une journée de service, de la plus récente à la plus ancienne, avec les totaux (sans les essais). */
+export async function orderHistory(day: string) {
+  const live = sumupMode() === "live";
+  const orders = (await getStore().listDay(day)).sort((a, b) => b.paidAt!.localeCompare(a.paidAt!));
+  const counted = orders.filter((o) => (live ? isRealPayment(o) : !o.test));
+  const refunded = counted.reduce((n, o) => n + (o.refund?.status === "done" ? o.refund.amount : 0), 0);
+  const kept = counted.filter((o) => o.status !== "cancelled");
+  return {
+    orders,
+    summary: {
+      count: kept.length,
+      cancelled: counted.length - kept.length,
+      average: kept.length ? Math.round(kept.reduce((n, o) => n + o.total, 0) / kept.length) : null,
+      refunded,
+      /** Encaissé en ligne, remboursements déduits */
+      total: counted.reduce((n, o) => n + o.total, 0) - refunded,
+    },
+  };
+}
+
+/** Commandes relues par l'écran cuisine toutes les 4 s : quelques jours suffisent (retrait à 48 h au plus). */
+const BOARD_MS = 4 * 86_400_000;
+
+/** Commandes visibles en cuisine : payées et pas encore terminées, terminées des 3 dernières heures, annulées à rembourser. */
 export async function kitchenOrders() {
-  const all = await getStore().list();
+  const all = await getStore().list(new Date(Date.now() - BOARD_MS));
   const since = Date.now() - 3 * 3_600_000;
   return all
     .filter(
       (o) =>
         ["paid", "preparing", "ready"].includes(o.status) ||
+        refundDue(o) ||
         ((o.status === "completed" || o.status === "cancelled") && o.paidAt && new Date(o.updatedAt).getTime() > since),
     )
     .sort((a, b) => (a.paidAt ?? a.createdAt).localeCompare(b.paidAt ?? b.createdAt));

@@ -1,7 +1,9 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { useShop } from "@/components/shop/ShopProvider";
 import { productsById, productVisual } from "@/content/menu";
+import { soldOutLabel } from "@/lib/shop/state";
 import { cleanSelections, optionLabels, unitPrice, validateSelections, type CartItemInput, type Selections } from "@/lib/pricing";
 
 export type CartItem = CartItemInput & { key: string };
@@ -14,6 +16,8 @@ export type CartLine = CartItem & {
   illustration: NonNullable<ReturnType<typeof productsById.get>>["illustration"];
   image?: string;
   cutout?: boolean;
+  /** Ce qui est épuisé dans cet article (le produit ou un choix), sinon null */
+  soldOut: string | null;
 };
 
 type CartContextValue = {
@@ -48,6 +52,7 @@ function sameSelections(a: Selections, b: Selections) {
 }
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
+  const { out } = useShop();
   const [items, setItems] = useState<CartItem[]>([]);
   const [ready, setReady] = useState(false);
   const [isOpen, setOpen] = useState(false);
@@ -120,9 +125,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         const p = productsById.get(it.productId);
         if (!p) return [];
         const unit = unitPrice(p, it.selections);
-        return [{ ...it, name: p.name, unitPrice: unit, total: unit * it.quantity, options: optionLabels(p, it.selections), illustration: p.illustration, ...productVisual(p, it.selections) }];
+        return [{ ...it, name: p.name, unitPrice: unit, total: unit * it.quantity, options: optionLabels(p, it.selections), illustration: p.illustration, ...productVisual(p, it.selections), soldOut: soldOutLabel(p, it.selections, out) }];
       }),
-    [items],
+    [items, out],
   );
 
   const value = useMemo<CartContextValue>(

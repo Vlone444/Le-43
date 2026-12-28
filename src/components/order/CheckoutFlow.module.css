@@ -239,6 +239,14 @@
   font-weight: 500;
   font-size: 14px;
 }
+.paused {
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: #fff4d9;
+  color: #4a3200;
+  font-weight: 500;
+  font-size: 14px;
+}
 .info {
   font-size: 14px;
   font-weight: 500;

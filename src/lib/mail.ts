@@ -1,5 +1,5 @@
 /**
- * Mails au client : commande reçue, puis commande prête. Envoyés par Brevo (300 par jour gratuits, sans nom de domaine).
+ * Mails au client : commande reçue, commande prête, ou commande annulée. Envoyés par Brevo (300 par jour gratuits, sans nom de domaine).
  *
  * Variables : BREVO_API_KEY et MAIL_FROM (l'adresse d'expéditeur validée dans Brevo). Sans elles, aucun mail ne part.
  * Un échec d'envoi ne bloque jamais la commande : il est noté dans les journaux.
@@ -37,19 +37,22 @@ async function brevo(path: string, body?: unknown): Promise<{ ok: boolean; messa
 /** Teste la clé sans envoyer de mail (page de diagnostic). */
 export const pingMail = () => brevo("/account");
 
-export type MailKind = "received" | "ready";
+export type MailKind = "received" | "ready" | "cancelled";
 
 function content(order: Order, kind: MailKind) {
   const n = ticketNumber(order.number);
   const first = order.customer.name.split(/\s+/)[0] ?? "";
   const time = formatTime(order.pickup.at);
   const track = order.origin ? `${order.origin}/commande/${order.id}` : null;
-  const title = kind === "ready" ? "Ta commande est prête\u00a0!" : "Commande reçue";
+  const title = { ready: "Ta commande est prête\u00a0!", received: "Commande reçue", cancelled: "Commande annulée" }[kind];
+  const refunded = order.refund?.status === "done";
   const lead =
     kind === "ready"
       ? `${first}, ta commande t'attend au comptoir. Donne ton numéro ou ton nom.`
-      : `Merci ${first} ! Retrait ${order.pickup.mode === "asap" ? "prévu vers" : "à"} ${time} au comptoir. On t'écrit dès que c'est prêt.`;
-  const subject = kind === "ready" ? `Ta commande ${n} est prête` : `Commande ${n} reçue`;
+      : kind === "cancelled"
+        ? `Désolé ${first}, le restaurant a dû annuler ta commande. ${refunded ? `Tu es remboursé de ${eur(order.refund!.amount)} sur le moyen de paiement utilisé, sous quelques jours selon ta banque.` : `Le restaurant s'occupe de ton remboursement. Une question ? Appelle le ${site.phone}.`}`
+        : `Merci ${first} ! Retrait ${order.pickup.mode === "asap" ? "prévu vers" : "à"} ${time} au comptoir. On t'écrit dès que c'est prêt.`;
+  const subject = { ready: `Ta commande ${n} est prête`, received: `Commande ${n} reçue`, cancelled: `Commande ${n} annulée` }[kind];
   const lines = order.lines.map((l) => ({ name: `${l.quantity} × ${l.name}`, options: l.options.join(" · "), total: eur(l.total) }));
 
   const button = (href: string, label: string) =>
