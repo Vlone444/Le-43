@@ -41,7 +41,9 @@ Pour ce test réel, l'onglet **Diagnostic** a un bouton **Tester un vrai paiemen
 - **Rush ou fermeture anticipée** : onglet *Diagnostic*, tout en bas → **Mettre les commandes en pause** (30 min, 1 h ou jusqu'à demain 5 h). Un bandeau le rappelle sur tous les onglets, avec *Reprendre*. Un client déjà sur la page de paiement SumUp peut encore finir de payer.
 - **Rupture** : onglet *Stock*, éteindre le produit, la boisson, la sauce ou le supplément. Il reste « Épuisé » sur le site jusqu'à ce qu'on le rallume. Quand on coupe un ingrédient, une fenêtre propose de couper aussi les plats qui en contiennent ; quand il revient, elle propose de les remettre. La liste des ingrédients de chaque plat est dans `src/content/ingredients.ts` : à compléter quand une recette change.
 - **Jour férié, congés** : onglet *Réglages* → *Jours de fermeture exceptionnelle*. Les commandes déjà payées pour ce jour ne sont pas annulées toutes seules.
-- **Annuler** : bouton « ⋯ » du ticket → *Annuler la commande*, qui rembourse aussi le client. Toute personne qui a le code du dashboard peut rembourser : le choisir long et le changer si quelqu'un part.
+- **Annuler** : bouton « ⋯ » du ticket → *Annuler et rembourser*.
+- **Rembourser une commande déjà remise** : onglet *Historique*, toucher la commande → **Rembourser**. Ou onglet *Commandes*, « Terminées récemment », bouton « ⋯ ».
+- **Qui peut rembourser** : Toute personne qui a le code du dashboard peut rembourser : le choisir long et le changer si quelqu'un part.
 
 ## 3 ter. Notifications de l'équipe
 
@@ -51,7 +53,9 @@ Sur chaque téléphone, tablette ou PC à prévenir :
 2. Onglet **Réglages** → activer **Notifications sur cet appareil**, accepter la demande du navigateur.
 
 L'alerte arrive même dashboard fermé. *Se déconnecter* la coupe sur l'appareil. Téléphone perdu : changer `KITCHEN_SESSION_SECRET` coupe tous les appareils, chacun réactive ensuite les siennes.
-Si aucun appareil n'est activé et que `NTFY_TOPIC` existe, l'alerte part par ntfy (secours).
+3. Même onglet → **Tester la notification**, puis verrouiller le téléphone : elle arrive dans la dizaine de secondes.
+
+Chaque appareil confirme la réception. Si aucun ne confirme dans les 10 secondes et que `NTFY_TOPIC` existe, l'alerte part aussi par ntfy (secours). Un appareil qui n'a pas confirmé la dernière alerte recrée son lien à la prochaine ouverture du dashboard. Une seule icône « Le 43 » par téléphone : chaque ajout à l'écran d'accueil compte comme un nouvel appareil.
 
 **Essayer sans payer** : onglet **Diagnostic** → **Simuler une commande (gratuit)**.
 
@@ -59,7 +63,7 @@ Si aucun appareil n'est activé et que `NTFY_TOPIC` existe, l'alerte part par nt
 
 Le client qui laisse son e-mail reçoit « Commande reçue » puis « Ta commande est prête ». Gratuit jusqu'à 300 mails par jour, sans nom de domaine.
 
-1. Créer un compte sur brevo.com, ajouter et valider une adresse d'expéditeur (*Expéditeurs, domaines et IP dédiées*).
+1. Créer un compte sur brevo.com, ajouter et valider l'adresse d'expéditeur, contact.le43@gmail.com (*Expéditeurs, domaines et IP dédiées*).
 2. *SMTP et API* → *Clés API* : créer une clé.
 3. *Sécurité* → *IP autorisées* : désactiver le blocage pour les clés API (les adresses de Cloudflare changent sans arrêt).
 4. Cloudflare, secrets : `BREVO_API_KEY` et `MAIL_FROM` (l'adresse validée), puis *Deploy*.

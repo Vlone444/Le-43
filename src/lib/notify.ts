@@ -12,6 +12,7 @@ import "server-only";
 import { formatTime } from "@/lib/hours";
 import { eur } from "@/lib/money";
 import { pushToTeam } from "@/lib/push/send";
+import { confirmedSince } from "@/lib/push/store";
 import { ticketNumber, type Order } from "@/lib/orders/types";
 
 export function notifyConfigured() {
@@ -62,17 +63,21 @@ function orderAlert(order: Order, kitchenUrl?: string): Alert {
   };
 }
 
-/** Attentes avant chaque nouvel essai (en tout moins de 30 s, la limite de Cloudflare après la réponse). */
-const RETRY_MS = [3_000, 6_000, 11_000];
+/** Temps laissé aux appareils pour confirmer l'alerte, puis attentes avant chaque nouvel essai de ntfy
+ *  (en tout moins de 30 s, la limite de Cloudflare après la réponse). */
+const CONFIRM_MS = 10_000;
+const RETRY_MS = [3_000, 6_000];
 
 /**
- * Prévient l'équipe d'une nouvelle commande payée : notifications du site d'abord, ntfy seulement si aucun
- * appareil n'a pu être prévenu (sinon tout arriverait en double). Ne lève jamais d'exception.
+ * Prévient l'équipe d'une nouvelle commande payée : notifications du site d'abord, ntfy seulement si aucun appareil
+ * n'a confirmé l'avoir reçue (Apple peut accepter une alerte et ne jamais l'afficher). Ne lève jamais d'exception.
  */
 export async function notifyNewOrder(order: Order): Promise<void> {
   const alert = orderAlert(order, order.origin ? `${order.origin}/cuisine` : undefined);
-  if (await pushToTeam({ title: alert.title, body: alert.message, url: "/cuisine", tag: order.id })) return;
+  const since = new Date().toISOString();
+  const sent = await pushToTeam({ title: alert.title, body: alert.message, url: "/cuisine", tag: order.id });
   if (!notifyConfigured()) return;
+  if (sent && (await confirmedSince(since, CONFIRM_MS).catch(() => false))) return;
   let res = await publish(alert);
   for (const ms of RETRY_MS) {
     if (res.ok || !res.retry) break;

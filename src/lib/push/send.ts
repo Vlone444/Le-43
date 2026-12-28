@@ -3,11 +3,13 @@
  *
  * - VAPID (RFC 8292) : la clé d'expéditeur est dérivée de KITCHEN_SESSION_SECRET, donc rien de plus à configurer.
  *   Changer ce secret coupe les notifications de tous les appareils (utile si un téléphone est perdu) : chacun les réactive.
+ * - Format « declarative web push » (web_push: 8030) : l'iPhone affiche l'alerte lui-même, sans dépendre du code de l'appli
+ *   qu'Apple peut effacer ou ne pas réveiller. Les autres navigateurs la reçoivent dans public/push-sw.js.
  * - Chiffrement aes128gcm (RFC 8291) : Google et Apple transportent l'alerte sans pouvoir la lire.
  */
 import "server-only";
 import { createCipheriv, createECDH, createHash, hkdfSync, randomBytes } from "node:crypto";
-import { listDevices, removeDevice, type PushDevice } from "./store";
+import { listDevices, removeDevice, stampDevices, type PushDevice } from "./store";
 
 export type PushMessage = { title: string; body: string; url: string; tag: string };
 
@@ -83,16 +85,29 @@ async function sendTo(device: PushDevice, payload: string): Promise<boolean> {
   return false;
 }
 
+/** `mutable` : si l'appli est joignable, push-sw.js affiche l'alerte et confirme sa réception ; sinon l'iPhone s'en charge. */
+const payloadFor = (device: PushDevice, m: PushMessage) =>
+  JSON.stringify({ web_push: 8030, mutable: true, notification: { title: m.title, body: m.body.slice(0, 900), navigate: `${device.origin}${m.url}`, tag: m.tag, lang: "fr", silent: false } });
+
+/** Prévient un seul appareil (activation, essai). */
+export async function pushTo(device: PushDevice, message: PushMessage) {
+  const [ok] = await Promise.all([sendTo(device, payloadFor(device, message)), stampDevices("sentAt", [device.endpoint])]);
+  return ok;
+}
+
 /** Notification de confirmation, envoyée à l'appareil qui vient d'être activé. */
 export const pushHello = (device: PushDevice) =>
-  sendTo(device, JSON.stringify({ title: "Notifications activées", body: "Les nouvelles commandes arriveront ici, même téléphone verrouillé.", url: "/cuisine", tag: "le43-activation" }));
+  pushTo(device, { title: "Notifications activées", body: "Les nouvelles commandes arriveront ici, même téléphone verrouillé.", url: "/cuisine", tag: "le43-activation" });
 
 /** Prévient tous les appareils activés. Renvoie le nombre d'envois acceptés. Ne lève jamais d'exception. */
 export async function pushToTeam(message: PushMessage): Promise<number> {
   try {
     if (!vapidKeys()) return 0;
-    const payload = JSON.stringify({ ...message, body: message.body.slice(0, 900) });
-    const sent = await Promise.all((await listDevices()).map((d) => sendTo(d, payload)));
+    const devices = await listDevices();
+    const [, ...sent] = await Promise.all([
+      stampDevices("sentAt", devices.map((d) => d.endpoint)).catch((e) => console.error("[push]", e)),
+      ...devices.map((d) => sendTo(d, payloadFor(d, message))),
+    ]);
     return sent.filter(Boolean).length;
   } catch (e) {
     console.error("[push]", e);

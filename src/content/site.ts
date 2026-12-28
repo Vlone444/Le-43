@@ -22,7 +22,7 @@ export const site = {
   },
 
   phone: "09 56 11 04 21" as string,
-  email: "" as string, // À COMPLÉTER : e-mail de contact (affiché sur /contact et dans les pages légales)
+  email: "contact.le43@gmail.com" as string, // affiché sur /contact et dans les pages légales
 
   /** Mentions légales — À COMPLÉTER avec le gérant (rien n'est inventé ici). */
   legal: {

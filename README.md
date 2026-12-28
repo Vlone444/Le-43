@@ -109,6 +109,8 @@ et revérifiées par le serveur à chaque commande. Les liens entre produits (pa
 une réponse perdue n'est jamais rejouée à l'aveugle. Si SumUp refuse, la commande reste signalée « à rembourser » jusqu'à un nouvel essai ou « Déjà remboursé dans SumUp ».
 `SUMUP_API_URL` permet de tester avec un faux serveur SumUp. Une journée de service va jusqu'à 5 h du matin (`serviceDay`), pour les numéros comme pour l'historique.
 
+**Impression sur iPhone et iPad** : le bouton « Imprimer » ouvre le menu de partage avec le ticket en PDF (`src/lib/ticket-pdf.ts`), où se trouve « Imprimer ». Apple n'autorise ni l'impression d'un cadre caché, ni l'impression automatique.
+
 **Impression automatique** sur imprimante ticket 80 mm : brancher l'imprimante au PC de la cuisine
 comme imprimante par défaut, activer « Impression automatique » dans les Réglages du dashboard, et lancer Chrome ainsi
 pour qu'il imprime sans boîte de dialogue :

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { formatDayKey, formatTime, openStatus, serviceDay } from "@/lib/hours";
 import { eur } from "@/lib/money";
-import { refundDue, ticketNumber, type Order, type OrderStatus } from "@/lib/orders/types";
+import { canRefund, refundDue, ticketNumber, type Order, type OrderStatus } from "@/lib/orders/types";
 import { isPaused } from "@/lib/shop/state";
 import { CancelDialog } from "./CancelDialog";
 import { useDashboard } from "./DashboardShell";
@@ -86,14 +86,10 @@ export function OrdersBoard() {
                       {ticketNumber(o.number)} · {o.customer.name}
                     </strong>
                     <small>
-                      {eur(o.total)} · {o.status === "completed" ? "Récupérée" : o.refund?.status === "done" ? "Annulée et remboursée" : refundDue(o) ? "Annulée, à rembourser" : "Annulée"}
+                      {eur(o.total)} · {o.status === "completed" ? (o.refund?.status === "done" ? "Remboursée" : "Récupérée") : o.refund?.status === "done" ? "Annulée et remboursée" : refundDue(o) ? "Annulée, à rembourser" : "Annulée"}
                     </small>
                   </div>
-                  {o.status === "completed" && (
-                    <button type="button" className={s.linkBtn} onClick={() => setStatus(o, "ready")}>
-                      Remettre en « Prêtes »
-                    </button>
-                  )}
+                  <TicketMenu o={o} onBack={o.status === "completed" ? () => setStatus(o, "ready") : undefined} onCancel={canRefund(o) ? () => setCancelling(o) : undefined} />
                 </li>
               ))}
             </ul>
@@ -101,7 +97,7 @@ export function OrdersBoard() {
         </section>
       )}
 
-      {cancelling && <CancelDialog key={cancelling.id} order={cancelling} onClose={() => setCancelling(null)} />}
+      {cancelling && <CancelDialog key={cancelling.id} order={cancelling} refundOnly={cancelling.status === "completed" || cancelling.status === "cancelled"} onClose={() => setCancelling(null)} />}
     </>
   );
 }

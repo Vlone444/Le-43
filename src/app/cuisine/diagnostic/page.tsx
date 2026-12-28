@@ -7,7 +7,7 @@ import { isKitchenAuthed, kitchenConfigured } from "@/lib/kitchen-auth";
 import { mailConfigured, pingMail } from "@/lib/mail";
 import { getStore, storeKind } from "@/lib/orders/store";
 import { getPos } from "@/lib/pos";
-import { listDevices } from "@/lib/push/store";
+import { listDevices, missedLast } from "@/lib/push/store";
 import { pingSumUp, resolveMerchantCode, sumupMode } from "@/lib/sumup";
 
 type Check = { label: string; ok: boolean | "warn"; value: string; detail?: string };
@@ -37,6 +37,8 @@ export default async function DiagnosticPage() {
   const paidToday = all?.filter((o) => o.paidAt && serviceDay(new Date(o.paidAt)) === today && o.payment.provider === "sumup").length;
   const posFailed = all?.filter((o) => o.pos?.status === "failed").length ?? 0;
   const d1 = storeKind() === "d1";
+  const alerted = devices.filter((d) => d.sentAt);
+  const missed = alerted.filter((d) => missedLast(d)).length;
 
   const groups: { title: string; checks: Check[] }[] = [
     {
@@ -64,9 +66,13 @@ export default async function DiagnosticPage() {
         { label: "Accès au dashboard", ok: kitchenConfigured(), value: kitchenConfigured() ? "Protégé" : "Non configuré", detail: kitchenConfigured() ? undefined : "KITCHEN_PIN ou KITCHEN_SESSION_SECRET manque : les commandes réelles sont refusées." },
         {
           label: "Notifications de l'équipe",
-          ok: devices.length ? true : "warn",
+          ok: devices.length && (!missed || missed < alerted.length) ? true : "warn",
           value: devices.length ? `${devices.length} appareil${devices.length > 1 ? "s" : ""}` : "Aucun appareil",
-          detail: devices.length ? undefined : "À activer dans Réglages, sur chaque téléphone à prévenir.",
+          detail: !devices.length
+            ? "À activer dans Réglages, sur chaque téléphone à prévenir."
+            : missed
+              ? `${missed === alerted.length ? "Aucun appareil n'a" : `${missed} sur ${alerted.length} n'${missed > 1 ? "ont" : "a"} pas`} confirmé la dernière alerte. À vérifier dans Réglages › Tester la notification.`
+              : undefined,
         },
         {
           label: "Mails aux clients",

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { OrderAlarm } from "@/lib/alarm";
+import { isIOS } from "@/lib/device";
 import { formatTime, serviceDay } from "@/lib/hours";
 import { isPaused, OPEN_SHOP, resumeLabel, type ShopState } from "@/lib/shop/state";
 import { site } from "@/content/site";
@@ -160,7 +161,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         const fresh = data.orders.filter((o) => o.status === "paid" && !known.current!.has(o.id));
         if (fresh.length) {
           setFlash(fresh[fresh.length - 1]);
-          if (autoPrintRef.current) fresh.forEach((o, i) => window.setTimeout(() => printTicket(o), i * 1500));
+          if (autoPrintRef.current && !isIOS()) fresh.forEach((o, i) => window.setTimeout(() => printTicket(o), i * 1500));
         }
       }
       known.current = ids;
@@ -198,6 +199,12 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     document.title = fresh ? `(${fresh}) Nouvelle commande — Le 43` : "Dashboard — Le 43";
   }, [fresh, pathname]);
+
+  // Pastille sur l'icône de l'appli : posée par la notification, tenue à jour tant que le dashboard est ouvert
+  useEffect(() => {
+    if (!loaded) return;
+    (fresh ? navigator.setAppBadge?.(fresh) : navigator.clearAppBadge?.())?.catch(() => {});
+  }, [fresh, loaded]);
 
   const setStatus = useCallback(
     async (o: Order, status: OrderStatus) => {

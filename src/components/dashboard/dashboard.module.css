@@ -1151,6 +1151,7 @@ body:has(.app)::after {
 /* Le total du jour, d'abord et en grand */
 .total {
   text-align: center;
+  text-wrap: balance;
 }
 .app .total small {
   font-size: 15px;
@@ -1216,9 +1217,35 @@ body:has(.app)::after {
 .detailActions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 8px;
+  gap: 8px;
   padding-top: 14px;
   border-top: 1px solid var(--d-line);
+}
+.detailActions > * {
+  flex: 1 1 auto;
+}
+.app .refund {
+  background: #fdecee;
+  color: var(--d-red);
+}
+.app .refund:hover {
+  background: #fbdde1;
+}
+.app .historyHint {
+  margin: 24px 4px 12px;
+  text-align: center;
+  text-wrap: balance;
+}
+.historyHint + .historyList {
+  margin-top: 0;
+}
+/* Le menu « ⋯ » d'une commande terminée s'ouvre depuis la droite et dépasse de la liste */
+.done .group {
+  overflow: visible;
+}
+.done .menu {
+  right: 0;
+  left: auto;
 }
 .app .dialog {
   width: min(420px, calc(100% - 32px));

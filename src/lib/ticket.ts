@@ -1,9 +1,11 @@
 /** Ticket de cuisine au format imprimante thermique 80 mm. */
 import { site } from "@/content/site";
+import { isIOS } from "@/lib/device";
 import { esc } from "@/lib/html";
 import { formatTime } from "@/lib/hours";
 import { eur } from "@/lib/money";
 import { ticketNumber, type Order } from "@/lib/orders/types";
+import { ticketPdf } from "@/lib/ticket-pdf";
 
 export function ticketHtml(o: Order) {
   const lines = o.lines
@@ -30,8 +32,28 @@ ${o.note ? `<div class="note">NOTE : ${esc(o.note)}</div>` : ""}
 </body></html>`;
 }
 
-/** Imprime via une iframe cachée (en mode kiosque Chrome --kiosk-printing : sans boîte de dialogue). */
+/**
+ * Imprime un ticket. Sur iPhone et iPad, une page ne peut pas lancer l'impression d'un cadre caché (ni rien imprimer
+ * depuis l'écran d'accueil) : le ticket part en PDF dans le menu de partage, où se trouve « Imprimer ».
+ * À appeler directement dans l'appui sur le bouton : Apple refuse le partage sinon.
+ */
 export function printTicket(o: Order) {
+  if (isIOS()) void shareTicket(o);
+  else printFrame(o);
+}
+
+async function shareTicket(o: Order) {
+  const files = [new File([ticketPdf(o)], `ticket-${o.number ?? "43"}.pdf`, { type: "application/pdf" })];
+  try {
+    if (!navigator.canShare?.({ files })) throw new Error("partage indisponible");
+    await navigator.share({ files });
+  } catch (e) {
+    if ((e as Error).name !== "AbortError") alert("Cet appareil ne peut pas imprimer le ticket. Mets l'iPhone à jour, ou imprime depuis un ordinateur ou une tablette Android.");
+  }
+}
+
+/** Ordinateur et Android : iframe cachée (en mode kiosque Chrome --kiosk-printing, sans boîte de dialogue). */
+function printFrame(o: Order) {
   const frame = document.createElement("iframe");
   frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
   document.body.appendChild(frame);

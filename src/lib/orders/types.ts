@@ -58,6 +58,9 @@ export const isRealPayment = (o: Order) => !!o.paidAt && !o.test && o.payment.pr
 /** Annulée alors que le client a payé, et pas encore remboursée */
 export const refundDue = (o: Order) => o.status === "cancelled" && isRealPayment(o) && o.refund?.status !== "done";
 
+/** Payée en vrai et pas encore remboursée, où qu'elle en soit */
+export const canRefund = (o: Order) => isRealPayment(o) && o.refund?.status !== "done";
+
 /** Ce qu'on renvoie au client (page de suivi) : pas de téléphone ni d'email. */
 export type PublicOrder = Pick<Order, "id" | "number" | "status" | "pickup" | "lines" | "total" | "createdAt" | "paidAt" | "readyAt"> & {
   firstName: string;

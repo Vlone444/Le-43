@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { addDays, formatDayKey, formatTime, serviceDay } from "@/lib/hours";
 import { eur } from "@/lib/money";
-import { isRealPayment, refundDue, ticketNumber, type Order } from "@/lib/orders/types";
+import { canRefund, refundDue, ticketNumber, type Order } from "@/lib/orders/types";
 import { printTicket } from "@/lib/ticket";
 import { CancelDialog } from "./CancelDialog";
 import { useDashboard } from "./DashboardShell";
@@ -101,18 +101,21 @@ export function History() {
       )}
       {shown &&
         (shown.orders.length ? (
-          <ul className={`${s.group} ${s.historyList}`}>
-            {shown.orders.map((o) => (
-              <Row
-                key={o.id}
-                o={o}
-                onChange={() => {
-                  load();
-                  reload();
-                }}
-              />
-            ))}
-          </ul>
+          <>
+            <p className={`${s.foot} ${s.historyHint}`}>Touche une commande pour la voir, l&apos;imprimer ou la rembourser.</p>
+            <ul className={`${s.group} ${s.historyList}`}>
+              {shown.orders.map((o) => (
+                <Row
+                  key={o.id}
+                  o={o}
+                  onChange={() => {
+                    load();
+                    reload();
+                  }}
+                />
+              ))}
+            </ul>
+          </>
         ) : (
           <p className={`${s.empty} ${s.historyList}`}>Aucune commande payée ce jour-là.</p>
         ))}
@@ -126,7 +129,8 @@ function Row({ o, onChange }: { o: Order; onChange: () => void }) {
   const [refunding, setRefunding] = useState(false);
   const [busy, setBusy] = useState(false);
   const due = refundDue(o);
-  const canRefund = isRealPayment(o) && o.refund?.status !== "done" && (o.status === "completed" || o.status === "cancelled");
+  // Encore en cuisine : rembourser l'annule aussi
+  const inProgress = o.status === "paid" || o.status === "preparing" || o.status === "ready";
   const state = o.refund?.status === "done" ? (o.status === "cancelled" ? "Annulée et remboursée" : "Remboursée") : due ? "À rembourser" : STATUS[o.status];
 
   const markDone = async () => {
@@ -177,14 +181,17 @@ function Row({ o, onChange }: { o: Order; onChange: () => void }) {
               {o.payment.transactionCode && ` · SumUp ${o.payment.transactionCode}`}
             </small>
           </p>
+          {o.payment.provider === "mock" && <p><small>Commande d&apos;essai : aucun argent encaissé, rien à rembourser.</small></p>}
           {o.refund?.status === "failed" && <p className={s.red}>{o.refund.error}</p>}
           <div className={s.detailActions}>
-            <button type="button" className={s.linkBtn} onClick={() => printTicket(o)}>
+            <button type="button" className={s.secondary} onClick={() => printTicket(o)}>
+              <Icon name="print" />
               Imprimer
             </button>
-            {canRefund && (
-              <button type="button" className={`${s.linkBtn} ${s.red}`} disabled={busy} onClick={() => setRefunding(true)}>
-                {o.refund ? "Réessayer le remboursement" : "Rembourser"}
+            {canRefund(o) && (
+              <button type="button" className={`${s.secondary} ${s.refund}`} disabled={busy} onClick={() => setRefunding(true)}>
+                <Icon name="back" />
+                {inProgress ? "Annuler et rembourser" : o.refund ? "Réessayer le remboursement" : `Rembourser ${eur(o.total)}`}
               </button>
             )}
             {due && (
@@ -195,7 +202,7 @@ function Row({ o, onChange }: { o: Order; onChange: () => void }) {
           </div>
         </div>
       )}
-      {refunding && <CancelDialog order={o} refundOnly onClose={() => setRefunding(false)} onDone={onChange} />}
+      {refunding && <CancelDialog order={o} refundOnly={!inProgress} onClose={() => setRefunding(false)} onDone={onChange} />}
     </li>
   );
 }

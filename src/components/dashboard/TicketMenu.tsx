@@ -1,13 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ticketNumber, type Order } from "@/lib/orders/types";
+import { isRealPayment, ticketNumber, type Order } from "@/lib/orders/types";
 import { printTicket } from "@/lib/ticket";
 import { Icon } from "./icons";
 import s from "./dashboard.module.css";
 
-/** Bouton « ⋯ » d'un ticket : appeler, imprimer, revenir en arrière, annuler. Le ticket ne garde que l'étape suivante. */
-export function TicketMenu({ o, onBack, onCancel }: { o: Order; onBack?: () => void; onCancel: () => void }) {
+/**
+ * Bouton « ⋯ » d'une commande : appeler, imprimer, revenir en arrière, annuler et rembourser.
+ * Le ticket lui-même ne garde que l'étape suivante. `onCancel` absent : plus rien à annuler ni à rembourser.
+ */
+export function TicketMenu({ o, onBack, onCancel }: { o: Order; onBack?: () => void; onCancel?: () => void }) {
+  const done = o.status === "completed" || o.status === "cancelled";
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -52,13 +56,15 @@ export function TicketMenu({ o, onBack, onCancel }: { o: Order; onBack?: () => v
           {onBack && (
             <button type="button" onClick={pick(onBack)}>
               <Icon name="back" />
-              Remettre en préparation
+              {done ? "Remettre en « Prêtes »" : "Remettre en préparation"}
             </button>
           )}
-          <button type="button" className={s.red} onClick={pick(onCancel)}>
-            <Icon name="close" />
-            Annuler la commande
-          </button>
+          {onCancel && (
+            <button type="button" className={s.red} onClick={pick(onCancel)}>
+              <Icon name="close" />
+              {done ? "Rembourser le client" : isRealPayment(o) ? "Annuler et rembourser" : "Annuler la commande"}
+            </button>
+          )}
         </div>
       )}
     </div>
