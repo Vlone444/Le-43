@@ -22,7 +22,7 @@ export type ShopAction =
   | { action: "pause"; for: "30" | "60" | "tomorrow" }
   | { action: "resume" }
   | { action: "close" | "reopen"; day: string }
-  | { action: "stock"; key: string; out: boolean };
+  | { action: "stock"; keys: string[]; out: boolean };
 
 type Dashboard = {
   orders: Order[];
@@ -77,7 +77,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const [now, setNow] = useState(() => Date.now());
   const [soundOn, setSoundOn] = useState(true);
   const [autoPrint, setAutoPrint] = useState(false);
-  const [unlocked, setUnlocked] = useState(true); // évite un clignotement : vérifié au montage
+  const [audible, setAudible] = useState(true); // évite un clignotement : vérifié au montage
+  /** Fenêtre « Activer le son » à l'ouverture : un appui la ferme toujours, que le son démarre ou non */
+  const [askSound, setAskSound] = useState(false);
   const [flash, setFlash] = useState<Order | null>(null);
   const alarm = useRef<OrderAlarm | null>(null);
   const known = useRef<Set<string> | null>(null);
@@ -89,48 +91,57 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     autoPrintRef.current = autoPrint;
   }, [autoPrint]);
 
-  const unlock = useCallback(async () => {
-    const ok = await alarm.current?.unlock().catch(() => false);
-    setUnlocked(!!ok);
-  }, []);
-
   useEffect(() => {
-    alarm.current = new OrderAlarm();
+    const a = new OrderAlarm(setAudible);
+    alarm.current = a;
+    let wanted = true;
     try {
       setAutoPrint(localStorage.getItem("le43-autoprint") === "1");
-      setSoundOn(localStorage.getItem("le43-sound") !== "0");
+      wanted = localStorage.getItem("le43-sound") !== "0";
+      setSoundOn(wanted);
     } catch {}
     // Les navigateurs exigent un geste avant de jouer un son : la saisie du code en est un ;
     // sinon (page rouverte, session gardée) n'importe quel appui sur l'écran suffit.
-    if (navigator.userActivation?.hasBeenActive) unlock();
-    else setUnlocked(false);
+    if (navigator.userActivation?.hasBeenActive) a.unlock().then((ok) => alarm.current === a && !ok && wanted && setAskSound(true));
+    else {
+      setAudible(false);
+      setAskSound(wanted);
+    }
     const onTouch = () => {
-      if (!alarm.current?.unlocked) unlock();
+      if (!a.audible) a.unlock();
     };
+    const onVisible = () => document.visibilityState === "visible" && a.wake();
     window.addEventListener("click", onTouch);
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       window.removeEventListener("click", onTouch);
-      alarm.current?.stop();
+      document.removeEventListener("visibilitychange", onVisible);
+      alarm.current = null;
+      a.dispose();
     };
-  }, [unlock]);
+  }, []);
 
-  // Écran toujours allumé (tablette en cuisine)
+  // Écran toujours allumé (tablette en cuisine) ; redemandé après l'appui, certains navigateurs l'exigent
   useEffect(() => {
-    if (!unlocked || !("wakeLock" in navigator)) return;
+    if (!("wakeLock" in navigator)) return;
     let lock: WakeLockSentinel | null = null;
+    let done = false;
     const req = async () => {
       try {
-        lock = await navigator.wakeLock.request("screen");
+        const l = await navigator.wakeLock.request("screen");
+        if (done) l.release().catch(() => {});
+        else lock = l;
       } catch {}
     };
     req();
     const onVis = () => document.visibilityState === "visible" && req();
     document.addEventListener("visibilitychange", onVis);
     return () => {
+      done = true;
       document.removeEventListener("visibilitychange", onVis);
       lock?.release().catch(() => {});
     };
-  }, [unlocked]);
+  }, [askSound]);
 
   const poll = useCallback(async () => {
     const edits = shopEdits.current;
@@ -180,9 +191,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const a = alarm.current;
     if (!a) return;
-    if (fresh && soundOn && unlocked) a.start();
+    if (fresh && soundOn && audible) a.start();
     else a.stop();
-  }, [fresh, soundOn, unlocked]);
+  }, [fresh, soundOn, audible]);
 
   useEffect(() => {
     document.title = fresh ? `(${fresh}) Nouvelle commande — Le 43` : "Dashboard — Le 43";
@@ -206,7 +217,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     async (a: ShopAction) => {
       shopEdits.current++;
       // Interrupteur : il bouge tout de suite, puis l'état enregistré fait foi
-      if (a.action === "stock") setShopState((p) => ({ ...p, out: a.out ? [...p.out, a.key] : p.out.filter((k) => k !== a.key) }));
+      if (a.action === "stock") setShopState((p) => ({ ...p, out: a.out ? [...new Set([...p.out, ...a.keys])] : p.out.filter((k) => !a.keys.includes(k)) }));
       let error: string | null = null;
       try {
         const res = await fetch("/api/kitchen/shop", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(a) });
@@ -244,7 +255,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         store("le43-autoprint", !autoPrint);
         setAutoPrint(!autoPrint);
       },
-      testAlarm: () => unlock().then(() => alarm.current?.ring()),
+      testAlarm: () => alarm.current?.unlock().then(() => alarm.current?.ring()),
       setStatus,
       shop,
       setShop,
@@ -256,7 +267,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         router.refresh();
       },
     };
-  }, [orders, loaded, online, now, soundOn, autoPrint, unlock, setStatus, shop, setShop, poll, push, router]);
+  }, [orders, loaded, online, now, soundOn, autoPrint, setStatus, shop, setShop, poll, push, router]);
 
   const paused = isPaused(shop, new Date(now));
   const due = orders.filter(refundDue);
@@ -305,6 +316,14 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 </button>
               </p>
             )}
+            {soundOn && !audible && !askSound && (
+              <p className={s.notice}>
+                Le son ne démarre pas : les nouvelles commandes ne sonneront pas ici.
+                <button type="button" onClick={() => alarm.current?.unlock().then((ok) => ok && alarm.current?.ring())}>
+                  Réessayer
+                </button>
+              </p>
+            )}
             {paused && pathname !== "/cuisine/diagnostic" && (
               <p className={`${s.notice} ${s.noticeWarn}`}>
                 Commandes en pause, reprise {resumeLabel(shop.pausedUntil!, new Date(now))}.
@@ -327,8 +346,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         </div>
       </div>
 
-      {!unlocked && (
-        <button type="button" className={s.overlay} onClick={unlock}>
+      {/* L'appui remonte jusqu'à `window`, où il démarre le son */}
+      {askSound && (
+        <button type="button" className={s.overlay} onClick={() => setAskSound(false)}>
           <span className={s.sheet}>
             <span className={s.sheetIcon}>
               <Icon name="bell" size={32} />

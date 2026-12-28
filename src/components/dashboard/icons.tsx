@@ -14,6 +14,7 @@ const PATHS = {
   phone: "M5 3h4l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2Z",
   back: "M9 7l-5 5 5 5M4 12h11a5 5 0 0 1 0 10",
   chevron: "M9 6l6 6-6 6",
+  check: "M5 12.5l4.5 4.5L19 7.5",
   delete: "M9 5h11v14H9l-6-7 6-7ZM12 9.5l5 5M17 9.5l-5 5",
 } as const;
 

@@ -56,23 +56,31 @@ export async function getShop(): Promise<ShopState> {
 }
 
 /** Enregistre un réglage ; `null` l'efface. */
-export async function setShopValue(key: string, value: string | null) {
+export const setShopValue = (key: string, value: string | null) => setValues([key], value);
+
+/** Coupe ou remet en vente plusieurs articles d'un coup : tous, ou aucun si l'enregistrement échoue. */
+export const setStock = (keys: string[], out: boolean) => setValues(keys.map((k) => `out:${k}`), out ? "1" : null);
+
+async function setValues(keys: string[], value: string | null) {
   const d1 = await db();
   if (!d1) {
     const run = queue.then(async () => {
       const rows = await readRows();
-      if (value === null) delete rows[key];
-      else rows[key] = value;
+      for (const key of keys)
+        if (value === null) delete rows[key];
+        else rows[key] = value;
       await fs.mkdir(dataDir(), { recursive: true });
       await fs.writeFile(file(), JSON.stringify(rows, null, 1), "utf8");
     });
     queue = run.catch(() => undefined);
     return run;
   }
-  if (value === null) await d1.prepare("DELETE FROM shop_settings WHERE key = ?").bind(key).run();
+  // Une seule requête pour toute la liste (json_each) : D1 l'applique en entier ou pas du tout
+  const list = JSON.stringify(keys);
+  if (value === null) await d1.prepare("DELETE FROM shop_settings WHERE key IN (SELECT value FROM json_each(?))").bind(list).run();
   else
     await d1
-      .prepare("INSERT INTO shop_settings (key, value, updated_at) VALUES (?1, ?2, ?3) ON CONFLICT (key) DO UPDATE SET value = ?2, updated_at = ?3")
-      .bind(key, value, new Date().toISOString())
+      .prepare("INSERT INTO shop_settings (key, value, updated_at) SELECT value, ?2, ?3 FROM json_each(?1) WHERE true ON CONFLICT (key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at")
+      .bind(list, value, new Date().toISOString())
       .run();
 }

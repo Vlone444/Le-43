@@ -2,6 +2,7 @@
  * État du restaurant réglé depuis le dashboard : pause des commandes, jours de fermeture, ruptures.
  * Fichier partagé entre le navigateur (affichage) et le serveur (qui refait toujours la vérification).
  */
+import { ingredients, ingredientsByKey } from "@/content/ingredients";
 import { products, productsById, type OptionChoice, type OptionGroup, type Product } from "@/content/menu";
 import { formatTime, serviceDay } from "@/lib/hours";
 import { isGroupVisible, type Selections } from "@/lib/pricing";
@@ -11,7 +12,10 @@ export type ShopState = {
   pausedUntil: string | null;
   /** Fermetures exceptionnelles, ex. « 2026-12-31 » (le service du soir compte jusqu'à la fermeture de la nuit) */
   closedDays: string[];
-  /** Ruptures : « p:<produit> » ou « c:<choix> » (une boisson, un supplément, une sauce… partout où il est proposé) */
+  /**
+   * Ruptures : « p:<produit> », « c:<choix> » (une boisson, un supplément, une sauce… partout où il est proposé)
+   * ou « i:<ingrédient> » (seulement dans des recettes : sert au dashboard à proposer de couper les plats)
+   */
   out: string[];
 };
 
@@ -89,9 +93,21 @@ export function soldOutLabel(p: Product, selections: Selections, out: OutSet): s
   return null;
 }
 
+/* ─── Plats qui contiennent un ingrédient ─────────────── */
+
+/** Plats de la carte dont la recette contient cet ingrédient */
+export function dishesWith(key: string): Product[] {
+  return (ingredientsByKey.get(key)?.dishes ?? []).flatMap((id) => productsById.get(id) ?? []).filter((p) => !p.unavailable);
+}
+
+/** Ce qui manque encore à un plat, à part `except` (« Bacon de bœuf ») */
+export function missingIngredients(p: Product, out: OutSet, except: string): string[] {
+  return ingredients.filter((i) => i.key !== except && out.has(i.key) && i.dishes.includes(p.id)).map((i) => i.label);
+}
+
 /* ─── Liste des interrupteurs du dashboard ────────────── */
 
-export type StockItem = { key: string; label: string; detail?: string };
+export type StockItem = { key: string; label: string };
 export type StockGroup = { title: string; items: StockItem[] };
 
 const PRODUCT_GROUPS: [Product["category"], string][] = [
@@ -112,16 +128,21 @@ export const stockGroups: StockGroup[] = (() => {
         for (const c of g.choices) {
           if (seen.has(c.id) || choiceProduct(g, c)) continue;
           seen.add(c.id);
-          items.push({ key: `c:${c.id}`, label: c.label });
+          items.push({ key: `c:${c.id}`, label: ingredientsByKey.get(`c:${c.id}`)?.label ?? c.label });
         }
       }
     return items;
   };
   const drinks = products.filter((p) => p.category === "boissons").map((d) => ({ title: d.name, items: choices((p) => p.id === d.id) }));
+  // Ingrédients qui ne sont vendus en option nulle part
+  const recipeOnly = (sauce: boolean) => ingredients.filter((i) => i.key.startsWith("i:") && !!i.sauce === sauce).map(({ key, label }) => ({ key, label }));
+  const byName = (a: StockItem, b: StockItem) => a.label.localeCompare(b.label, "fr");
+  const sauces = [...choices((_, g) => g.id.startsWith("sauce")), ...recipeOnly(true)].sort(byName);
+  const marinades = choices((_, g) => g.id === "marinade");
   const rest = [
-    { title: "Sauces", items: choices((_, g) => g.id.startsWith("sauce")) },
-    { title: "Marinades", items: choices((_, g) => g.id === "marinade") },
-    { title: "Suppléments", items: choices((_, g) => g.id === "supplements") },
+    { title: "Ingrédients et suppléments", items: [...choices((_, g) => g.id === "supplements"), ...recipeOnly(false)].sort(byName) },
+    { title: "Sauces", items: sauces },
+    { title: "Marinades", items: marinades },
   ];
   return [
     ...PRODUCT_GROUPS.map(([id, title]) => ({

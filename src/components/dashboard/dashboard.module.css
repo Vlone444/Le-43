@@ -1253,6 +1253,62 @@ body:has(.app)::after {
   flex: 1 1 auto;
   white-space: nowrap;
 }
+
+/* ─── Ingrédient coupé : plats à couper aussi ─────────── */
+.app .cellMore {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 20px 6px;
+  color: var(--d-text-2);
+  font-size: 14px;
+  font-weight: 500;
+  text-align: left;
+}
+.app .stockDialog {
+  padding-bottom: 20px;
+}
+.stockDialog[open] {
+  display: flex;
+  flex-direction: column;
+  max-height: min(680px, calc(100dvh - 32px));
+}
+.app .picks {
+  flex: 1;
+  min-height: 0;
+  margin: 12px -10px 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.app .pick {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 50px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  text-align: left;
+}
+.tick {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 2px #c9c9cf;
+  color: transparent;
+  transition: background 0.15s;
+}
+[aria-checked="true"] > .tick {
+  background: var(--d-ink);
+  box-shadow: none;
+  color: #fff;
+}
 @media (prefers-reduced-motion: reduce) {
   .ticket,
   .menu,
