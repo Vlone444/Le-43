@@ -37,7 +37,7 @@ export default async function DiagnosticPage() {
   const paidToday = all?.filter((o) => o.paidAt && serviceDay(new Date(o.paidAt)) === today && o.payment.provider === "sumup").length;
   const posFailed = all?.filter((o) => o.pos?.status === "failed").length ?? 0;
   const d1 = storeKind() === "d1";
-  const alerted = devices.filter((d) => d.sentAt);
+  const alerted = devices.filter((d) => d.sentAt && d.seenAt);
   const missed = alerted.filter((d) => missedLast(d)).length;
 
   const groups: { title: string; checks: Check[] }[] = [

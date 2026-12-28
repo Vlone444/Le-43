@@ -55,7 +55,7 @@ Sur chaque téléphone, tablette ou PC à prévenir :
 
 L'alerte arrive même dashboard fermé. *Se déconnecter* la coupe sur l'appareil. Téléphone perdu : changer `KITCHEN_SESSION_SECRET` coupe tous les appareils, chacun réactive ensuite les siennes.
 
-Chaque appareil confirme la réception. Si aucun ne confirme dans les 10 secondes et que `NTFY_TOPIC` existe, l'alerte part aussi par ntfy (secours). Un appareil qui n'a pas confirmé la dernière alerte recrée son lien à la prochaine ouverture du dashboard. Une seule icône « Le 43 » par téléphone : chaque ajout à l'écran d'accueil compte comme un nouvel appareil.
+Les appareils qui le peuvent confirment la réception (un iPhone affiche souvent l'alerte sans confirmer). Si aucun ne confirme dans les 10 secondes et que `NTFY_TOPIC` existe, l'alerte part aussi par ntfy (secours) : elle peut donc arriver deux fois. Un appareil qui confirmait et ne le fait plus recrée son lien à la prochaine ouverture du dashboard. Une seule icône « Le 43 » par téléphone : chaque ajout à l'écran d'accueil compte comme un nouvel appareil.
 
 **Essayer sans payer** : onglet **Diagnostic** → **Simuler une commande (gratuit)**.
 

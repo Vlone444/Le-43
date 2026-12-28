@@ -5,8 +5,8 @@ import { isIOS } from "@/lib/device";
 
 /** « install » : iPhone / iPad, où les notifications n'existent que depuis l'icône de l'écran d'accueil. */
 export type PushState = "checking" | "unsupported" | "install" | "blocked" | "off" | "on";
-/** Essai sur cet appareil : envoyé, reçu, ou sans réponse (le lien vient alors d'être recréé). */
-export type PushTest = "sending" | "received" | "lost" | null;
+/** Essai : en cours, confirmé, parti sans confirmation (normal sur iPhone), ou perdu (le lien vient d'être recréé). */
+export type PushTest = "sending" | "received" | "sent" | "lost" | null;
 
 type Saved = { seenAt: string | null; missed: boolean; now: string };
 
@@ -109,10 +109,11 @@ export function usePush() {
         await wait(3_000);
         const saved = await subscribe().catch(() => null); // hors ligne un instant : on réessaie
         if (saved?.seenAt && saved.seenAt > since) return setTest("received");
-        if (saved && Date.now() - started > 30_000) break;
+        if (!saved || Date.now() - started < 30_000) continue;
+        if (!saved.missed) return setTest("sent");
+        await subscribe({ renew: true });
+        return setTest("lost");
       }
-      await subscribe({ renew: true });
-      setTest("lost");
     } catch (e) {
       setTest(null);
       setError(`Essai impossible : ${(e as Error).message}`);

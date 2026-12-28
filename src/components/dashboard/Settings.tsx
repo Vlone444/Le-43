@@ -17,6 +17,7 @@ const PUSH_HELP: Record<Exclude<PushState, "on" | "off">, string> = {
 const TEST_RESULT: Record<NonNullable<PushTest>, string> = {
   sending: "Elle arrive dans une dizaine de secondes.",
   received: "Cet appareil l'a bien reçue. Rien vu à l'écran ? Regarde le mode Ne pas déranger, puis Réglages du téléphone › Notifications › Le 43.",
+  sent: "L'essai est parti. Rien vu à l'écran ? Regarde le mode Ne pas déranger, puis Réglages du téléphone › Notifications › Le 43. Sinon, coupe et réactive les notifications ici.",
   lost: "Cet appareil n'a pas répondu. Le lien vient d'être recréé : refais l'essai.",
 };
 

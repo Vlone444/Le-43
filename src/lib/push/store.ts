@@ -19,8 +19,12 @@ export type PushDevice = {
 /** Délai laissé à un appareil pour confirmer une alerte */
 const CONFIRM_MS = 20_000;
 
-/** Une alerte acceptée par Apple ou Google mais jamais arrivée : le lien avec l'appareil est sans doute mort. */
-export const missedLast = (d: PushDevice, now = Date.now()) => !!d.sentAt && (d.seenAt ?? "") < d.sentAt && now - new Date(d.sentAt).getTime() > CONFIRM_MS;
+/**
+ * Une alerte acceptée par Apple ou Google mais jamais confirmée : le lien avec l'appareil est sans doute mort.
+ * Ne juge que les appareils qui ont déjà confirmé une fois : un iPhone peut afficher l'alerte lui-même sans jamais
+ * lancer push-sw.js, et son silence ne prouve alors rien.
+ */
+export const missedLast = (d: PushDevice, now = Date.now()) => !!d.sentAt && !!d.seenAt && d.seenAt < d.sentAt && now - new Date(d.sentAt).getTime() > CONFIRM_MS;
 
 export const MAX_DEVICES = 30;
 
