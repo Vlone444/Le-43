@@ -38,10 +38,10 @@ Pour ce test réel, l'onglet **Diagnostic** a un bouton **Tester un vrai paiemen
 
 ## 3 bis. Au quotidien
 
-- **Rush ou fermeture anticipée** : onglet *Commandes* → **Mettre en pause** (30 min, 1 h ou jusqu'à demain 5 h). Un client déjà sur la page de paiement SumUp peut encore finir de payer.
-- **Rupture** : onglet *Stock*, éteindre le produit, la boisson, la sauce ou le supplément. Il reste « Épuisé » sur le site jusqu'à ce qu'on le rallume.
+- **Rush ou fermeture anticipée** : onglet *Diagnostic*, tout en bas → **Mettre les commandes en pause** (30 min, 1 h ou jusqu'à demain 5 h). Un bandeau le rappelle sur tous les onglets, avec *Reprendre*. Un client déjà sur la page de paiement SumUp peut encore finir de payer.
+- **Rupture** : onglet *Stock*, éteindre le produit, la boisson, la sauce ou le supplément. Il reste « Épuisé » sur le site jusqu'à ce qu'on le rallume. Couper un supplément ne coupe pas les plats qui en contiennent.
 - **Jour férié, congés** : onglet *Réglages* → *Jours de fermeture exceptionnelle*. Les commandes déjà payées pour ce jour ne sont pas annulées toutes seules.
-- **Annuler** : le bouton du ticket annule et rembourse. Toute personne qui a le code du dashboard peut rembourser : le choisir long et le changer si quelqu'un part.
+- **Annuler** : bouton « ⋯ » du ticket → *Annuler la commande*, qui rembourse aussi le client. Toute personne qui a le code du dashboard peut rembourser : le choisir long et le changer si quelqu'un part.
 
 ## 3 ter. Notifications de l'équipe
 

@@ -7,14 +7,14 @@ const PATHS = {
   bellOff: "M8.5 4.2A6 6 0 0 1 18 9c0 2.2.4 3.8.9 5M6.3 7.3C6.1 7.8 6 8.4 6 9c0 6-2.5 7-2.5 7H16M10 20a2.2 2.2 0 0 0 4 0M3 3l18 18",
   stock: "M4 8l8-4 8 4v8l-8 4-8-4V8ZM4 8l8 4 8-4M12 12v8",
   history: "M4 12a8 8 0 1 0 2.6-5.9M4 4v4h4M12 8v4l3 2",
-  pause: "M9 6v12M15 6v12",
+  more: "M5.5 12h.01M12 12h.01M18.5 12h.01",
+  close: "M6.5 6.5l11 11M17.5 6.5l-11 11",
   back2: "M15 6l-6 6 6 6",
   print: "M7 9V3h10v6M7 18H4v-8h16v8h-3M7 14h10v7H7z",
   phone: "M5 3h4l2 5-2.5 1.5a12 12 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2Z",
   back: "M9 7l-5 5 5 5M4 12h11a5 5 0 0 1 0 10",
   chevron: "M9 6l6 6-6 6",
   delete: "M9 5h11v14H9l-6-7 6-7ZM12 9.5l5 5M17 9.5l-5 5",
-  exit: "M10 4H5v16h5M15 8l4 4-4 4M19 12H9",
 } as const;
 
 export function Icon({ name, size = 20 }: { name: keyof typeof PATHS; size?: number }) {

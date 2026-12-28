@@ -51,11 +51,11 @@ Autres commandes : `npm run build` (build de production), `npm start` (serveur d
 | `/commander` | Toute la carte sur une seule page : titre « La carte », sous-titre « Envie d'être livré ? » avec les boutons Uber Eats et Deliveroo (logos simple-icons, CC0, `src/components/neon/DeliveryLogos.tsx`), « En vedette » (les articles mis en avant sur Uber Eats, même ordre, avec les 3 plus aimés ; les menus ouvrent le burger avec la formule menu cochée, `FEATURED` dans `menu.ts`), puis vignettes de catégories collées sous l'en-tête et une section par catégorie (`smash-burgers`, `panuozzo`, `pizzas`, `salades`, `accompagnements-desserts`, `boissons`, liens `/commander#<catégorie>`). Sous-titres par `section` ; pour les pizzas (`sideBySide`), base tomate à gauche et base crème fraîche à droite. « En vedette » se fait glisser à la souris (avec élan) sur ordinateur. Sur ordinateur, quand la barre du haut s'efface, les vignettes de catégories se collent tout en haut (pas de boutons flottants sur cette page) et le panier devient une pastille en bas à droite. Cartes claires (grande photo détourée, nom, prix, bouton +) ; fiche produit avec description et options (formule menu au prix de chaque menu, boisson 33 cl, suppléments, sauce), panier. Le bouton + ajoute directement un produit sans option, sinon ouvre la fiche. `?produit=<id>` ouvre la fiche, `&formule=menu` coche le menu. Les anciennes adresses `/commander/<catégorie>` renvoient vers la section |
 | `/commander/paiement` | Coordonnées, heure de retrait (dès que possible ou créneau), paiement SumUp |
 | `/commande/[id]` | Commande reçue + suivi en direct (reçue → en préparation → prête), en style clair comme le panier |
-| `/cuisine` | Dashboard protégé par code (lien « Dashboard » en bas du site) : commandes, alarme, impression, pause, annulation avec remboursement |
+| `/cuisine` | Dashboard protégé par code (lien « Dashboard » en bas du site) : commandes, alarme, impression, annulation avec remboursement (les actions rares sont dans le menu « ⋯ » du ticket) |
 | `/cuisine/stock` | Dashboard : un interrupteur par produit, boisson, sauce, marinade et supplément |
 | `/cuisine/historique` | Dashboard : commandes et total encaissé jour par jour (60 jours), remboursements |
 | `/cuisine/reglages` | Dashboard : jours de fermeture exceptionnelle, son, impression automatique, notifications, déconnexion |
-| `/cuisine/diagnostic` | Dashboard : état de SumUp, des alertes et du stockage |
+| `/cuisine/diagnostic` | Dashboard : état de SumUp, des alertes et du stockage, essais, et tout en bas la pause des commandes |
 | `/mentions-legales`, `/cgv`, `/confidentialite` | Modèles à compléter |
 
 ## Ce qu'il reste à fournir ou confirmer

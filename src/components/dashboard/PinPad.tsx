@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { site } from "@/content/site";
 import { Icon } from "./icons";
 import s from "./dashboard.module.css";
 
@@ -50,8 +51,8 @@ export function PinPad() {
   return (
     <main className={s.login}>
       <div className={s.loginBox}>
-        <h1>Dashboard</h1>
-        <p className={s.sub}>Saisis le code d&apos;accès du restaurant.</p>
+        <img src={site.media.logo} alt="Le 43" width={360} height={311} />
+        <h1>Code d&apos;accès</h1>
         <div className={s.dots} role="img" aria-label={`${pin.length} chiffres saisis`}>
           {Array.from({ length: Math.max(4, pin.length) }, (_, i) => (
             <span key={i} className={i < pin.length ? s.dotOn : ""} />

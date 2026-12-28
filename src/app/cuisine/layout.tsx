@@ -11,7 +11,10 @@ export const metadata: Metadata = {
   manifest: "/dashboard.webmanifest",
   appleWebApp: { capable: true, title: "Le 43" },
 };
-export const viewport: Viewport = { themeColor: "#f5f5f7", viewportFit: "cover" };
+/** Barre du téléphone : noire sur le code d'accès, claire une fois entré */
+export async function generateViewport(): Promise<Viewport> {
+  return { themeColor: (await isKitchenAuthed()) ? "#f6f6f7" : "#131315", viewportFit: "cover" };
+}
 export const dynamic = "force-dynamic";
 
 /**

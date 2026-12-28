@@ -6,6 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { OrderAlarm } from "@/lib/alarm";
 import { formatTime, serviceDay } from "@/lib/hours";
 import { isPaused, OPEN_SHOP, resumeLabel, type ShopState } from "@/lib/shop/state";
+import { site } from "@/content/site";
 import { eur } from "@/lib/money";
 import { refundDue, ticketNumber, type Order, type OrderStatus } from "@/lib/orders/types";
 import { printTicket } from "@/lib/ticket";
@@ -262,70 +263,75 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
   return (
     <Ctx.Provider value={value}>
-      <header className={s.bar}>
-        <Link href="/" className={s.home} aria-label="Retour au site du 43">
-          Le 43
-        </Link>
-        <nav className={s.tabs} aria-label="Dashboard">
-          {TABS.map((t) => (
-            <Link key={t.href} href={t.href} className={s.tab} aria-current={pathname === t.href ? "page" : undefined}>
-              <Icon name={t.icon} />
-              <span>{t.label}</span>
-              {t.href === "/cuisine" && fresh > 0 && (
-                <em className={s.badge} aria-label={`${fresh} nouvelle(s)`}>
-                  {fresh}
-                </em>
-              )}
-            </Link>
-          ))}
-        </nav>
-        <div className={s.status}>
-          {mode === "mock" && <span className={s.mock}>Simulation</span>}
-          <span className={online ? s.netOn : s.netOff} role="status">
-            {online ? "Connecté" : "Hors ligne"}
-          </span>
-          <time className={s.clock} suppressHydrationWarning>
-            {formatTime(new Date(now))}
-          </time>
-          <button type="button" className={`${s.iconBtn} ${soundOn ? "" : s.muted}`} onClick={value.toggleSound} aria-pressed={soundOn} aria-label={soundOn ? "Couper le son" : "Activer le son"}>
-            <Icon name={soundOn ? "bell" : "bellOff"} />
-          </button>
+      <div className={s.shell}>
+        <header className={s.rail}>
+          <Link href="/" className={s.home} aria-label="Retour au site du 43">
+            <img src={site.media.logo} alt="" width={360} height={311} />
+          </Link>
+          <nav className={s.tabs} aria-label="Dashboard">
+            {TABS.map((t) => (
+              <Link key={t.href} href={t.href} className={s.tab} aria-current={pathname === t.href ? "page" : undefined}>
+                <Icon name={t.icon} size={22} />
+                <span>{t.label}</span>
+                {t.href === "/cuisine" && fresh > 0 && (
+                  <em className={s.badge} aria-label={`${fresh} nouvelle(s)`}>
+                    {fresh}
+                  </em>
+                )}
+              </Link>
+            ))}
+          </nav>
+          <div className={s.status}>
+            {mode === "mock" && <span className={s.mock}>Simulation</span>}
+            <span role="status" className={online ? "sr-only" : s.netOff}>
+              {online ? "Connecté" : "Hors ligne"}
+            </span>
+            <time className={s.clock} suppressHydrationWarning>
+              {formatTime(new Date(now))}
+            </time>
+            <button type="button" className={`${s.iconBtn} ${soundOn ? "" : s.muted}`} onClick={value.toggleSound} aria-pressed={soundOn} aria-label={soundOn ? "Couper le son" : "Activer le son"}>
+              <Icon name={soundOn ? "bell" : "bellOff"} />
+            </button>
+          </div>
+        </header>
+
+        <div className={s.stage}>
+          <div className={s.notices}>
+            {!soundOn && (
+              <p className={s.notice}>
+                Le son est coupé : les nouvelles commandes n&apos;alertent pas.
+                <button type="button" onClick={value.toggleSound}>
+                  Réactiver
+                </button>
+              </p>
+            )}
+            {paused && pathname !== "/cuisine/diagnostic" && (
+              <p className={`${s.notice} ${s.noticeWarn}`}>
+                Commandes en pause, reprise {resumeLabel(shop.pausedUntil!, new Date(now))}.
+                <button type="button" onClick={() => setShop({ action: "resume" }).then((e) => e && alert(e))}>
+                  Reprendre
+                </button>
+              </p>
+            )}
+            {due.length > 0 && pathname !== "/cuisine/historique" && (
+              <p className={s.notice}>
+                {due.length === 1 ? `La commande ${ticketNumber(due[0].number)} est annulée mais pas remboursée (${eur(due[0].total)}).` : `${due.length} commandes annulées ne sont pas remboursées.`}
+                <Link href={`/cuisine/historique?jour=${serviceDay(new Date(due[0].paidAt!))}`}>Voir</Link>
+              </p>
+            )}
+          </div>
+
+          <PushPrompt push={push} />
+
+          <main className={s.main}>{children}</main>
         </div>
-      </header>
-
-      {!soundOn && (
-        <p className={s.notice}>
-          Le son est coupé : les nouvelles commandes n&apos;alertent pas.
-          <button type="button" onClick={value.toggleSound}>
-            Réactiver
-          </button>
-        </p>
-      )}
-
-      {paused && (
-        <p className={`${s.notice} ${s.noticeWarn}`}>
-          Commandes en pause sur le site : reprise {resumeLabel(shop.pausedUntil!, new Date(now))}.
-          <button type="button" onClick={() => setShop({ action: "resume" }).then((e) => e && alert(e))}>
-            Reprendre maintenant
-          </button>
-        </p>
-      )}
-      {due.length > 0 && pathname !== "/cuisine/historique" && (
-        <p className={s.notice}>
-          {due.length === 1 ? `La commande ${ticketNumber(due[0].number)} est annulée mais pas remboursée (${eur(due[0].total)}).` : `${due.length} commandes annulées ne sont pas remboursées.`}
-          <Link href={`/cuisine/historique?jour=${serviceDay(new Date(due[0].paidAt!))}`}>Voir</Link>
-        </p>
-      )}
-
-      <PushPrompt push={push} />
-
-      <main className={s.main}>{children}</main>
+      </div>
 
       {!unlocked && (
         <button type="button" className={s.overlay} onClick={unlock}>
           <span className={s.sheet}>
             <span className={s.sheetIcon}>
-              <Icon name="bell" size={34} />
+              <Icon name="bell" size={32} />
             </span>
             <strong>Activer le son des commandes</strong>
             <small>Le navigateur le demande à chaque ouverture. L&apos;écran restera allumé.</small>

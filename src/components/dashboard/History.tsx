@@ -69,26 +69,27 @@ export function History() {
         </button>
       </div>
 
-      <dl className={s.stats}>
-        <div>
-          <dt>Encaissé en ligne</dt>
-          <dd>{shown ? eur(shown.summary.total) : "…"}</dd>
-        </div>
-        <div>
-          <dt>{shown?.summary.count === 1 ? "Commande" : "Commandes"}</dt>
-          <dd>{shown?.summary.count ?? "…"}</dd>
-        </div>
-        <div>
-          <dt>Panier moyen</dt>
-          <dd>{shown ? (shown.summary.average === null ? "—" : eur(shown.summary.average)) : "…"}</dd>
-        </div>
-      </dl>
-      {shown && (shown.summary.cancelled > 0 || shown.summary.refunded > 0) && (
-        <p className={s.foot}>
-          {shown.summary.cancelled > 0 && `${shown.summary.cancelled} commande${shown.summary.cancelled > 1 ? "s" : ""} annulée${shown.summary.cancelled > 1 ? "s" : ""}. `}
-          {shown.summary.refunded > 0 && `${eur(shown.summary.refunded)} remboursés, déjà retirés du total.`}
+      <section className={s.total} aria-label="Total du jour">
+        <small>Encaissé en ligne</small>
+        <b>{shown ? eur(shown.summary.total) : "…"}</b>
+        <p>
+          {!shown
+            ? "Chargement…"
+            : shown.summary.average === null
+              ? "Aucune commande"
+              : `${shown.summary.count} commande${shown.summary.count > 1 ? "s" : ""}, ${eur(shown.summary.average)} en moyenne`}
         </p>
-      )}
+        {shown && (shown.summary.cancelled > 0 || shown.summary.refunded > 0) && (
+          <small>
+            {[
+              shown.summary.cancelled > 0 && `${shown.summary.cancelled} annulée${shown.summary.cancelled > 1 ? "s" : ""}`,
+              shown.summary.refunded > 0 && `${eur(shown.summary.refunded)} remboursés, déjà retirés du total`,
+            ]
+              .filter(Boolean)
+              .join(", ")}
+          </small>
+        )}
+      </section>
 
       {error && (
         <p className={`${s.foot} ${s.red}`} role="alert">

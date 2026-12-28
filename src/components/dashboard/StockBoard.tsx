@@ -41,7 +41,7 @@ export function StockBoard() {
   return (
     <div className={s.narrow}>
       <h1 className={s.title}>Stock</h1>
-      <input type="search" className={`${s.field} ${s.search}`} placeholder="Chercher un produit, une boisson, une sauce…" aria-label="Chercher dans le stock" value={query} onChange={(e) => setQuery(e.target.value)} />
+      <input type="search" className={`${s.field} ${s.search}`} placeholder="Chercher un produit" aria-label="Chercher dans le stock" value={query} onChange={(e) => setQuery(e.target.value)} />
       {error && (
         <p className={`${s.foot} ${s.red}`} role="alert">
           {error}
@@ -57,6 +57,7 @@ export function StockBoard() {
         <section key={g.title}>
           <h2 className={s.groupTitle}>{g.title}</h2>
           <ul className={s.group}>{g.items.map(row)}</ul>
+          {g.title === "Suppléments" && <p className={s.foot}>Couper un supplément retire seulement l&apos;option. Les plats qui en contiennent restent en vente : coupe-les à part.</p>}
         </section>
       ))}
       {!groups.length && <p className={s.empty}>Rien ne correspond à « {query} ».</p>}

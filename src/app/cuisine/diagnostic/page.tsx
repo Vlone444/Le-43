@@ -1,4 +1,5 @@
 import { headers } from "next/headers";
+import { PauseControl } from "@/components/dashboard/PauseControl";
 import { PaymentTest, SimulateOrder } from "@/components/dashboard/Tests";
 import s from "@/components/dashboard/dashboard.module.css";
 import { serviceDay } from "@/lib/hours";
@@ -141,6 +142,8 @@ export default async function DiagnosticPage() {
       <p className={s.foot}>
         {live ? "Vrai paiement de 1 € (le minimum de SumUp), à rembourser ensuite depuis Historique." : "Paiement simulé, sans argent réel."} Remplace le panier de cet appareil.
       </p>
+
+      <PauseControl />
     </div>
   );
 }

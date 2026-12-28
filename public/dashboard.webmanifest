@@ -6,7 +6,7 @@
   "start_url": "/cuisine",
   "scope": "/cuisine",
   "display": "standalone",
-  "background_color": "#f5f5f7",
-  "theme_color": "#f5f5f7",
+  "background_color": "#f6f6f7",
+  "theme_color": "#f6f6f7",
   "icons": [{ "src": "/dashboard-icon.png", "sizes": "512x512", "type": "image/png" }]
 }
