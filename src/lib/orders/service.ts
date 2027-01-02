@@ -32,6 +32,8 @@ export type CreateOrderInput = {
   customer: { name: string; phone: string; email?: string };
   pickup: { mode: "asap" | "slot"; at?: string };
   note?: string;
+  /** Vide : rien à signaler */
+  allergies: string;
 };
 
 function newOrderId() {
@@ -100,6 +102,7 @@ export async function createOrder(input: CreateOrderInput, baseUrl: string) {
     customer: { name: input.customer.name, phone: input.customer.phone, email: input.customer.email || undefined },
     pickup: resolvePickup(input.pickup, now, shop.closedDays),
     note: input.note || undefined,
+    allergies: input.allergies || undefined,
     lines: priced.lines,
     total: priced.total,
     payment: { provider: mode === "live" ? "sumup" : "mock" },
@@ -207,7 +210,7 @@ export async function mockPay(orderId: string, outcome: "success" | "fail") {
 export async function createTestOrder(baseUrl: string, email?: string) {
   const now = new Date();
   const { lines, total } = priceCart([
-    { productId: "le-43-authentique", selections: { formule: ["menu"], boisson: ["coca"], supplements: ["cheddar"] }, quantity: 1 },
+    { productId: "le-43-authentique", selections: { formule: ["menu"], boisson: ["coca"], sans: ["oignons"], supplements: ["cheddar"] }, quantity: 1 },
     { productId: "double-cheese", selections: { formule: ["seul"], supplements: [] }, quantity: 1 },
   ]);
   const order: Order = {
@@ -218,6 +221,7 @@ export async function createTestOrder(baseUrl: string, email?: string) {
     customer: { name: "Essai", phone: site.phone, email },
     pickup: { mode: "asap", at: new Date(now.getTime() + site.ordering.prepMinutes * 60_000).toISOString() },
     note: "ESSAI : ne pas préparer",
+    allergies: "sans gluten (exemple)",
     lines,
     total,
     payment: { provider: "mock" },

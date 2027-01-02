@@ -13,6 +13,8 @@
  * Sans photo, une illustration néon est affichée automatiquement.
  */
 
+import { buildIngredients } from "./ingredients";
+
 export type Illustration = "burger" | "pizza" | "panuozzo" | "salad" | "dessert" | "drink" | "fries";
 
 export type OptionChoice = {
@@ -196,35 +198,25 @@ const SAUCES: OptionChoice[] = [
   { id: "bbq", label: "Barbecue" },
 ];
 
-const sauceChoice: OptionGroup = { id: "sauce", label: "Sauce", type: "single", required: true, choices: SAUCES };
+/** « Sans sauce » : pas un stock, donc pas d'interrupteur dans le dashboard. */
+export const NO_SAUCE = "sans-sauce";
 
-/** Suppléments pizza du magasin : légumes 1 €, fromages 1,50 €, viandes 2 €. */
+const sauceChoice: OptionGroup = { id: "sauce", label: "Sauce", type: "single", required: true, choices: [...SAUCES, { id: NO_SAUCE, label: "Sans sauce" }] };
+
+/** Suppléments pizza : une sélection courte. Tarifs du magasin : légumes 1 €, fromages 1,50 €, viandes 2 €. */
 const pizzaExtras: OptionGroup = {
   id: "supplements",
   label: "Suppléments",
   type: "multi",
   choices: [
     { id: "oeuf", label: "Œuf", price: 100 },
-    { id: "oignons", label: "Oignons", price: 100 },
     { id: "champignons", label: "Champignons", price: 100 },
-    { id: "poivrons", label: "Poivrons", price: 100 },
     { id: "olives", label: "Olives", price: 100 },
-    { id: "ananas", label: "Ananas", price: 100 },
     { id: "chevre", label: "Chèvre", price: 150 },
     { id: "raclette", label: "Raclette", price: 150 },
-    { id: "reblochon", label: "Reblochon", price: 150 },
-    { id: "bleu", label: "Bleu", price: 150 },
-    { id: "emmental", label: "Emmental", price: 150 },
-    { id: "jambon", label: "Jambon", price: 200 },
-    { id: "lardons", label: "Lardons", price: 200 },
     { id: "poulet", label: "Poulet", price: 200 },
     { id: "merguez", label: "Merguez", price: 200 },
-    { id: "chorizo", label: "Chorizo", price: 200 },
-    { id: "kebab", label: "Viande kebab", price: 200 },
     { id: "viande-hachee", label: "Viande hachée", price: 200 },
-    { id: "thon", label: "Thon", price: 200 },
-    { id: "anchois", label: "Anchois", price: 200 },
-    { id: "saumon-fume", label: "Saumon fumé", price: 200 },
   ],
 };
 
@@ -469,12 +461,41 @@ const PHOTOS = new Set([
 /** Photos détourées (fond transparent) : /public/images/menu/<id>.webp */
 const CUTOUT_PHOTOS = new Set(["eau", "red-bull"]);
 
-export const products: Product[] = baseProducts.map((p) => {
+export const ingredients = buildIngredients(baseProducts);
+export const ingredientsByKey = new Map(ingredients.map((i) => [i.key, i]));
+
+/** Groupe « Non merci, sans… » : présent sur tous les plats dont on peut enlever quelque chose. */
+export const SANS_GROUP = "sans";
+
+const plain = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const words = (t: string) => plain(t).split(/[^a-z0-9œ]+/);
+
+/** Ce que le client peut enlever : toute la recette, sauf la base et ce qui donne son nom au plat (le bacon du Bacon burger). */
+function removable(p: Product): OptionChoice[] {
+  // Menu étudiant : ce que tous les panuozzo ont en commun
+  const sources = p.id === "menu-etudiant" ? baseProducts.filter((x) => x.category === "panuozzo" && x !== p).map((x) => x.id) : [p.id];
+  return ingredients
+    .filter((i) => i.sans !== false && sources.every((id) => i.dishes.includes(id)) && (i.sauce || !words(p.name).includes(words(i.label)[0])))
+    .map((i) => ({ id: i.key.slice(2), label: `Sans ${i.sans ?? i.label.charAt(0).toLowerCase() + i.label.slice(1)}` }));
+}
+
+function withSans(p: Product): Product {
+  const choices = removable(p);
+  if (!choices.length) return p;
+  const groups = p.optionGroups ?? [];
+  const at = groups.findIndex((g) => g.id === "supplements");
+  const sans: OptionGroup = { id: SANS_GROUP, label: "Non merci, sans…", type: "multi", choices };
+  return { ...p, optionGroups: at < 0 ? [...groups, sans] : [...groups.slice(0, at), sans, ...groups.slice(at)] };
+}
+
+function withPhoto(p: Product): Product {
   if (p.image) return p;
   if (PHOTOS.has(p.id)) return { ...p, image: `/images/menu/${p.id}.webp` };
   if (CUTOUT_PHOTOS.has(p.id)) return { ...p, image: `/images/menu/${p.id}.webp`, cutout: true };
   return p;
-});
+}
+
+export const products: Product[] = baseProducts.map((p) => withPhoto(withSans(p)));
 
 /**
  * Visuel d'un produit pour des choix donnés : pour une boisson, la photo du parfum choisi

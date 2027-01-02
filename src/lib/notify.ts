@@ -56,7 +56,7 @@ function orderAlert(order: Order, kitchenUrl?: string): Alert {
   const first = order.customer.name.split(/\s+/)[0] ?? "";
   return {
     title: `${order.test ? "ESSAI · " : ""}Nouvelle commande ${ticketNumber(order.number)} · ${eur(order.total)}`,
-    message: [`${first} · ${when}`, ...lines, ...(order.note ? [`Note : ${order.note}`] : [])].join("\n"),
+    message: [`${first} · ${when}`, ...(order.allergies ? ["ALLERGIE SIGNALÉE : voir le dashboard"] : []), ...lines, ...(order.note ? [`Note : ${order.note}`] : [])].join("\n"),
     priority: 4,
     tags: ["hamburger", "bell"],
     ...(kitchenUrl ? { click: kitchenUrl } : {}),

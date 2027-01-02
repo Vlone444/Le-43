@@ -2,8 +2,7 @@
  * État du restaurant réglé depuis le dashboard : pause des commandes, jours de fermeture, ruptures.
  * Fichier partagé entre le navigateur (affichage) et le serveur (qui refait toujours la vérification).
  */
-import { ingredients, ingredientsByKey } from "@/content/ingredients";
-import { products, productsById, type OptionChoice, type OptionGroup, type Product } from "@/content/menu";
+import { ingredients, ingredientsByKey, NO_SAUCE, products, productsById, SANS_GROUP, type OptionChoice, type OptionGroup, type Product } from "@/content/menu";
 import { formatTime, serviceDay } from "@/lib/hours";
 import { isGroupVisible, type Selections } from "@/lib/pricing";
 
@@ -53,7 +52,7 @@ function choiceProduct(g: OptionGroup, c: OptionChoice): string | null {
 }
 
 /** Choix qui n'ont pas leur propre interrupteur : ils suivent ce qu'ils contiennent. */
-const NO_SWITCH = new Set(["formule", "sandwich", "portion"]);
+const NO_SWITCH = new Set(["formule", "sandwich", "portion", SANS_GROUP]);
 
 export function isChoiceOut(p: Product, g: OptionGroup, c: OptionChoice, out: OutSet): boolean {
   if (!out.size) return false;
@@ -126,7 +125,7 @@ export const stockGroups: StockGroup[] = (() => {
       for (const g of p.optionGroups ?? []) {
         if (NO_SWITCH.has(g.id) || !match(p, g)) continue;
         for (const c of g.choices) {
-          if (seen.has(c.id) || choiceProduct(g, c)) continue;
+          if (seen.has(c.id) || c.id === NO_SAUCE || choiceProduct(g, c)) continue;
           seen.add(c.id);
           items.push({ key: `c:${c.id}`, label: ingredientsByKey.get(`c:${c.id}`)?.label ?? c.label });
         }
@@ -134,8 +133,8 @@ export const stockGroups: StockGroup[] = (() => {
     return items;
   };
   const drinks = products.filter((p) => p.category === "boissons").map((d) => ({ title: d.name, items: choices((p) => p.id === d.id) }));
-  // Ingrédients qui ne sont vendus en option nulle part
-  const recipeOnly = (sauce: boolean) => ingredients.filter((i) => i.key.startsWith("i:") && !!i.sauce === sauce).map(({ key, label }) => ({ key, label }));
+  // Ingrédients proposés en option nulle part (à appeler après `choices`, qui remplit `seen`)
+  const recipeOnly = (sauce: boolean) => ingredients.filter((i) => !!i.sauce === sauce && !(i.key.startsWith("c:") && seen.has(i.key.slice(2)))).map(({ key, label }) => ({ key, label }));
   const byName = (a: StockItem, b: StockItem) => a.label.localeCompare(b.label, "fr");
   const sauces = [...choices((_, g) => g.id.startsWith("sauce")), ...recipeOnly(true)].sort(byName);
   const marinades = choices((_, g) => g.id === "marinade");

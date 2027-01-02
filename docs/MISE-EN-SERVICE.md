@@ -39,7 +39,8 @@ Pour ce test réel, l'onglet **Diagnostic** a un bouton **Tester un vrai paiemen
 ## 3 bis. Au quotidien
 
 - **Rush ou fermeture anticipée** : onglet *Diagnostic*, tout en bas → **Mettre les commandes en pause** (30 min, 1 h ou jusqu'à demain 5 h). Un bandeau le rappelle sur tous les onglets, avec *Reprendre*. Un client déjà sur la page de paiement SumUp peut encore finir de payer.
-- **Rupture** : onglet *Stock*, éteindre le produit, la boisson, la sauce ou le supplément. Il reste « Épuisé » sur le site jusqu'à ce qu'on le rallume. Quand on coupe un ingrédient, une fenêtre propose de couper aussi les plats qui en contiennent ; quand il revient, elle propose de les remettre. La liste des ingrédients de chaque plat est dans `src/content/ingredients.ts` : à compléter quand une recette change.
+- **Rupture** : onglet *Stock*, éteindre le produit, la boisson, la sauce ou le supplément. Il reste « Épuisé » sur le site jusqu'à ce qu'on le rallume. Quand on coupe un ingrédient, une fenêtre propose de couper aussi les plats qui en contiennent ; quand il revient, elle propose de les remettre. La liste des ingrédients de chaque plat est dans `src/content/ingredients.ts` : à compléter quand une recette change. Elle remplit aussi la section « Non merci, sans… » que voit le client.
+- **Allergènes** : la question est obligatoire avant le paiement. La réponse s'affiche en rouge sur la commande et en tête du ticket. L'alerte du téléphone dit seulement « Allergie signalée », sans le détail.
 - **Jour férié, congés** : onglet *Réglages* → *Jours de fermeture exceptionnelle*. Les commandes déjà payées pour ce jour ne sont pas annulées toutes seules.
 - **Annuler** : bouton « ⋯ » du ticket → *Annuler et rembourser*.
 - **Rembourser une commande déjà remise** : onglet *Historique*, toucher la commande → **Rembourser**. Ou onglet *Commandes*, « Terminées récemment », bouton « ⋯ ».
@@ -66,7 +67,7 @@ Le client qui laisse son e-mail reçoit « Commande reçue » puis « Ta command
 1. Créer un compte sur brevo.com, ajouter et valider l'adresse d'expéditeur, contact.le43@gmail.com (*Expéditeurs, domaines et IP dédiées*).
 2. *SMTP et API* → *Clés API* : créer une clé.
 3. *Sécurité* → *IP autorisées* : désactiver le blocage pour les clés API (les adresses de Cloudflare changent sans arrêt).
-4. Cloudflare, secrets : `BREVO_API_KEY` et `MAIL_FROM` (l'adresse validée), puis *Deploy*.
+4. Cloudflare, secrets : `BREVO_API_KEY` et `MAIL_FROM` (l'adresse validée), puis *Deploy*. Dans `src/content/site.ts`, passer `askEmail` à `true` : le champ e-mail (facultatif) revient dans le formulaire.
 5. Diagnostic : *Mails aux clients* doit être « Actifs ».
 
 Avec une adresse gratuite (gmail.com…), Brevo remplace l'adresse visible par une adresse en `@brevosend.com` ; le nom « Le 43 » reste. Avec le futur nom de domaine : l'authentifier dans Brevo et changer `MAIL_FROM`.

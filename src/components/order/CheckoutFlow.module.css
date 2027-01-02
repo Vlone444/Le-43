@@ -136,8 +136,19 @@
   grid-column: 1 / -1;
 }
 
-/* Retrait */
-.pickup {
+.hint {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--c-text-2);
+}
+.hint a {
+  color: var(--c-text);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Allergènes : réponse obligatoire, le détail s'ouvre avec « Oui » */
+.allergy {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
@@ -145,70 +156,53 @@
   padding: 0;
   border: 0;
 }
-.pickup legend {
-  margin-bottom: 10px;
+.allergy legend {
+  margin-bottom: 8px;
+  padding: 0;
   font-size: 13px;
   font-weight: 600;
-  color: var(--c-text);
 }
-.pickup select {
-  grid-column: 1 / -1;
-}
-.radio {
+.allergy label {
   position: relative;
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  padding: 14px 16px;
-  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  border-radius: 12px;
   background: #fff;
   box-shadow: inset 0 0 0 1px var(--c-field);
+  font-size: 15.5px;
+  font-weight: 600;
   cursor: pointer;
-  transition: box-shadow 0.2s;
+  transition: box-shadow 0.2s, background 0.2s, color 0.2s;
 }
-.radio:hover {
+.allergy label:hover {
   box-shadow: inset 0 0 0 1px #a1a1a6;
 }
-.radio input {
+.allergy input {
   position: absolute;
   opacity: 0;
   pointer-events: none;
 }
-.radio:has(input:focus-visible) {
+.allergy label:has(input:focus-visible) {
   outline: 2px solid var(--c-text);
   outline-offset: 2px;
 }
-.dot {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1.5px #a1a1a6;
-  transition: box-shadow 0.2s;
+.allergy .on,
+.allergy .on:hover {
+  background: var(--c-text);
+  box-shadow: none;
+  color: #fff;
 }
-.radio > span:last-child {
+.missing label {
+  box-shadow: inset 0 0 0 1.5px #d70015;
+}
+.allergyText {
+  grid-column: 1 / -1;
   display: grid;
-  font-size: 15px;
+  gap: 8px;
 }
-.radio strong {
-  font-weight: 600;
-}
-.radio small {
-  color: var(--c-text-2);
-  font-size: 13px;
-}
-.on {
-  box-shadow: inset 0 0 0 2px var(--c-text);
-}
-.on:hover {
-  box-shadow: inset 0 0 0 2px var(--c-text);
-}
-.on .dot {
-  box-shadow: inset 0 0 0 6px var(--c-text);
-}
-.disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
+.allergyText textarea:global(.input) {
+  min-height: 76px;
 }
 
 /* CGV, erreurs, bouton */
@@ -509,9 +503,7 @@
   color: #d70015;
 }
 .sheet .note {
-  min-height: 48px;
-  height: 48px;
-  padding-block: 12px;
+  min-height: 92px;
 }
 .cta .sumup {
   position: static;
@@ -563,13 +555,6 @@
   .fields {
     gap: 12px 10px;
   }
-  .pickup {
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
-  .radio {
-    padding: 10px 14px;
-  }
   .cta {
     font-size: 15.5px;
     padding: 0 40px;
@@ -583,14 +568,12 @@
 .layout > *,
 .sheet > *,
 .fields > *,
-.pickup > *,
-.radio > span:last-child {
+.allergy > * {
   min-width: 0;
 }
 .sheet :is(input, select, textarea) {
   max-width: 100%;
 }
-.radio > span:last-child,
 .terms span,
 .items li div {
   overflow-wrap: anywhere;

@@ -19,6 +19,8 @@ export type Order = {
   customer: { name: string; phone: string; email?: string };
   pickup: { mode: "asap" | "slot"; at: string };
   note?: string;
+  /** Allergènes signalés par le client (donnée de santé : ne pas l'envoyer dans les alertes) */
+  allergies?: string;
   lines: PricedLine[];
   total: number;
   payment: {

@@ -7,6 +7,7 @@ import { site } from "@/content/site";
 import { formatTime } from "@/lib/hours";
 import { eur } from "@/lib/money";
 import { ticketNumber, type Order } from "@/lib/orders/types";
+import { isWithout } from "@/lib/pricing";
 
 const MM = 72 / 25.4;
 const WIDTH = 80 * MM;
@@ -59,9 +60,10 @@ function rows(o: Order): Row[] {
     { text: o.customer.phone },
     { text: `Payée ${o.paidAt ? formatTime(o.paidAt) : ""} · ${o.payment.provider === "mock" ? "SIMULATION" : "SumUp"}` },
     "rule",
+    ...(o.allergies ? ([{ text: `ALLERGIE : ${o.allergies}`, size: 14, bold: true }, "rule"] as Row[]) : []),
     ...o.lines.flatMap((l): Row[] => [
       { text: `${l.quantity}× ${l.name}`, right: eur(l.total), size: 11, bold: true },
-      ...l.options.map((x): Row => ({ text: `+ ${x}`, indent: 14 })),
+      ...l.options.map((x): Row => (isWithout(x) ? { text: `- ${x.toUpperCase()}`, indent: 14, bold: true } : { text: `+ ${x}`, indent: 14 })),
     ]),
     "rule",
     { text: "TOTAL", right: eur(o.total), size: 12, bold: true },

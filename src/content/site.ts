@@ -117,6 +117,8 @@ export const site = {
     maxHoursAhead: 14,
     /** Ne proposer que des créneaux pendant les horaires d'ouverture (et « dès que possible » seulement quand c'est ouvert) */
     enforceHours: true,
+    /** Champ e-mail (facultatif) dans le formulaire : à passer à `true` quand les mails aux clients (Brevo) sont actifs */
+    askEmail: false as boolean,
   },
   /** Paiement : nom affiché sous le bouton « Commander » et logos des moyens acceptés
    *  (cb, visa, mastercard, applepay, googlepay — n'ajouter Apple Pay / Google Pay qu'une fois activés chez le prestataire). */

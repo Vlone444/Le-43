@@ -31,6 +31,8 @@ const schema = z.object({
   }),
   pickup: z.object({ mode: z.enum(["asap", "slot"]), at: z.iso.datetime().optional() }),
   note: z.string().trim().max(300).optional(),
+  // Réponse obligatoire ; vide = rien à signaler
+  allergies: z.string({ error: "Indique s'il y a des allergènes à signaler (recharge la page si tu ne vois pas la question)." }).trim().max(200),
   acceptTerms: z.literal(true, { error: "Merci d'accepter les conditions de vente." }),
 });
 

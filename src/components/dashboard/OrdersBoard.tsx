@@ -9,6 +9,7 @@ import { CancelDialog } from "./CancelDialog";
 import { useDashboard } from "./DashboardShell";
 import { Icon } from "./icons";
 import { TicketMenu } from "./TicketMenu";
+import { LineOptions } from "./LineOptions";
 import s from "./dashboard.module.css";
 
 const COLS: { key: OrderStatus; title: string; empty: string }[] = [
@@ -127,13 +128,18 @@ function Ticket({ o, onCancel }: { o: Order; onCancel: () => void }) {
         </div>
       </header>
 
+      {o.allergies && (
+        <p className={s.allergy}>
+          <b>Allergie</b> {o.allergies}
+        </p>
+      )}
       <ul className={s.items}>
         {o.lines.map((l, i) => (
           <li key={i}>
             <b className={l.quantity > 1 ? s.many : ""}>{l.quantity}</b>
             <div>
               {l.name}
-              {l.options.length > 0 && <small>{l.options.join(" · ")}</small>}
+              <LineOptions options={l.options} />
             </div>
           </li>
         ))}

@@ -48,7 +48,7 @@ const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "Allergies, sans oignons, sauce à part… ?",
-    a: "Écris-le dans « Une précision pour la cuisine ? » au moment de commander. La liste des allergènes est disponible sur demande au restaurant.",
+    a: `Chaque plat a une section « Non merci, sans… » pour enlever un ingrédient. Les allergènes se signalent juste avant de payer, et le reste s'écrit dans « Une précision pour la cuisine ? ». Allergie grave : appelle-nous avant de commander${site.phone ? ` au ${site.phone}` : ""}. La liste des allergènes est disponible sur demande au restaurant.`,
   },
   {
     q: "Vous livrez ?",

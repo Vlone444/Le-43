@@ -612,6 +612,26 @@ body:has(.app)::after {
   font-weight: 500;
   overflow-wrap: anywhere;
 }
+.allergy {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--d-red);
+  color: #fff;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.allergy b {
+  margin-right: 4px;
+  text-transform: uppercase;
+}
+.app small.without {
+  color: var(--d-red);
+  font-weight: 700;
+}
+/* Ticket noir des nouvelles commandes : rouge plus clair pour rester lisible */
+.app .ticketNew small.without {
+  color: #ff8591;
+}
 .actions {
   display: flex;
   gap: 8px;

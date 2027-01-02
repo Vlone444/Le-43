@@ -9,6 +9,7 @@ import { printTicket } from "@/lib/ticket";
 import { CancelDialog } from "./CancelDialog";
 import { useDashboard } from "./DashboardShell";
 import { Icon } from "./icons";
+import { LineOptions } from "./LineOptions";
 import s from "./dashboard.module.css";
 
 type Day = { day: string; orders: Order[]; summary: { count: number; cancelled: number; average: number | null; refunded: number; total: number } };
@@ -168,12 +169,17 @@ function Row({ o, onChange }: { o: Order; onChange: () => void }) {
               <li key={i}>
                 <span>
                   {l.quantity} × {l.name}
-                  {l.options.length > 0 && <small>{l.options.join(" · ")}</small>}
+                  <LineOptions options={l.options} />
                 </span>
                 <span>{eur(l.total)}</span>
               </li>
             ))}
           </ul>
+          {o.allergies && (
+            <p className={s.allergy}>
+              <b>Allergie</b> {o.allergies}
+            </p>
+          )}
           {o.note && <p className={s.note}>{o.note}</p>}
           <p>
             <small>

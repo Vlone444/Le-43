@@ -74,6 +74,9 @@ export function unitPrice(product: Product, selections: Selections) {
   return price;
 }
 
+/** « Sans oignons », « Sans sauce » : à faire ressortir en cuisine */
+export const isWithout = (label: string) => label.startsWith("Sans ");
+
 export function optionLabels(product: Product, selections: Selections) {
   const labels: string[] = [];
   for (const g of product.optionGroups ?? []) {

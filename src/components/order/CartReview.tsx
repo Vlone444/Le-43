@@ -2,10 +2,10 @@
 
 import { useRef, useState } from "react";
 import { useCart, type CartLine } from "@/components/cart/CartProvider";
-import { PaymentLogos, SumUpLogo } from "@/components/cart/PaymentLogos";
+import { PaymentLogos } from "@/components/cart/PaymentLogos";
 import { ProductVisual } from "@/components/neon/ProductVisual";
 import { useShop } from "@/components/shop/ShopProvider";
-import { isTestCart, productsById, type Product } from "@/content/menu";
+import { isTestCart, productsById, SANS_GROUP, type Product } from "@/content/menu";
 import { mapsDirectionsUrl, site } from "@/content/site";
 import { eur } from "@/lib/money";
 import { isGroupVisible, type Selections } from "@/lib/pricing";
@@ -28,7 +28,7 @@ const shortLabel = (label: string) => label.split(" : ")[0];
 /**
  * Panier final (étape 1 de la commande) : options modifiables directement, suppression par la croix
  * ou en glissant vers la gauche (la quantité se règle dans le panier latéral), retrait rattaché aux articles,
- * récapitulatif collé en bas avec le bouton « Commander ».
+ * récapitulatif collé en bas avec le bouton « Continuer » (le passage chez SumUp n'arrive qu'à l'étape 2).
  */
 export function CartReview({ onNext }: { onNext: () => void }) {
   const cart = useCart();
@@ -94,7 +94,7 @@ export function CartReview({ onNext }: { onNext: () => void }) {
           </p>
         )}
         <button type="button" className={s.cta} onClick={proceed} disabled={paused || soldOut}>
-          Commander sur <SumUpLogo className={s.sumup} />
+          Continuer
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M5 12h14M13 6l6 6-6 6" />
           </svg>
@@ -143,7 +143,11 @@ function Item({ line, onEdit }: { line: CartLine; onEdit: () => void }) {
   const groups = (product.optionGroups ?? []).filter((g) => isGroupVisible(g, line.selections));
   const singles = groups.filter((g) => g.type === "single");
   const multis = groups.filter((g) => g.type === "multi");
-  const extras = multis.flatMap((g) => (line.selections[g.id] ?? []).map((id) => g.choices.find((c) => c.id === id)?.label).filter(Boolean));
+  const picked = (list: typeof multis) => list.flatMap((g) => g.choices.filter((c) => line.selections[g.id]?.includes(c.id)).map((c) => c.label));
+  const extras = picked(multis.filter((g) => g.id !== SANS_GROUP));
+  const without = picked(multis.filter((g) => g.id === SANS_GROUP)).map((x) => x.replace(/^Sans /, ""));
+  const canRemove = multis.some((g) => g.id === SANS_GROUP);
+  const more = !canRemove ? multis[0]?.label : multis.length > 1 ? "Ajouter ou enlever un ingrédient" : "Enlever un ingrédient";
 
   const removeLine = () => {
     setLeaving(true);
@@ -241,9 +245,10 @@ function Item({ line, onEdit }: { line: CartLine; onEdit: () => void }) {
 
           {multis.length > 0 && (
             <p className={s.extras}>
-              <span>{extras.length ? `+ ${extras.join(", ")}` : "Sans supplément"}</span>
+              {extras.length > 0 && <span>+ {extras.join(", ")}</span>}
+              {without.length > 0 && <span>Sans {without.join(", ")}</span>}
               <button type="button" onClick={onEdit}>
-                {extras.length ? "Modifier" : "Ajouter"}
+                {extras.length || without.length ? "Modifier" : more}
               </button>
             </p>
           )}

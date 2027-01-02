@@ -9,9 +9,12 @@ export default function Page() {
     <LegalPage title="Confidentialité">
       <h2>Données collectées</h2>
       <p>
-        Pour traiter une commande, nous collectons votre nom, votre numéro de téléphone et, si vous le souhaitez, votre e-mail. Ces données servent
-        uniquement à préparer votre commande et à vous contacter en cas de besoin. Votre e-mail sert à vous envoyer la confirmation et à vous prévenir quand la commande est prête (envoi par notre
-        prestataire Brevo).
+        Pour traiter une commande, nous collectons votre prénom{site.ordering.askEmail ? ", votre numéro de téléphone et, si vous le souhaitez, votre e-mail" : " et votre numéro de téléphone"}. Ces données servent
+        uniquement à préparer votre commande et à vous contacter en cas de besoin.
+        {site.ordering.askEmail && " Votre e-mail sert à vous envoyer la confirmation et à vous prévenir quand la commande est prête (envoi par notre prestataire Brevo)."}
+      </p>
+      <p>
+        Si vous signalez des allergènes, cette information est transmise à la cuisine. Elle ne sert qu'à préparer cette commande et elle est supprimée avec elle.
       </p>
       <h2>Durée de conservation</h2>
       <p>Les commandes sont conservées 60 jours, puis supprimées automatiquement (hors obligations comptables).</p>

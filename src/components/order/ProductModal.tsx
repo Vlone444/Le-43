@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import { ProductVisual } from "@/components/neon/ProductVisual";
-import { BADGE_LABELS, productVisual, type OptionGroup, type Product } from "@/content/menu";
+import { BADGE_LABELS, productVisual, SANS_GROUP, type OptionGroup, type Product } from "@/content/menu";
 import { useShop } from "@/components/shop/ShopProvider";
 import { eur } from "@/lib/money";
 import { isChoiceOut, isProductOut, soldOutLabel } from "@/lib/shop/state";
@@ -155,25 +155,39 @@ export function ProductModal({
                     </span>
                     <span className={s.req}>{g.required ? "Obligatoire" : g.type === "multi" && g.max ? `${g.max} max` : "Facultatif"}</span>
                   </legend>
-                  <div className={s.choices}>
-                    {g.choices.map((c) => {
-                      const on = picked.includes(c.id);
-                      const gone = isChoiceOut(product, g, c, out);
-                      return (
-                        <label key={c.id} className={`${s.choice} ${on ? s.on : ""} ${gone ? s.gone : ""}`}>
-                          <input type={g.type === "single" ? "radio" : "checkbox"} name={`${product.id}-${g.id}`} checked={on} disabled={gone && !on} onChange={() => toggle(g, c.id)} />
-                          <span className={s.mark} aria-hidden="true" />
-                          {c.image && (
-                            <span className={s.cImg} aria-hidden="true">
-                              <Image src={c.image} alt="" fill sizes="32px" />
-                            </span>
-                          )}
-                          <span className={s.cLabel}>{c.label}</span>
-                          {gone ? <span className={s.cPrice}>Épuisé</span> : !!c.price && <span className={s.cPrice}>+{eur(c.price)}</span>}
+                  {g.id === SANS_GROUP ? (
+                    <div className={s.sans}>
+                      {g.choices.map((c) => (
+                        <label key={c.id} className={picked.includes(c.id) ? s.off : undefined}>
+                          <input type="checkbox" aria-label={c.label} checked={picked.includes(c.id)} onChange={() => toggle(g, c.id)} />
+                          <span>{c.label.replace(/^Sans /, "")}</span>
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M7 7l10 10M17 7L7 17" />
+                          </svg>
                         </label>
-                      );
-                    })}
-                  </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className={s.choices}>
+                      {g.choices.map((c) => {
+                        const on = picked.includes(c.id);
+                        const gone = isChoiceOut(product, g, c, out);
+                        return (
+                          <label key={c.id} className={`${s.choice} ${on ? s.on : ""} ${gone ? s.gone : ""}`}>
+                            <input type={g.type === "single" ? "radio" : "checkbox"} name={`${product.id}-${g.id}`} checked={on} disabled={gone && !on} onChange={() => toggle(g, c.id)} />
+                            <span className={s.mark} aria-hidden="true" />
+                            {c.image && (
+                              <span className={s.cImg} aria-hidden="true">
+                                <Image src={c.image} alt="" fill sizes="32px" />
+                              </span>
+                            )}
+                            <span className={s.cLabel}>{c.label}</span>
+                            {gone ? <span className={s.cPrice}>Épuisé</span> : !!c.price && <span className={s.cPrice}>+{eur(c.price)}</span>}
+                          </label>
+                        );
+                      })}
+                    </div>
+                  )}
                 </fieldset>
               );
             })}

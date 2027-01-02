@@ -8,12 +8,12 @@ import { site } from "@/content/site";
 import { eur } from "@/lib/money";
 import { lockScroll, unlockScroll } from "@/lib/smooth-scroll-store";
 import { useCart } from "./CartProvider";
-import { PaymentLogos, SumUpLogo } from "./PaymentLogos";
+import { PaymentLogos } from "./PaymentLogos";
 import s from "./CartDrawer.module.css";
 
 /**
  * Panier : tiroir à droite sur ordinateur, feuille qui monte du bas sur mobile.
- * Design clair et épuré (pas de néon), total, bouton « Commander », paiement sécurisé et logos en bas.
+ * Design clair et épuré (pas de néon), total, bouton « Continuer », paiement sécurisé et logos en bas.
  */
 export function CartDrawer() {
   const { lines, total, count, isOpen, close, setQuantity, remove } = useCart();
@@ -142,7 +142,7 @@ export function CartDrawer() {
                 <strong>{eur(total)}</strong>
               </div>
               <Link href="/commander/paiement" className={s.cta} onClick={close}>
-                Commander sur <SumUpLogo className={s.sumup} />
+                Continuer
               </Link>
               <p className={s.secure}>
                 <svg viewBox="0 0 24 24" aria-hidden="true">

@@ -5,12 +5,13 @@ import { esc } from "@/lib/html";
 import { formatTime } from "@/lib/hours";
 import { eur } from "@/lib/money";
 import { ticketNumber, type Order } from "@/lib/orders/types";
+import { isWithout } from "@/lib/pricing";
 import { ticketPdf } from "@/lib/ticket-pdf";
 
 export function ticketHtml(o: Order) {
   const lines = o.lines
     .map(
-      (l) => `<tr><td class="q">${l.quantity}×</td><td><b>${esc(l.name)}</b>${l.options.map((x) => `<div class="opt">+ ${esc(x)}</div>`).join("")}</td><td class="p">${eur(l.total)}</td></tr>`,
+      (l) => `<tr><td class="q">${l.quantity}×</td><td><b>${esc(l.name)}</b>${l.options.map((x) => (isWithout(x) ? `<div class="opt"><b>- ${esc(x.toUpperCase())}</b></div>` : `<div class="opt">+ ${esc(x)}</div>`)).join("")}</td><td class="p">${eur(l.total)}</td></tr>`,
     )
     .join("");
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Ticket ${ticketNumber(o.number)}</title><style>
@@ -25,6 +26,7 @@ hr{border:0;border-top:1px dashed #000;margin:6px 0}table{width:100%;border-coll
 <div class="c big">Retrait ${o.pickup.mode === "asap" ? "ASAP ~" : "à "}${formatTime(o.pickup.at)}</div>
 <hr><div><b>${esc(o.customer.name)}</b> — ${esc(o.customer.phone)}</div>
 <div>Payée ${o.paidAt ? formatTime(o.paidAt) : ""} · ${o.payment.provider === "mock" ? "SIMULATION" : "SumUp"}</div><hr>
+${o.allergies ? `<div class="note big">ALLERGIE : ${esc(o.allergies)}</div><hr>` : ""}
 <table>${lines}</table><hr>
 <table><tr><td><b>TOTAL</b></td><td class="p"><b>${eur(o.total)}</b></td></tr></table>
 ${o.note ? `<div class="note">NOTE : ${esc(o.note)}</div>` : ""}

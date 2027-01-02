@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/components/cart/CartProvider";
 import { PaymentLogos, SumUpLogo } from "@/components/cart/PaymentLogos";
 import { ProductVisual } from "@/components/neon/ProductVisual";
@@ -44,8 +44,11 @@ export function CheckoutFlow() {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [note, setNote] = useState("");
-  const [mode, setMode] = useState<"asap" | "slot">("asap");
-  const [slot, setSlot] = useState("");
+  /** « asap », ou l'heure du créneau choisi */
+  const [when, setWhen] = useState("asap");
+  const [allergy, setAllergy] = useState<"non" | "oui" | null>(null);
+  const [allergies, setAllergies] = useState("");
+  const allergyField = useRef<HTMLFieldSetElement>(null);
   const [terms, setTerms] = useState(false);
   const [now, setNow] = useState<Date | null>(null);
   const [busy, setBusy] = useState(false);
@@ -97,12 +100,8 @@ export function CheckoutFlow() {
   const paused = !!pausedLabel && !test;
   const slots = now ? pickupSlots(now, closedDays) : [];
   const openNow = test || (now ? canOrderNow(now, closedDays) : true);
-  useEffect(() => {
-    if (!openNow) setMode("slot");
-  }, [openNow]);
-  useEffect(() => {
-    if (slots.length && !slots.some((x) => x.value === slot)) setSlot(slots[0].value);
-  }, [slots, slot]);
+  // Fermé, ou créneau passé entre-temps : le premier créneau disponible
+  const pickup = when === "asap" && openNow ? "asap" : slots.some((x) => x.value === when) ? when : (slots[0]?.value ?? "");
 
   if (!cart.ready) return <div className={s.loading}>Chargement…</div>;
 
@@ -121,7 +120,13 @@ export function CheckoutFlow() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    if (!terms) return setError("Merci d'accepter les conditions générales de vente.");
+    const missing = allergy === null ? "Dis-nous s'il y a des allergènes à signaler." : allergy === "oui" && allergies.trim().length < 2 ? "Écris les allergènes à signaler." : null;
+    if (missing) {
+      allergyField.current?.scrollIntoView({ block: "center" });
+      allergyField.current?.querySelector<HTMLElement>(allergy ? "textarea" : "input")?.focus({ preventScroll: true });
+      return setError(missing);
+    }
+    if (!terms) return setError("Merci d'accepter les conditions de vente.");
     setBusy(true);
     try {
       try {
@@ -132,9 +137,10 @@ export function CheckoutFlow() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           items: cart.items.map(({ productId, quantity, selections }) => ({ productId, quantity, selections })),
-          customer: { name, phone, email },
-          pickup: mode === "asap" ? { mode } : { mode, at: slot },
+          customer: { name, phone, email: site.ordering.askEmail ? email : "" },
+          pickup: pickup === "asap" ? { mode: "asap" } : { mode: "slot", at: pickup },
           note: note || undefined,
+          allergies: allergy === "oui" ? allergies : "",
           acceptTerms: terms,
         }),
       });
@@ -299,45 +305,59 @@ export function CheckoutFlow() {
               onChange={(e) => setPhone(e.target.value)}
             />
           </div>
+          {site.ordering.askEmail && (
+            <div className={`field ${s.full}`}>
+              <label htmlFor="co-email">E-mail (facultatif)</label>
+              <input id="co-email" className="input" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+            </div>
+          )}
           <div className={`field ${s.full}`}>
-            <label htmlFor="co-email">E-mail</label>
-            <input id="co-email" className="input" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-          </div>
-        </div>
-
-        <fieldset className={s.pickup}>
-          <legend>Retrait</legend>
-          <label className={`${s.radio} ${mode === "asap" ? s.on : ""} ${!openNow ? s.disabled : ""}`}>
-            <span className={s.dot} aria-hidden="true" />
-            <input type="radio" name="pickup" checked={mode === "asap"} disabled={!openNow} onChange={() => setMode("asap")} />
-            <span>
-              <strong>Dès que possible</strong>
-              <small>{openNow ? `vers ${now ? formatTime(earliestPickup(now)) : "…"} (~${site.ordering.prepMinutes} min)` : "Restaurant fermé pour le moment"}</small>
-            </span>
-          </label>
-          <label className={`${s.radio} ${mode === "slot" ? s.on : ""}`}>
-            <span className={s.dot} aria-hidden="true" />
-            <input type="radio" name="pickup" checked={mode === "slot"} onChange={() => setMode("slot")} />
-            <span>
-              <strong>Choisir une heure</strong>
-              <small>{openNow ? `Créneaux de ${site.ordering.slotStep} min` : "Pendant nos horaires d'ouverture"}</small>
-            </span>
-          </label>
-          {mode === "slot" && (
-            <select className="input" value={slot} onChange={(e) => setSlot(e.target.value)} aria-label="Heure de retrait">
-              {slots.length === 0 && <option value="">Aucun créneau disponible</option>}
+            <label htmlFor="co-pickup">Retrait</label>
+            <select id="co-pickup" className="input" value={pickup} onChange={(e) => setWhen(e.target.value)}>
+              {openNow && <option value="asap">Dès que possible{now ? ` (vers ${formatTime(earliestPickup(now))})` : ""}</option>}
+              {!openNow && slots.length === 0 && <option value="">Aucun créneau disponible</option>}
               {slots.map((x) => (
                 <option key={x.value} value={x.value}>
                   {x.label}
                 </option>
               ))}
             </select>
+            {!openNow && <small className={s.hint}>Fermé pour le moment : choisis ton heure.</small>}
+          </div>
+        </div>
+
+        <fieldset ref={allergyField} className={`${s.allergy} ${error && (allergy === null || (allergy === "oui" && !allergies.trim())) ? s.missing : ""}`}>
+          <legend>
+            Y a-t-il des allergènes à signaler ? <Req />
+          </legend>
+          {(["non", "oui"] as const).map((v) => (
+            <label key={v} className={allergy === v ? s.on : undefined}>
+              <input type="radio" name="allergy" checked={allergy === v} onChange={() => (setAllergy(v), setError(null))} />
+              {v === "non" ? "Non" : "Oui"}
+            </label>
+          ))}
+          {allergy === "oui" && (
+            <div className={s.allergyText}>
+              <textarea
+                autoFocus
+                rows={2}
+                className="input"
+                maxLength={200}
+                aria-label="Allergènes à signaler"
+                placeholder="Sans gluten, arachides, lactose…"
+                value={allergies}
+                onChange={(e) => (setAllergies(e.target.value), setError(null))}
+              />
+              <small className={s.hint}>
+                Allergie grave&nbsp;? Appelle-nous avant de commander&nbsp;: <a href={`tel:${site.phone.replace(/\s/g, "")}`}>{site.phone}</a>
+              </small>
+            </div>
           )}
         </fieldset>
 
         <div className="field">
           <label htmlFor="co-note">Une précision pour la cuisine ?</label>
-          <textarea id="co-note" rows={1} className={`input ${s.note}`} maxLength={300} placeholder="Sans oignons, sauce à part…" value={note} onChange={(e) => setNote(e.target.value)} />
+          <textarea id="co-note" rows={3} className={`input ${s.note}`} maxLength={300} placeholder="Sauce à part, bien cuit…" value={note} onChange={(e) => setNote(e.target.value)} />
         </div>
 
         <label className={s.terms}>
@@ -345,11 +365,11 @@ export function CheckoutFlow() {
           <span>
             J&apos;accepte les{" "}
             <Link href="/cgv" target="_blank">
-              conditions générales de vente
+              conditions de vente
             </Link>{" "}
             et la{" "}
             <Link href="/confidentialite" target="_blank">
-              politique de confidentialité
+              confidentialité
             </Link>
             .
           </span>
@@ -373,7 +393,7 @@ export function CheckoutFlow() {
           </span>
           <strong>{eur(cart.total)}</strong>
         </div>
-        <button type="submit" className={s.cta} disabled={busy || paused || (mode === "slot" && !slot) || (mode === "asap" && !openNow)}>
+        <button type="submit" className={s.cta} disabled={busy || paused || !pickup}>
           {busy ? (
             "Ouverture de SumUp…"
           ) : (
